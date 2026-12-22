@@ -211,11 +211,22 @@ function relogio(){return erroRede?`<div class="card rel">${ic.rel}<div><b>Sem i
 function semanas(){const s={};D.treinos.forEach(t=>(s[t.semana]=s[t.semana]||[]).push(t));return Object.keys(s).map(Number).sort((a,b)=>a-b).map(k=>({k,t:s[k],p:s[k].reduce((a,t)=>a+t.planejado,0),f:s[k].reduce((a,t)=>a+(t.feito||0),0)}))}
 function pPlano(){$("tela").innerHTML=semanas().map(s=>`<div class="card"><div class="sem"><h2>Semana ${s.k}</h2><span class="sub">${esc(s.t[0].fase)}</span></div><div class="barra"><i style="width:${Math.min(100,s.f/s.p*100)}%"></i></div><div class="sub" style="margin-bottom:10px">${n(s.f,1)} de ${n(s.p,1)} km</div>${s.t.map(t=>`<button class="lin" data-ir="${t.dia}"><small>${DS[dt(t.dia).getDay()]}<br>${curto(t.dia)}</small><span>${esc(t.treino)}</span>${feito(t)?`<span class="ok">feito</span>`:t.dia<hoje()?`<span class="nao">sem corrida</span>`:`<span class="nao">${n(t.planejado)} km</span>`}</button>`).join("")}</div>`).join("")}
 function pEvolucao(){const S=semanas(),M=Math.max(...S.map(s=>Math.max(s.p,s.f)));
- $("tela").innerHTML=`<div class="card"><div class="sub">Tempo esperado hoje nos 10 km</div><h2 style="font-size:40px;color:var(--verde)">${esc(D.prova.previsao)}</h2><p style="margin:6px 0 0">Meta ${esc(D.prova.meta)}: <b>${esc(D.prova.diferenca)}</b></p><p class="sub" style="margin:4px 0 0">Faixa prov\u00e1vel: ${esc(D.prova.faixa)}</p></div>
+ $("tela").innerHTML=`<div class="card"><div class="sub">Tempo esperado hoje nos 10 km</div><h2 style="font-size:40px;color:var(--verde)">${esc(D.prova.previsao)}</h2><p style="margin:6px 0 0">Meta ${esc(D.prova.meta)}: <b>${esc(D.prova.diferenca)}</b></p><p class="sub" style="margin:4px 0 0">Faixa prov\u00e1vel: ${esc(D.prova.faixa)}</p><button class="bt" style="width:100%;margin-top:14px" data-f="meta">Mudar a meta</button></div>
  <div class="card"><h3>Quil\u00f4metros por semana</h3><div class="graf">${S.map(s=>`<div>${n(s.p,0)}<u style="height:${Math.max(s.p,s.f)/M*88}px"><i style="height:${s.f/Math.max(s.p,s.f)*100}%"></i></u>S${s.k}</div>`).join("")}</div><p class="sub" style="margin:12px 0 0">Cinza \u00e9 o planejado, verde \u00e9 o que voc\u00ea correu.</p></div>
  <div class="card"><h3>\u00daltimas corridas</h3>${D.corridas.length?D.corridas.slice().reverse().slice(0,20).map(c=>`<button class="lin" data-corrida="${D.corridas.indexOf(c)}"><small>${curto(c.dia)}</small><span>${esc(c.treino)}<br><small>${esc(c.tempo)}, ${esc(c.ritmo)}/km${c.fc?", FC "+esc(c.fc):""}</small></span><b>${n(c.mi)} km</b></button>`).join(""):`<p class="sub" style="margin:0">A primeira aparece aqui quando voc\u00ea terminar um treino no rel\u00f3gio.</p>`}</div>`}
 
-const fecha=()=>{$("folha").innerHTML=""};
+/* ---- meta: a pessoa escolhe o tempo, o app diz se e realista ---- */
+const DISTP=10,PORU="/km";let Mt=0;
+function limites(){const p=seg(D.prova.previsao);return{p,melhor:seg(String(D.prova.faixa).split(" a ")[0]),min:Math.ceil(p*.9/15)*15,max:Math.floor(p*1.2/15)*15}}
+function nivel(s){const l=limites();return s>=l.p?["Confort\u00e1vel","--verde","Voc\u00ea j\u00e1 corre nesse tempo hoje. Boa para ganhar confian\u00e7a."]:s>=l.melhor?["Poss\u00edvel","--longao","Mais r\u00e1pida que a previs\u00e3o de hoje, mas dentro da sua faixa prov\u00e1vel."]:["Ambiciosa","--tiro","Mais r\u00e1pida que a sua faixa prov\u00e1vel de hoje. D\u00e1 para buscar, mas os treinos precisam mostrar evolu\u00e7\u00e3o."]}
+function pMeta(){const l=limites(),v=nivel(Mt),df=l.p-Mt,b=(k,t,a)=>`<button class="bt" style="padding:8px 0" data-meta="${k}" aria-label="${a}">${t}</button>`;
+ folha(`<h2>Sua meta</h2><div style="text-align:center"><b style="font-size:46px;line-height:1.1">${mmss(Mt)}</b><div class="sub">pace de ${mmss(Mt/DISTP)}${PORU}</div></div>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${b(-60,"\u22121 min","Menos 1 minuto")}${b(-15,"\u221215 s","Menos 15 segundos")}${b(15,"+15 s","Mais 15 segundos")}${b(60,"+1 min","Mais 1 minuto")}</div>
+ <div><b style="color:var(${v[1]})">${v[0]}</b><p style="margin:2px 0 0">${v[2]}</p><p class="sub" style="margin:6px 0 0">Previs\u00e3o de hoje: ${esc(D.prova.previsao)}. ${df>0?`Faltam ${mmss(df)}.`:df<0?`Folga de ${mmss(-df)}.`:""}</p></div>
+ <p class="sub" style="margin:0">Mudam o teste e os treinos no pace dele. Rodagem, long\u00e3o, regenerativo e tiros continuam seguindo o que voc\u00ea corre hoje.</p>
+ <button class="bt p" data-f="salvaMeta" ${ocupado||Mt===seg(D.prova.meta)?"disabled":""}>${ocupado?"Salvando...":"Salvar meta"}</button><button class="bt" data-f="fecha">Cancelar</button>`)}
+
+const fecha=()=>{$("folha").innerHTML=""}, folha=h=>{$("aviso").hidden=true;$("folha").innerHTML=`<div class="fundo" data-f="fecha"><div class="folha">${h}</div></div>`};
 
 /* ---- imagem para compartilhar ---- */
 let F={stories:true,fundo:"pista",foto:null,run:null,ver:{nome:1,tempo:1,ritmo:1,fc:1,cad:0,logo:1},de:"treinos"};
@@ -257,7 +268,7 @@ const ID=location.hash.slice(1).replace(/[^\w-]/g,"");
 const App={guardado(){try{return localStorage.getItem("plano-"+ID)||""}catch(e){return ""}},
  buscar(){if(!ID){setTimeout(()=>receber("",false));return}
   fetch("https://script.google.com/macros/s/"+ID+"/exec?celular=1").then(r=>r.text()).then(t=>{if(JSON.parse(t).treinos)try{localStorage.setItem("plano-"+ID,t)}catch(e){}receber(t,true)}).catch(()=>receber("",false))},
- enviar(){},
+ enviar(corpo){fetch("https://script.google.com/macros/s/"+ID+"/exec",{method:"POST",body:corpo}).then(r=>r.text()).then(t=>{if(JSON.parse(t).treinos)try{localStorage.setItem("plano-"+ID,t)}catch(e){}receber(t,true)}).catch(()=>receber("",false))},
  foto(camera){const i=document.createElement("input");i.type="file";i.accept="image/*";if(camera)i.capture="environment";i.onchange=()=>{if(i.files[0])receberFoto(URL.createObjectURL(i.files[0]))};i.click()},
  compartilhar(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0)),f=new File([u],"metric-run.jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
@@ -281,6 +292,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button"),d=b?b.d
  else if(d.fundo){F.fundo=d.fundo;F.foto=null;pinta()}else if(d.stories){F.stories=d.stories==="1";pinta()}else if(d.ver){F.ver[d.ver]=F.ver[d.ver]?0:1;pinta()}else if(d.foto)App.foto(d.foto==="camera")
  else if(d.f==="compartilhar"){const t=treino(sel);abreImagem({dia:t.dia,treino:t.treino,mi:t.feito,tempo:t.tempo,ritmo:t.ritmo,fc:t.fc,cad:t.cad},"treinos")}
  else if(d.f==="saiImagem")saiImagem();else if(d.f==="mandaImagem")App.compartilhar($("arte").toDataURL("image/jpeg",.92).split(",")[1])
+ else if(d.meta){const l=limites();Mt=Math.min(l.max,Math.max(l.min,Mt+ +d.meta));pMeta()}
+ else if(d.f==="meta"){Mt=seg(D.prova.meta);pMeta()}
+ else if(d.f==="salvaMeta"){envia({acao:"meta",meta:Mt},()=>{fecha();avisa("Meta mudada. Os treinos no pace do teste chegam ao rel\u00f3gio em at\u00e9 2 horas.")});pMeta()}
  else if(d.f==="fecha")fecha();else if(d.f==="atualiza"){atualiza();pinta()}});
 const g=App.guardado();if(g){try{D=JSON.parse(g)}catch(e){}}pinta();atualiza();
 </script></body></html>
