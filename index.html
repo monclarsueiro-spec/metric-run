@@ -34,7 +34,7 @@ main{padding:0 16px;display:grid;gap:12px}
 .bt.p{background:var(--verde);color:var(--bg);border-color:var(--verde);width:100%}.bt:disabled{opacity:.5}
 .rel{display:flex;gap:12px;align-items:center;font-size:14px}.rel svg{flex:0 0 26px}.rel b{display:block;font-size:15px}.rel>div{flex:1}
 .rel .at{min-height:44px;padding:0 6px;color:var(--verde);font-weight:600}
-.coach{display:flex;gap:12px;align-items:center;margin-bottom:12px}.coach b,.coach .sub{display:block}.leo{width:48px;height:48px;flex:0 0 48px}.fala{margin:0}.hora{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.coach{display:flex;gap:12px;align-items:center;margin-bottom:12px}.coach b,.coach .sub{display:block}.leo{width:48px;height:48px;flex:0 0 48px}.fala{margin:0}.ln{margin-top:10px}.selo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:19px;margin-bottom:6px}.selo i{width:14px;height:14px;border-radius:50%;background:#0B9A6B}.s-quase i{background:#F2B705}.s-rapido i{background:#F07A1A}details{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}summary{color:var(--verde);font-weight:600;min-height:32px;cursor:pointer}details p{margin:10px 0 0;font-size:15px}.hora{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .hs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}.hs div{border-radius:9px;padding:6px 0;text-align:center;font-size:11px;line-height:1.35}.hs b,.hs span{display:block}.hs b{font-size:16px}
 .n0{background:#BFE8D6;color:#0B3B2B}.n1{background:#E3EDC0;color:#36400E}.n2{background:#FBDDA6;color:#4A3000}.n3{background:#F7B99B;color:#5A1D06}.q{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 0}.q.n3{margin-left:8px}
 .tr{white-space:pre-line;font-size:14px;line-height:1.7;margin:0}
@@ -92,32 +92,34 @@ const htmlPassos=T=>T.map(b=>b.v>1?`<div class="bloco"><strong>Repetir ${b.v} ve
 const AVATAR='<svg class="leo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#067A55" stroke="none"/><path d="M8 42c1-8 7-12 16-12s15 4 16 12a24 24 0 0 1-32 0z" fill="#EAF3EE" stroke="none"/><path d="M20 26h8v6a4 4 0 0 1-8 0z" fill="#B97A55" stroke="none"/><ellipse cx="24" cy="20" rx="8" ry="9.5" fill="#C98B64" stroke="none"/><path d="M15.500 20c-1-9 3-12.500 8.500-12.500S33.500 11 32.500 20c-1-3-2-5-3-6-3 1.500-8 1.500-11 0-1 1-2 3-3 6z" fill="#2B1D16" stroke="none"/><path d="M16.200 21c.5 6 3.800 9.500 7.800 9.500s7.300-3.500 7.800-9.500c-1.300 3-3 4.200-4.800 4.200h-6c-1.800 0-3.500-1.200-4.800-4.200z" fill="#2B1D16" stroke="none"/><path d="M21.500 26.300q2.500 1.700 5 0" stroke="#fff" stroke-width="1.300"/><circle cx="21" cy="19.5" r="1" fill="#1a120d" stroke="none"/><circle cx="27" cy="19.5" r="1" fill="#1a120d" stroke="none"/></svg>';
 const chaveL=(s,t)=>s+"|"+t.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]/g,"");
 const ANTES={};
-[["1|Tiro 5 x 100 + 5 x 200 + 2 x 500 m", "Primeiro tiro da volta. Todos ficam entre {200 m}. A meta \u00e9 repetir o mesmo pace, n\u00e3o ganhar o primeiro. Os de 100 m servem para soltar; capriche nos dois de 500 m. Se o joelho incomodar, pare e avise."],
-["1|Fartlek 7,2 km", "No fartlek n\u00e3o tem caminhada: voc\u00ea alterna forte e moderado sem parar. O segredo est\u00e1 no moderado. Se ele virar trote, o forte saiu r\u00e1pido demais. Os trechos fortes ficam entre {400 m}."],
-["2|Rodagem 7 km", "Rodagem \u00e9 a base de tudo. Comece perto do lado mais lento da faixa, {run}, e s\u00f3 aperte se o corpo pedir. Uma boa rodagem termina com vontade de fazer mais um quil\u00f4metro."],
-["2|Tiro 6 x 200 + 4 x 400 m", "Os 400 m entram no plano hoje. Os de 200 m aquecem o motor; o treino mesmo est\u00e1 nos 400 m, entre {400 m}. Fa\u00e7a o primeiro parecer f\u00e1cil, porque quem decide a qualidade \u00e9 o quarto."],
-["2|Long\u00e3o 8 km", "O long\u00e3o constr\u00f3i resist\u00eancia, e funciona devagar. Fique entre {8 km}, num pace em que d\u00ea para conversar. O que conta hoje \u00e9 completar a dist\u00e2ncia, n\u00e3o a velocidade."],
-["3|Regenerativo 6 km", "Regenerativo \u00e9 descanso em movimento. A faixa \u00e9 {run}, e o lado lento est\u00e1 \u00f3timo. Se parecer devagar demais, voc\u00ea est\u00e1 fazendo certo. A energia que sobrar aqui aparece no tiro."],
-["3|Tiro 4 x 100 + 4 x 200 + 4 x 500 m", "Hoje s\u00e3o quatro de 500 m, o dobro do primeiro tiro do plano. Fique entre {500 m} e segure a primeira metade de cada um. Caminhe de verdade nas recupera\u00e7\u00f5es."],
-["3|Fartlek 8 km", "Cinco trechos fortes de 400 m, entre {400 m}, com 400 m moderado entre eles. Procure fazer o quinto igual ao primeiro. \u00c9 um \u00f3timo treino para aprender a mudar de pace correndo."],
-["4|Rodagem 7 km", "Rodagem tranquila para juntar quil\u00f4metros. Fique na faixa de {run}, com passos curtos e ombros soltos. Se a semana estiver pesada, use o lado mais lento sem problema."],
-["4|Tiro 4 x 200 m + 3 x 1 km", "Os tiros de 1 km chegaram. Eles ficam entre {1 km}, um pouco mais r\u00e1pidos que o pace da sua meta. Procure o mesmo tempo nos tr\u00eas. O terceiro \u00e9 o que mais ensina."],
-["4|Long\u00e3o 9 km", "Um quil\u00f4metro a mais que o long\u00e3o anterior, e a \u00fanica novidade \u00e9 a dist\u00e2ncia. Pense em tr\u00eas partes: a primeira f\u00e1cil, a segunda constante, a terceira com boa postura. Fique entre {9 km}."],
-["5|Regenerativo 5 km", "Semana de al\u00edvio: o volume cai de prop\u00f3sito para o corpo absorver o que voc\u00ea j\u00e1 fez. Fique na faixa de {run} e termine descansado."],
-["5|Tiro 5 x 200 + 2 x 400 m", "Poucos tiros, entre {400 m}, s\u00f3 para manter as pernas acordadas. Termine sentindo que dava para fazer mais, e n\u00e3o fa\u00e7a."],
-["5|Long\u00e3o 7 km", "Long\u00e3o curto, para fechar a semana de al\u00edvio. Fique entre {7 km}. \u00c9 normal sentir as pernas leves hoje: aproveite, mas sem acelerar."],
-["6|Regenerativo 6 km", "Dia leve antes de uma semana forte. A faixa \u00e9 {run}. Chegar descansado no tiro vale mais que qualquer segundo ganho hoje."],
-["6|Tiro 4 x 100 m + 4 x 1 km", "Quatro tiros de 1 km entre {1 km}, um dos treinos mais importantes do plano. Segure o primeiro, repita no segundo e no terceiro e confie no quarto. Use os 90 segundos inteiros de recupera\u00e7\u00e3o."],
-["6|Fartlek 9 km", "Os trechos fortes passam para 600 m, entre {600 m}. S\u00e3o mais longos, ent\u00e3o comece cada um com calma. O moderado continua sendo corrida, n\u00e3o trote."],
-["7|Rodagem 6 km", "Come\u00e7a a fase espec\u00edfica de 10 km. Hoje \u00e9 s\u00f3 rodar na faixa de {run}. O trabalho forte vem no tempo run."],
-["7|Tempo run 4 km", "Quatro quil\u00f4metros seguidos no pace da meta, entre {4 km}. \u00c9 forte, mas controlado: d\u00e1 para falar uma frase curta, n\u00e3o conversar. Se o \u00faltimo quil\u00f4metro sair igual ao primeiro, voc\u00ea est\u00e1 no caminho."],
-["7|Long\u00e3o 11 km", "O maior long\u00e3o do plano, mais longo que o pr\u00f3prio teste. Fique entre {11 km}, com \u00e1gua e sem olhar o pace a toda hora. Depois dele, 10 km parecem menos."],
-["8|Regenerativo 6 km", "Recupera\u00e7\u00e3o depois do maior long\u00e3o do plano. A faixa \u00e9 {run}. Se as pernas estiverem pesadas, isso \u00e9 esperado: v\u00e1 mais lento e deixe o corpo trabalhar."],
-["8|Tiro 4 x 200 m + 3 x 1 km", "Voc\u00ea j\u00e1 fez este treino na semana 4. Os de 1 km ficam entre {1 km}. Compare: o mesmo pace deve custar menos agora. \u00c9 assim que a evolu\u00e7\u00e3o aparece."],
-["8|Fartlek 8 km", "\u00daltimo treino mais longo com mudan\u00e7a de pace. Os trechos fortes ficam entre {400 m}. N\u00e3o tente provar nada: o condicionamento j\u00e1 est\u00e1 feito."],
-["9|Regenerativo 4 km", "Semana do teste. Quatro quil\u00f4metros bem leves, na faixa de {run}, para soltar o corpo e a cabe\u00e7a."],
-["9|Tiro 4 x 200 + 2 x 400 m", "Poucos tiros, entre {400 m}, s\u00f3 para lembrar as pernas do que elas sabem. Se sentir que est\u00e1 sobrando, \u00f3timo: guarde para o teste."],
-["9|Teste de 10 km", "Chegou o dia. Fique entre {10 km} e largue controlado: o primeiro quil\u00f4metro tem que parecer f\u00e1cil demais. Do 3 ao 8, const\u00e2ncia. Nos dois \u00faltimos, use o que sobrou. Voc\u00ea treinou para isso."]].forEach(([k,t])=>{const i=k.indexOf("|");ANTES[chaveL(k.slice(0,i),k.slice(i+1))]=t});
+[["1|Tiro 5 x 100 + 5 x 200 + 2 x 500 m","Hoje s\u00e3o 12 tiros curtos. Tente fazer todos no mesmo pace.","segure o primeiro e capriche nos dois de 500 m. Se algo doer, pare."],
+["1|Fartlek 7,2 km","Hoje voc\u00ea alterna forte e moderado, sem parar para caminhar.","n\u00e3o acelere demais no forte, para conseguir correr no moderado."],
+["2|Rodagem 7 km","Hoje \u00e9 uma corrida tranquila, sem for\u00e7ar.","comece devagar e termine com vontade de correr mais um pouco."],
+["2|Tiro 6 x 200 + 4 x 400 m","Hoje s\u00e3o 10 tiros. Os quatro de 400 m s\u00e3o os mais importantes.","o primeiro de 400 m tem que parecer f\u00e1cil."],
+["2|Long\u00e3o 8 km","Hoje \u00e9 correr devagar. O que conta \u00e9 completar a dist\u00e2ncia.","v\u00e1 num pace em que d\u00e1 para conversar."],
+["3|Regenerativo 6 km","Hoje \u00e9 para descansar correndo. Bem devagar.","se parecer lento demais, voc\u00ea est\u00e1 fazendo certo."],
+["3|Tiro 4 x 100 + 4 x 200 + 4 x 500 m","Hoje s\u00e3o 12 tiros, com quatro de 500 m.","segure a primeira metade de cada 500 m."],
+["3|Fartlek 8 km","Hoje s\u00e3o cinco trechos fortes de 400 m, sem parar entre eles.","tente fazer o quinto igual ao primeiro."],
+["4|Rodagem 7 km","Hoje \u00e9 uma corrida tranquila.","passos curtos e ombros soltos. Se estiver cansado, v\u00e1 mais devagar."],
+["4|Tiro 4 x 200 m + 3 x 1 km","Hoje entram os tiros de 1 km.","tente fazer os tr\u00eas no mesmo tempo."],
+["4|Long\u00e3o 9 km","Hoje \u00e9 o seu long\u00e3o mais comprido at\u00e9 aqui. Sempre leve.","a primeira parte tem que ser f\u00e1cil."],
+["5|Regenerativo 5 km","Semana mais leve, para o corpo descansar.","v\u00e1 devagar e termine descansado."],
+["5|Tiro 5 x 200 + 2 x 400 m","Hoje s\u00e3o poucos tiros, s\u00f3 para acordar as pernas.","termine sentindo que dava para fazer mais, e n\u00e3o fa\u00e7a."],
+["5|Long\u00e3o 7 km","Hoje \u00e9 um long\u00e3o curto, para fechar a semana leve.","mesmo com as pernas leves, n\u00e3o acelere."],
+["6|Regenerativo 6 km","Hoje \u00e9 leve. A semana vai ser forte.","guarde as pernas para o tiro."],
+["6|Tiro 4 x 100 m + 4 x 1 km","Hoje s\u00e3o quatro tiros de 1 km, um dos treinos mais importantes do plano.","segure o primeiro e descanse o tempo todo entre eles."],
+["6|Fartlek 9 km","Hoje os trechos fortes ficam mais longos: 600 m cada.","comece cada um com calma."],
+["7|Rodagem 6 km","Hoje \u00e9 s\u00f3 rodar, sem for\u00e7ar.","guarde as pernas para o tempo run."],
+["7|Tempo run 4 km","Hoje s\u00e3o 4 km seguidos no pace da meta.","\u00e9 forte, mas voc\u00ea ainda consegue falar uma frase curta."],
+["7|Long\u00e3o 11 km","Hoje \u00e9 o maior treino do plano, mais longo que o pr\u00f3prio teste.","leve \u00e1gua, v\u00e1 devagar e termine inteiro."],
+["8|Regenerativo 6 km","Hoje \u00e9 para recuperar do long\u00e3o.","pernas pesadas s\u00e3o normais hoje. V\u00e1 mais devagar."],
+["8|Tiro 4 x 200 m + 3 x 1 km","Voc\u00ea j\u00e1 fez este treino na semana 4.","tente o mesmo pace. Deve parecer mais f\u00e1cil agora."],
+["8|Fartlek 8 km","Hoje \u00e9 o \u00faltimo treino mais longo com trechos fortes.","n\u00e3o tente provar nada. O trabalho j\u00e1 est\u00e1 feito."],
+["9|Regenerativo 4 km","Semana do teste. Hoje s\u00e3o 4 km bem leves.","\u00e9 s\u00f3 para soltar o corpo."],
+["9|Tiro 4 x 200 + 2 x 400 m","Hoje s\u00e3o poucos tiros, s\u00f3 para acordar as pernas.","se estiver sobrando, guarde para o teste."],
+["9|Teste de 10 km","Chegou o dia do teste!","o primeiro km tem que parecer f\u00e1cil demais. Guarde for\u00e7a para os dois \u00faltimos."]
+].forEach(([k,h,d])=>{const i=k.indexOf("|");ANTES[chaveL(k.slice(0,i),k.slice(i+1))]=[h,d]});
+
 /* Clima: da planilha (medido na hora da corrida) ou, se faltar, da consulta feita aqui para a regiao da ultima corrida */
 let CL=null,CLquando=0;
 function buscaClima(){const l=D&&D.lugar;if(!l||Date.now()-CLquando<18e5)return;CLquando=Date.now();
@@ -147,39 +149,58 @@ function horas(t){if(!CL||t.dia<hoje()||t.dia>mais(hoje(),1))return null;const e
  return {L,H}}
 function htmlHoras(t){const x=horas(t);if(!x)return "";const chuva=x.H.some(h=>h.w[4]>=30),d=new Date(CLquando);
  return `<div class="hora"><p class="fala">${x.L}</p><div class="hs">${x.H.map(h=>`<div class="n${h.n}"><span>${h.h}h</span><b>${Math.round(h.w[0])}\u00b0</b>${chuva?`<span>${h.w[4]>=30?Math.round(h.w[4])+"%":"&nbsp;"}</span>`:""}</div>`).join("")}</div><p class="sub" style="margin:8px 0 0;font-size:12px"><i class="q n0"></i>mais fresco <i class="q n3"></i>mais quente${chuva?". O % \u00e9 a chance de chuva":""}. Previs\u00e3o das ${("0"+d.getHours()).slice(-2)}:${("0"+d.getMinutes()).slice(-2)}, Open-Meteo</p></div>`}
-const GERAL={Regenerativo:"Treino para recuperar. Mais devagar est\u00e1 sempre certo hoje; r\u00e1pido demais \u00e9 o \u00fanico erro poss\u00edvel.",Rodagem:"Rodagem para juntar quil\u00f4metros. Comece no lado lento da faixa e termine com vontade de mais.",Tiro:"A meta \u00e9 repetir o mesmo pace em todos os tiros, n\u00e3o ganhar o primeiro. Aque\u00e7a bem e respeite as recupera\u00e7\u00f5es.",Ritmo:"Forte, mas controlado. O segundo bloco tem que sair igual ao primeiro.",Fartlek:"Alterne forte e moderado sem parar. Se o moderado virar trote, o forte saiu r\u00e1pido demais.","Long\u00e3o":"O que conta hoje \u00e9 completar a dist\u00e2ncia, num pace em que d\u00ea para conversar.","Prova e teste":"Largue controlado e guarde for\u00e7a para o final.",Corrida:"Siga as etapas com calma e termine bem."};
+const GERAL={"Regenerativo":["Hoje \u00e9 para descansar correndo. Bem devagar.","se parecer lento demais, voc\u00ea est\u00e1 fazendo certo."],"Rodagem":["Hoje \u00e9 uma corrida tranquila, sem for\u00e7ar.","comece devagar e termine com vontade de correr mais um pouco."],"Tiro":["Hoje \u00e9 dia de tiros. Tente fazer todos no mesmo pace.","segure o primeiro e descanse o tempo todo entre eles."],"Ritmo":["Hoje \u00e9 forte, mas controlado.","voc\u00ea ainda tem que conseguir falar uma frase curta."],"Fartlek":["Hoje voc\u00ea alterna forte e moderado, sem parar para caminhar.","n\u00e3o acelere demais no forte, para conseguir correr no moderado."],"Long\u00e3o":["Hoje \u00e9 correr devagar. O que conta \u00e9 completar a dist\u00e2ncia.","v\u00e1 num pace em que d\u00e1 para conversar."],"Prova e teste":["Hoje \u00e9 dia de ver como voc\u00ea est\u00e1.","comece controlado e guarde for\u00e7a para o final."],"Corrida":["Siga as etapas com calma.","termine sentindo que dava para fazer mais."]};
 const plano1=T=>T.flatMap(b=>Array(b.v).fill(b.p).flat());
-const de=(a,b)=>mmss(a)+" e "+mmss(b);
-function leoAntes(t,T){const P=plano1(T).filter(x=>x.tipo!=="Descansar");let ok=true;
- const m=(ANTES[chaveL(t.semana,t.treino)]||"").replace(/\{([^}]+)\}/g,(_,q)=>{const x=q==="lim"?P.find(x=>x.lim):q==="run"?P.find(x=>x.a):P.find(x=>x.a&&quanto(x)===q);if(!x)ok=false;return !x?"":x.lim&&q==="lim"?mmss(x.lim):q==="run"?mmss(x.a)+" a "+mmss(x.b):de(x.a,x.b)});
- return m&&ok?m:GERAL[tipo(t.treino)[1]]}
+const leoAntes=t=>ANTES[chaveL(t.semana,t.treino)]||GERAL[tipo(t.treino)[1]];
 /* Trechos da planilha: "3) Forte: 0.20 km em 1:02, 5:10/km, 170 ppm, FC 160" ou "4) Descansar: 0:30" */
-const lidos=c=>c?String(c.trechos||"").split("\n").map(l=>{const m=l.match(/^\d+\) [^:]+: ([\d.]+) km em ([\d:]+), ([\d:]+)\/km/);return m?{mi:+m[1],s:seg(m[2]),p:seg(m[3])}:null}).filter(Boolean):[];
-function leoDepois(t,T,c){const w=climaDe(c),at=atraso(w);
- if(/^(prova|teste de 10)/i.test(t.treino)){const ok=seg(t.tempo)<=seg(D.prova.meta);return `Teste conclu\u00eddo: ${n(t.feito)} km em ${t.tempo}, pace de ${t.ritmo}. `+(ok?`A meta era ${D.prova.meta}, e voc\u00ea bateu. Parab\u00e9ns! Agora descanse e aproveite.`:`A meta era ${D.prova.meta}. Voc\u00ea completou o plano inteiro, e isso ningu\u00e9m tira. Descanse esta semana e depois a gente olha os n\u00fameros com calma.`)}
- const F=[],vez=+t.dia.slice(6)%2,P=plano1(T).filter(x=>x.tipo!=="Descansar"),r=seg(t.ritmo),tp=tipo(t.treino)[1],falta=t.feito<t.planejado*.95;
- F.push(falta?`Voc\u00ea fez ${n(t.feito)} das ${n(t.planejado)} km planejados.`:vez?`Treino completo: ${n(t.feito)} km em ${t.tempo}.`:`${n(t.feito)} km em ${t.tempo}, treino completo.`);
- let forte=false;
- if(P.length===1&&r){const x=P[0];
-  if(x.lim){forte=r<x.lim-5;F.push(forte?`O pace m\u00e9dio foi ${t.ritmo}, mais r\u00e1pido que o limite de ${mmss(x.lim)}. Esse treino rende mais devagar: na pr\u00f3xima, segure desde o primeiro quil\u00f4metro.`:vez?`O pace m\u00e9dio foi ${t.ritmo}, leve como tinha que ser.`:`Voc\u00ea respeitou o limite, com pace m\u00e9dio de ${t.ritmo}. \u00c9 assim que esse treino funciona.`)}
-  else if(x.a){forte=r<x.a-5;F.push(r<x.a-5?`O pace m\u00e9dio foi ${t.ritmo}, mais r\u00e1pido que a faixa de ${mmss(x.a)} a ${mmss(x.b)}. Guarde essa energia para os treinos fortes.`:r>x.b+5&&r/(1+at/100)<=x.b+5?`O pace m\u00e9dio foi ${t.ritmo}, mais lento que a faixa de ${mmss(x.a)} a ${mmss(x.b)}. Mas estava quente: descontando o calor, equivale a uns ${mmss(Math.round(r/(1+at/100)))}, dentro do planejado.`:r>x.b+5?`O pace m\u00e9dio foi ${t.ritmo}, mais lento que a faixa de ${mmss(x.a)} a ${mmss(x.b)}. ${at>=2?"O calor explica uma parte, mas n\u00e3o tudo.":w?"O clima estava bom, ent\u00e3o pode ser cansa\u00e7o ou falta de sono.":"Pode ser calor, sono ou cansa\u00e7o."} Se repetir, a gente ajusta a faixa.`:`O pace m\u00e9dio foi ${t.ritmo}, dentro da faixa.`)}}
- else{const L=lidos(c),N=Math.min(L.length,P.length),J=[];
-  for(let i=0;i<N;i++){const x=P[i],l=L[i],inteiro=Math.abs((x.m?l.mi*MI/x.m:l.s/x.s)-1)<.12;if(x.a&&inteiro&&(x.m>=200||x.s>=60)&&!/aquecer/i.test(x.tipo))J.push({q:quanto(x),p:l.p,x})}
-  if(J.length){const d=J.filter(j=>j.p>=j.x.a-5&&j.p<=j.x.b*(1+(j.x.m>=MI*.99?at/200:0))+5).length,v=J.filter(j=>j.p<j.x.a-5).length,le=J.length-d-v,nome=tp==="Tiro"?"tiros":"trechos";
-   F.push(d===J.length?J.length>1?`Os ${J.length} ${nome} avaliados ficaram na faixa.`:"O trecho avaliado ficou na faixa.":`${d} de ${J.length} ${nome} avaliados na faixa${v?`, ${v} mais r\u00e1pido${v>1?"s":""}`:""}${le?`, ${le} mais lento${le>1?"s":""}`:""}.`);
-   const u=J[J.length-1],g=J.filter(j=>j.q===u.q);
-   if(g.length>1&&tp!=="Fartlek"){const a=g[0].p,z=u.p;F.push(`Nos de ${u.q}, voc\u00ea foi de ${mmss(a)} no primeiro para ${mmss(z)} no \u00faltimo: `+(Math.abs(z-a)<=6?"pace constante, \u00e9 exatamente o objetivo.":z<a?"terminou mais forte, sinal de que soube dosar.":"o pace caiu. Na pr\u00f3xima, segure mais o primeiro."))}
-   else if(v>J.length/2)F.push("Na pr\u00f3xima, segure um pouco: repetir o pace vale mais que acelerar.")}}
- const dv=String(t.sinais||"").match(/deriva (-?[\d.,]+)%/),D1=dv?+dv[1].replace(",","."):null;
- if(w)F.push(`Fez ${graus(w)}${at>=2?", quente para correr":""}.`);
- if(t.fc){if(D1!==null&&D1>8&&w)F.push(at>=2?`A FC m\u00e9dia foi ${t.fc} e subiu ao longo da corrida, o que esse calor explica em boa parte. Beba \u00e1gua e comece mais lento em dias assim.`:`A FC m\u00e9dia foi ${t.fc} e subiu ao longo da corrida. Como o clima estava bom, isso aponta mais para cansa\u00e7o ou come\u00e7o forte.`);
-  else if(D1!==null&&D1>8)F.push(`A FC m\u00e9dia foi ${t.fc} e subiu ao longo da corrida, o que \u00e9 comum com calor ou cansa\u00e7o. Beba \u00e1gua e comece mais lento na pr\u00f3xima.`);
-  else if(D1!==null&&D1<5)F.push(`A FC ficou est\u00e1vel, m\u00e9dia de ${t.fc}: bom sinal de resist\u00eancia.`);
-  else F.push(`A FC m\u00e9dia foi ${t.fc}.`)}
- if(falta)F.push("N\u00e3o precisa compensar o que faltou.");
- return F.join(" ")}
-function depoisDele(t){if(/^(prova|teste de 10)/i.test(t.treino))return "";const p=D.treinos.find(x=>x.dia>t.dia&&!feito(x)&&x.dia>=hoje());return p&&!D.treinos.some(x=>x.dia>t.dia&&feito(x))?` Pr\u00f3ximo: ${p.treino}, ${DS[dt(p.dia).getDay()]} ${curto(p.dia)}.`:""}
-function leo(t,T,c){return `<div class="card"><div class="coach">${AVATAR}<div><b>Leo Prado</b><span class="sub">Treinador virtual</span></div></div><p class="fala">${esc(feito(t)?leoDepois(t,T,c)+depoisDele(t):leoAntes(t,T))}</p>${feito(t)?"":htmlHoras(t)}${feito(t)&&climaDe(c)?`<p class="sub" style="margin:10px 0 0;font-size:12px">Clima: Open-Meteo</p>`:""}</div>`}
+const lidos=c=>c?String(c.trechos||"").split("\n").map(l=>{const m=l.match(/^(?:\d+\) [^:]+|km \d+): ([\d.]+) km em ([\d:]+), ([\d:]+)\/km/);return m?{mi:+m[1],s:seg(m[2]),p:seg(m[3])}:null}).filter(Boolean):[];
+/* Depois do treino: um selo, uma frase, o que foi bem (so se foi mesmo) e uma coisa para a proxima. Os numeros vao para "Ver detalhes". */
+const SELOS={ok:"No ponto",feito:"Treino feito",quase:"Quase l\u00e1",rapido:"R\u00e1pido demais",otimo:"Melhor que o esperado",meta:"Meta batida",prova:"Voc\u00ea completou"};
+function leoDepois(t,T,c){const w=climaDe(c),at=atraso(w),quente=at>=2,tp=tipo(t.treino)[1],r=seg(t.ritmo),det=[],P=plano1(T).filter(x=>x.tipo!=="Descansar"),L=lidos(c);
+ const dv=String(t.sinais||"").match(/deriva (-?[\d.,]+)%/),D1=dv?+dv[1].replace(",","."):null,fo=String(t.sinais||"").match(/(\d+) min forte/);
+ const falta=t.feito<t.planejado*.95,uma=P.length===1&&P[0],leve=/^(Regenerativo|Long\u00e3o)$/.test(tp)||!!(uma&&uma.lim);
+ det.push(["Dist\u00e2ncia",`${n(t.feito)} de ${n(t.planejado)} ${ABR}`]);
+ if(uma&&t.ritmo)det.push(["Pace m\u00e9dio",t.ritmo+PORU+(uma.lim?`, para fazer em ${mmss(uma.lim)} ou mais devagar`:uma.a?`, para fazer entre ${mmss(uma.a)} e ${mmss(uma.b)}`:"")]);
+ const fim=o=>{if(t.fc)det.push(["Cora\u00e7\u00e3o",`${t.fc} batidas por minuto em m\u00e9dia`+(D1!==null&&D1>8?`. Acelerou ${Math.round(D1)}% da primeira para a segunda metade`:D1!==null&&D1<5?", est\u00e1vel do come\u00e7o ao fim":"")+(fo?`. ${fo[1]} min em esfor\u00e7o forte`:"")]);
+  if(w)det.push(["Clima",graus(w)+(quente?`. Esse calor deixa o pace uns ${Math.round(at)}% mais lento`:"")]);return{...o,det}};
+ if(/^(prova|teste de 10)/i.test(t.treino)){const ok=seg(t.tempo)<=seg(D.prova.meta);
+  return fim({selo:ok?"meta":"prova",cor:"ok",frase:ok?`Voc\u00ea fez em ${t.tempo}. A meta era ${D.prova.meta}. Parab\u00e9ns!`:`Voc\u00ea fez em ${t.tempo}. A meta era ${D.prova.meta}.`,bem:ok?"":"chegou ao fim do plano, e isso ningu\u00e9m tira.",prox:ok?"agora descanse e aproveite.":"descanse esta semana. Depois a gente olha os n\u00fameros com calma."})}
+ let como="",bem="",prox="",maioria="";
+ if(uma&&r){if(uma.lim)como=r<uma.lim-5?"rapido":"certo";
+  else if(uma.a)como=r<uma.a-5?"rapido":r<=uma.b+5?"certo":leve?"certo":r/(1+at/100)<=uma.b+5?"calor":"lento";
+  const S=L.filter(l=>Math.abs(l.mi-1)<.05).map(l=>l.p),vao=S.length>2?Math.max(...S)-Math.min(...S):999;
+  if(como==="certo"&&vao<=(ABR==="km"?15:24))bem="manteve quase o mesmo pace do come\u00e7o ao fim."}
+ else{const J=[];for(let i=0;i<Math.min(L.length,P.length);i++){const x=P[i],l=L[i],inteiro=Math.abs((x.m?l.mi*MI/x.m:l.s/x.s)-1)<.12;if(x.a&&inteiro&&(x.m>=200||x.s>=60)&&!/aquecer/i.test(x.tipo))J.push({q:quanto(x),p:l.p,x})}
+  if(J.length){const d=J.filter(j=>j.p>=j.x.a-5&&j.p<=j.x.b*(1+(j.x.m>=MI*.99?at/200:0))+5).length,v=J.filter(j=>j.p<j.x.a-5).length,nome=tp==="Tiro"?"tiro":"trecho";
+   como=v>J.length/2?"rapido":d>=J.length*.6?"certo":"lento";
+   const u=J[J.length-1],g=J.filter(j=>j.q===u.q),dif=g.length>1&&tp!=="Fartlek"?u.p-g[0].p:null;
+   if(dif!==null&&Math.abs(dif)<=6)bem=`os ${nome}s de ${u.q} sa\u00edram quase iguais, do primeiro ao \u00faltimo.`;
+   else if(dif!==null&&dif<-6)bem=como==="rapido"?"":"terminou mais forte do que come\u00e7ou.";
+   else if(dif!==null)prox=`fa\u00e7a o primeiro ${nome} de ${u.q} mais leve. Voc\u00ea cansou no final.`;
+   if(como==="certo"&&d<J.length)maioria=nome==="tiro"?" e a maioria dos tiros saiu no pace certo.":" e a maioria dos trechos saiu no pace certo.";
+   if(!bem&&d>=2&&d<J.length)bem=`${d} de ${J.length} ${nome}s sa\u00edram no pace certo.`;
+   [...new Set(J.map(j=>j.q))].forEach(q=>{const z=J.filter(j=>j.q===q);det.push([`${nome==="tiro"?"Tiros":"Trechos"} de ${q}`,z.map(j=>mmss(j.p)).join(", ")+`. Para fazer entre ${mmss(z[0].x.a)} e ${mmss(z[0].x.b)}${PORU}`])})}}
+ if(tp==="Prova e teste"&&como==="rapido")como="otimo";
+ const comp=falta?`Voc\u00ea fez ${n(t.feito)} de ${n(t.planejado)} ${UNI}`:"Voc\u00ea fez o treino inteiro";
+ const frase=comp+({certo:maioria?maioria:leve?", bem leve, como tinha que ser.":", no pace certo.",rapido:falta?", e mais r\u00e1pido do que era para ser.":", mas mais r\u00e1pido do que era para ser.",calor:". O pace saiu mais lento por causa do calor, e tudo bem.",lento:", mais devagar que o planejado.",otimo:", mais r\u00e1pido que o esperado."}[como]||".");
+ if(!bem&&D1!==null&&D1<5)bem="seu cora\u00e7\u00e3o ficou est\u00e1vel do come\u00e7o ao fim. \u00c9 sinal de resist\u00eancia.";
+ if(!bem&&como==="certo"&&leve)bem="segurou o pace num dia leve. Muita gente n\u00e3o consegue.";
+ if(!bem&&feito(treino(mais(t.dia,-1))))bem="correu mesmo tendo corrido no dia anterior.";
+ if(!bem&&quente)bem=`encarou o calor de ${Math.round(w[0])} \u00b0C.`;
+ if(como==="rapido")prox=uma?"comece bem mais devagar. "+(leve?"O dia leve serve para descansar as pernas.":"Guarde essa energia para os treinos fortes."):"segure os primeiros "+(tp==="Tiro"?"tiros":"trechos")+". Repetir o mesmo pace vale mais que acelerar.";
+ else if(falta)prox=(D1!==null&&D1>8?"comece mais devagar para conseguir terminar.":"tente ir at\u00e9 o fim, mesmo que mais devagar.")+" N\u00e3o precisa compensar o que faltou.";
+ else if(!prox&&D1!==null&&D1>8)prox=(quente?"beba \u00e1gua antes e comece mais devagar. Com o calor, seu":"comece um pouco mais devagar. Seu")+" cora\u00e7\u00e3o acelerou no final.";
+ else if(!prox&&como==="lento")prox="comece com calma. Se continuar pesado, a gente deixa o treino mais leve.";
+ else if(!prox)prox="continue assim.";
+ const selo=como==="rapido"?"rapido":falta||como==="lento"?"quase":como==="otimo"?"otimo":como?"ok":"feito";
+ return fim({selo,cor:selo==="rapido"||selo==="quase"?selo:"ok",frase,bem,prox})}
+function depoisDele(t){if(/^(prova|teste de 10)/i.test(t.treino))return "";const p=D.treinos.find(x=>x.dia>t.dia&&!feito(x)&&x.dia>=hoje());return p&&!D.treinos.some(x=>x.dia>t.dia&&feito(x))?`Pr\u00f3ximo treino: ${p.treino}, ${DS[dt(p.dia).getDay()]} ${curto(p.dia)}.`:""}
+let DET=false;document.addEventListener("toggle",e=>{if(e.target.id==="det")DET=e.target.open},true);
+function leo(t,T,c){const cab=`<div class="card"><div class="coach">${AVATAR}<div><b>Leo Prado</b><span class="sub">Treinador virtual</span></div></div>`,lin=(a,b)=>b?`<p class="fala ln"><b>${a}</b> ${esc(b)}</p>`:"";
+ if(!feito(t)){const [h0,d]=leoAntes(t),h=t.dia===hoje()?h0:h0.replace(/Hoje (.)/g,(_,x)=>x.toUpperCase());return cab+`<p class="fala">${esc(h)}</p>${lin("Dica:",d)}${htmlHoras(t)}</div>`}
+ const o=leoDepois(t,T,c),px=depoisDele(t);
+ return cab+`<div class="selo s-${o.cor}"><i></i>${SELOS[o.selo]}</div><p class="fala">${esc(o.frase)}</p>${lin("Foi bem:",o.bem)}${lin("Na pr\u00f3xima:",o.prox)}${px?`<p class="sub" style="margin:12px 0 0">${esc(px)}</p>`:""}
+ <details id="det" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}${c&&/\n/.test(c.trechos)?`<p><b>Trecho por trecho</b></p><p class="tr">${esc(c.trechos.replace(/ ppm/g," passos/min").replace(/FC /g,"cora\u00e7\u00e3o "))}</p>`:""}${climaDe(c)?`<p class="sub" style="font-size:12px">Clima: Open-Meteo</p>`:""}</details></div>`}
 
 const treino=d=>D.treinos.find(t=>t.dia===d), feito=t=>t&&t.feito>0, corrida=t=>D.corridas.filter(c=>c.treino.replace(/\W/g,"")===t.treino.replace(/\W/g,"")).sort((a,b)=>Math.abs(dt(a.dia)-dt(t.dia))-Math.abs(dt(b.dia)-dt(t.dia)))[0];
 const mexe=t=>t&&!feito(t)&&t.dia>=hoje()&&!/^(prova|teste)/i.test(t.treino);
@@ -198,11 +219,10 @@ function pTreinos(){
  if(!t){$("tela").innerHTML=`<div class="card"><h2>Sem corrida</h2><p class="sub">Dia de descanso.</p></div>`+voz()+relogio();return}
  const T=passos(t.passos),k=tipo(t.treino),c=feito(t)?corrida(t):null;
  let r=`<div class="card"><div class="tipo" style="color:var(${k[2]})">${k[1]}${feito(t)?", feito":t.dia<hoje()?", n\u00e3o chegou corrida":""}</div><h2>${esc(t.treino)}</h2>`;
- r+=feito(t)?`<div class="nums"><div><b>${n(t.feito)}</b><span>km</span></div><div><b>${esc(t.tempo)}</b><span>tempo</span></div><div><b>${esc(t.ritmo)}</b><span>pace /km</span></div>${t.fc?`<div><b>${esc(t.fc)}</b><span>FC m\u00e9dia</span></div>`:""}${t.cad?`<div><b>${esc(t.cad)}</b><span>passos/min</span></div>`:""}${t.esforco?`<div><b>${esc(t.esforco)} de 10</b><span>esfor\u00e7o</span></div>`:""}</div>${t.sinais?`<p class="sub" style="margin:14px 0 0">${esc(t.sinais)}</p>`:""}</div>`
+ r+=feito(t)?`<div class="nums"><div><b>${n(t.feito)}</b><span>km</span></div><div><b>${esc(t.tempo)}</b><span>tempo</span></div><div><b>${esc(t.ritmo)}</b><span>pace /km</span></div>${t.fc?`<div><b>${esc(t.fc)}</b><span>batimentos</span></div>`:""}${t.cad?`<div><b>${esc(t.cad)}</b><span>passos/min</span></div>`:""}${t.esforco?`<div><b>${esc(t.esforco)} de 10</b><span>esfor\u00e7o</span></div>`:""}</div></div>`
   :`<div class="nums"><div><b>${n(t.planejado)}</b><span>km</span></div><div><b>${Math.round(dura(T)/60)}</b><span>min, estimado</span></div><div><b>${T.reduce((a,b)=>a+b.v*b.p.length,0)}</b><span>${T.length===1&&T[0].v===1?"etapa":"etapas"}</span></div></div></div>`;
  r+=leo(t,T,c);
  if(feito(t))r+=`<button class="bt p" data-f="compartilhar">Compartilhar treino</button>`;
- if(c&&c.trechos)r+=`<div class="card"><h3>Trecho por trecho</h3><p class="tr">${esc(c.trechos)}</p></div>`;
  r+=`<div class="card"><h3>${feito(t)?"O que estava planejado":"Como fazer"}</h3>${htmlPassos(T)}</div>`;
  if(mexe(t))r+=`<div class="acoes"><button class="bt" data-f="mover">Mudar o dia</button>${D.paces?`<button class="bt" data-f="trocar">Trocar treino</button>`:""}</div>`;
  $("tela").innerHTML=voz()+r+relogio()}
@@ -216,7 +236,7 @@ function pEvolucao(){const S=semanas(),M=Math.max(...S.map(s=>Math.max(s.p,s.f))
  <div class="card"><h3>\u00daltimas corridas</h3>${D.corridas.length?D.corridas.slice().reverse().slice(0,20).map(c=>`<button class="lin" data-corrida="${D.corridas.indexOf(c)}"><small>${curto(c.dia)}</small><span>${esc(c.treino)}<br><small>${esc(c.tempo)}, ${esc(c.ritmo)}/km${c.fc?", FC "+esc(c.fc):""}</small></span><b>${n(c.mi)} km</b></button>`).join(""):`<p class="sub" style="margin:0">A primeira aparece aqui quando voc\u00ea terminar um treino no rel\u00f3gio.</p>`}</div>`}
 
 /* ---- meta: a pessoa escolhe o tempo, o app diz se e realista ---- */
-const DISTP=10,PORU="/km";let Mt=0;
+const DISTP=10,PORU="/km",UNI="km",ABR="km";let Mt=0;
 function limites(){const p=seg(D.prova.previsao);return{p,melhor:seg(String(D.prova.faixa).split(" a ")[0]),min:Math.ceil(p*.9/15)*15,max:Math.floor(p*1.2/15)*15}}
 function nivel(s){const l=limites();return s>=l.p?["Confort\u00e1vel","--verde","Voc\u00ea j\u00e1 corre nesse tempo hoje. Boa para ganhar confian\u00e7a."]:s>=l.melhor?["Poss\u00edvel","--longao","Mais r\u00e1pida que a previs\u00e3o de hoje, mas dentro da sua faixa prov\u00e1vel."]:["Ambiciosa","--tiro","Mais r\u00e1pida que a sua faixa prov\u00e1vel de hoje. D\u00e1 para buscar, mas os treinos precisam mostrar evolu\u00e7\u00e3o."]}
 function pMeta(){const l=limites(),v=nivel(Mt),df=l.p-Mt,b=(k,t,a)=>`<button class="bt" style="padding:8px 0" data-meta="${k}" aria-label="${a}">${t}</button>`;
