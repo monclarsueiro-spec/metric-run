@@ -262,6 +262,7 @@ const App={guardado(){try{return localStorage.getItem("plano-"+ID)||""}catch(e){
  compartilhar(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0)),f=new File([u],"metric-run.jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
   else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}};
+addEventListener("hashchange",()=>location.reload());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
 let depois=null,relogioAviso=0;
 function avisa(t){$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,4500)}
