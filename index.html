@@ -186,7 +186,7 @@ const mexe=()=>false;
 
 function pinta(){
  $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],["evolucao","Evolu\u00e7\u00e3o"]].map(([k,t])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${ic[k]}${t}</button>`).join("");
- if(!D){$("topo").innerHTML="<h1>Metric Run</h1>";$("dias").hidden=true;$("tela").innerHTML=`<div class="card">${erroRede?`<h2>N\u00e3o consegui carregar</h2><p class="sub">Confira a internet do celular. Os treinos ficam salvos depois da primeira vez.</p><button class="bt p" data-f="atualiza">Tentar de novo</button>`:"Carregando seus treinos..."}</div>`;return}
+ if(!D){$("topo").innerHTML="<h1>Metric Run</h1>";$("dias").hidden=true;$("tela").innerHTML=`<div class="card">${erroRede?`${ID?`<h2>N\u00e3o consegui carregar</h2><p class="sub">Confira a internet do celular. Os treinos ficam salvos depois da primeira vez.</p><button class="bt p" data-f="atualiza">Tentar de novo</button>`:`<h2>Abra pelo seu link</h2><p class="sub" style="margin-bottom:0">Cada corredor tem um link pr\u00f3prio. Pe\u00e7a o seu a quem monta o seu plano.</p>`}`:"Carregando seus treinos..."}</div>`;return}
  const f=Math.max(0,Math.round((dt(D.prova.dia)-dt(hoje()))/864e5));
  $("topo").innerHTML=`<div><h1>${aba==="treinos"?"Seus treinos":aba==="plano"?"Plano at\u00e9 o teste":aba==="compartilhar"?"Compartilhar":"Sua evolu\u00e7\u00e3o"}</h1><div class="sub">${esc(D.prova.curto)}, meta ${esc(D.prova.meta)}</div></div><div class="falta"><b>${f}</b><span class="sub">dias para o teste</span></div>`;
  $("dias").hidden=aba!=="treinos"; ({treinos:pTreinos,plano:pPlano,evolucao:pEvolucao,compartilhar:pCompartilhar})[aba]()}
