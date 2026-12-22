@@ -126,12 +126,12 @@ function buscaClima(){const l=D&&D.lugar;if(!l||Date.now()-CLquando<18e5)return;
  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(+l[0]).toFixed(1)}&longitude=${(+l[1]).toFixed(1)}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation_probability,uv_index&timezone=auto&past_days=60&forecast_days=8`)
   .then(r=>r.ok?r.json():0).then(j=>{if(j&&j.hourly){CL={};j.hourly.time.forEach((t,i)=>{const h=j.hourly,v=[h.temperature_2m[i],h.relative_humidity_2m[i],h.apparent_temperature[i],h.dew_point_2m[i]];if(v.every(x=>typeof x==="number"))CL[t]=[...v,(h.precipitation_probability||[])[i]||0,(h.uv_index||[])[i]||0]});if(!$("folha").innerHTML&&aba!=="compartilhar")pinta();festa()}}).catch(()=>{CLquando=0})}
 const climaEm=(dia,h)=>CL&&CL[`${dia.slice(0,4)}-${dia.slice(4,6)}-${dia.slice(6)}T${("0"+h).slice(-2)}:00`]||null;
-function climaDe(c){if(!c)return null;const m=String(c.clima||"").match(/^(-?\d+) \u00b0C, umidade (\d+)%, sensa\u00e7\u00e3o (-?\d+) \u00b0C, orvalho (-?\d+)/);if(m)return m.slice(1).map(Number);
+function climaDe(c){if(!c)return null;const m=String(c.clima||"").match(/^(-?\d+) \u00b0C, umidade (\d+)%, sensa\u00e7\u00e3o (-?\d+) \u00b0C, orvalho (-?\d+)/);if(m){const v=m.slice(1).map(Number);v.medido=/medido/.test(c.clima);return v}
  if(!c.hora)return null;const [h,mi]=c.hora.split(":").map(Number);return climaEm(c.dia,Math.min(23,Math.round(h+mi/60+seg(c.tempo)/7200)))}
 /* Quanto o calor atrasa o pace, em %: soma de temperatura e ponto de orvalho em F, tabela usada por treinadores */
 const CALOR=[[100,0],[110,.5],[120,1],[130,2],[140,3],[150,4.5],[160,6],[170,8],[180,10]],F0=x=>x*9/5+32;
 function atraso(w){if(!w)return 0;const s=F0(w[0])+F0(w[3]);if(s<=100)return 0;if(s>=180)return 10;const i=CALOR.findIndex(x=>x[0]>=s),a=CALOR[i-1],b=CALOR[i];return a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0])}
-const graus=w=>`${Math.round(w[0])} \u00b0C com ${Math.round(w[1])}% de umidade`;
+const graus=w=>`Sensa\u00e7\u00e3o de ${Math.round(w[2])} \u00b0C. Temperatura de ${Math.round(w[0])} \u00b0C, umidade de ${Math.round(w[1])}%${w.medido?", medidas no aeroporto mais pr\u00f3ximo":", pela estimativa da regi\u00e3o"}`;
 /* Quanto a hora pesa: calor (temperatura + orvalho em F), sol forte e frio. Menor e melhor */
 function peso(w){const f=F0(w[0]);return Math.max(100,f+F0(w[3]))+2*w[5]+Math.max(0,45-f)*1.5}
 /* Previsao so na vespera e no dia: antes disso ela muda demais. Mostra as horas, quem escolhe e a pessoa */
@@ -148,7 +148,7 @@ function horas(t){if(!CL||t.dia<hoje()||t.dia>mais(hoje(),1))return null;const e
  if(ch.length)L+=ch.length===H.length?" Chance alta de chuva o dia todo.":` Chance alta de chuva ${ch.length===1?`\u00e0s ${ch[0].h}h`:`entre ${ch[0].h}h e ${ch[ch.length-1].h}h`}.`;
  return {L,H}}
 function htmlHoras(t){const x=horas(t);if(!x)return "";const chuva=x.H.some(h=>h.w[4]>=30),d=new Date(CLquando);
- return `<div class="hora"><p class="fala">${x.L}</p><div class="hs">${x.H.map(h=>`<div class="n${h.n}"><span>${h.h}h</span><b>${Math.round(h.w[0])}\u00b0</b>${chuva?`<span>${h.w[4]>=30?Math.round(h.w[4])+"%":"&nbsp;"}</span>`:""}</div>`).join("")}</div><p class="sub" style="margin:8px 0 0;font-size:12px"><i class="q n0"></i>mais fresco <i class="q n3"></i>mais quente${chuva?". O % \u00e9 a chance de chuva":""}. Previs\u00e3o das ${("0"+d.getHours()).slice(-2)}:${("0"+d.getMinutes()).slice(-2)}, Open-Meteo</p></div>`}
+ return `<div class="hora"><p class="fala">${x.L}</p><div class="hs">${x.H.map(h=>`<div class="n${h.n}"><span>${h.h}h</span><b>${Math.round(h.w[2])}\u00b0</b>${chuva?`<span>${h.w[4]>=30?Math.round(h.w[4])+"%":"&nbsp;"}</span>`:""}</div>`).join("")}</div><p class="sub" style="margin:8px 0 0;font-size:12px">Sensa\u00e7\u00e3o em cada hora. <i class="q n0"></i>mais fresco <i class="q n3"></i>mais quente${chuva?". O % \u00e9 a chance de chuva":""}. Previs\u00e3o das ${("0"+d.getHours()).slice(-2)}:${("0"+d.getMinutes()).slice(-2)}, Open-Meteo</p></div>`}
 const GERAL={"Regenerativo":["Hoje \u00e9 para descansar correndo. Bem devagar.","se parecer lento demais, voc\u00ea est\u00e1 fazendo certo."],"Rodagem":["Hoje \u00e9 uma corrida tranquila, sem for\u00e7ar.","comece devagar e termine com vontade de correr mais um pouco."],"Tiro":["Hoje \u00e9 dia de tiros. Tente fazer todos no mesmo pace.","segure o primeiro e descanse o tempo todo entre eles."],"Ritmo":["Hoje \u00e9 forte, mas controlado.","voc\u00ea ainda tem que conseguir falar uma frase curta."],"Fartlek":["Hoje voc\u00ea alterna forte e moderado, sem parar para caminhar.","n\u00e3o acelere demais no forte, para conseguir correr no moderado."],"Long\u00e3o":["Hoje \u00e9 correr devagar. O que conta \u00e9 completar a dist\u00e2ncia.","v\u00e1 num pace em que d\u00e1 para conversar."],"Prova e teste":["Hoje \u00e9 dia de ver como voc\u00ea est\u00e1.","comece controlado e guarde for\u00e7a para o final."],"Corrida":["Siga as etapas com calma.","termine sentindo que dava para fazer mais."]};
 /* "parciais 9:21, 8:58" no fim da coluna Melhores: tempo de cada milha em corrida continua */
 const parciais=c=>{const m=String(c&&c.melhores||"").match(/parciais ([\d:, ]+)/),a=m?m[1].split(", ").map(seg):[];return a.length>2?a:null};
@@ -189,7 +189,7 @@ function leoDepois(t,T,c){const w=climaDe(c),at=atraso(w),quente=at>=2,tp=tipo(t
  if(!bem&&D1!==null&&D1<5)bem="seu cora\u00e7\u00e3o ficou est\u00e1vel do come\u00e7o ao fim. \u00c9 sinal de resist\u00eancia.";
  if(!bem&&como==="certo"&&leve)bem="segurou o pace num dia leve. Muita gente n\u00e3o consegue.";
  if(!bem&&feito(treino(mais(t.dia,-1))))bem="correu mesmo tendo corrido no dia anterior.";
- if(!bem&&quente)bem=`encarou o calor de ${Math.round(w[0])} \u00b0C.`;
+ if(!bem&&quente)bem=`encarou o calor, com sensa\u00e7\u00e3o de ${Math.round(w[2])} \u00b0C.`;
  if(como==="rapido")prox=uma?"comece bem mais devagar. "+(leve?"O dia leve serve para descansar as pernas.":"Guarde essa energia para os treinos fortes."):"segure os primeiros "+(tp==="Tiro"?"tiros":"trechos")+". Repetir o mesmo pace vale mais que acelerar.";
  else if(falta)prox=(D1!==null&&D1>8?"comece mais devagar para conseguir terminar.":"tente ir at\u00e9 o fim, mesmo que mais devagar.")+" N\u00e3o precisa compensar o que faltou.";
  else if(!prox&&D1!==null&&D1>8)prox=(quente?"beba \u00e1gua antes e comece mais devagar. Com o calor, seu":"comece um pouco mais devagar. Seu")+" cora\u00e7\u00e3o acelerou no final.";
@@ -203,7 +203,7 @@ function leo(t,T,c){const cab=`<div class="card"><div class="coach">${AVATAR}<di
  if(!feito(t)){const [h0,d]=leoAntes(t),h=t.dia===hoje()?h0:h0.replace(/Hoje (.)/g,(_,x)=>x.toUpperCase());return cab+`<p class="fala">${esc(h)}</p>${lin("Dica:",d)}${htmlHoras(t)}</div>`}
  const o=leoDepois(t,T,c),px=depoisDele(t);
  return cab+`<div class="selo s-${o.cor}"><i></i>${SELOS[o.selo]}</div><p class="fala">${esc(o.frase)}</p>${lin("Foi bem:",o.bem)}${lin("Na pr\u00f3xima:",o.prox)}${px?`<p class="sub" style="margin:12px 0 0">${esc(px)}</p>`:""}
- <details id="det" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}${c&&/\n/.test(c.trechos)?`<p><b>Trecho por trecho</b></p><p class="tr">${esc(c.trechos.replace(/ ppm/g," passos/min").replace(/FC /g,"cora\u00e7\u00e3o "))}</p>`:""}${climaDe(c)?`<p class="sub" style="font-size:12px">Clima: Open-Meteo</p>`:""}</details></div>`}
+ <details id="det" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}${c&&/\n/.test(c.trechos)?`<p><b>Trecho por trecho</b></p><p class="tr">${esc(c.trechos.replace(/ ppm/g," passos/min").replace(/FC /g,"cora\u00e7\u00e3o "))}</p>`:""}${climaDe(c)?`<p class="sub" style="font-size:12px">Clima: ${climaDe(c).medido?"Aviation Weather Center":"Open-Meteo"}</p>`:""}</details></div>`}
 
 const treino=d=>D.treinos.find(t=>t.dia===d), feito=t=>t&&t.feito>0, corrida=t=>D.corridas.filter(c=>c.treino.replace(/\W/g,"")===t.treino.replace(/\W/g,"")).sort((a,b)=>Math.abs(dt(a.dia)-dt(t.dia))-Math.abs(dt(b.dia)-dt(t.dia)))[0];
 const mexe=t=>t&&!feito(t)&&t.dia>=hoje()&&!/^(prova|teste)/i.test(t.treino);
