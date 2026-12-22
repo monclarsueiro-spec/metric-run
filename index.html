@@ -242,7 +242,8 @@ IC.Prova=IC["Prova e teste"];
 const ehProva=t=>!!t&&/^\d+(,\d+)? km, /.test(t.treino);
 const mexe=t=>t&&!ehProva(t)&&!feito(t)&&t.dia>=hoje()&&!/^(prova|teste)/i.test(t.treino);
 
-function pinta(){
+/* Enquanto o servidor da pessoa nao manda a lista de provas, vale a que vem junto com a pagina (so para consultar) */
+function pinta(){if(D&&!D.provas&&window.PROVAS){D.provas=PROVAS.filter(p=>p.dia>=hoje());D.fora=1}
  $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],["evolucao","Evolu\u00e7\u00e3o"]].map(([k,t])=>`<button class="${aba===k||(k==="plano"&&aba==="provas")?"on":""}" data-aba="${k}">${ico(k)}${t}</button>`).join("");
  if(!D){$("topo").innerHTML="<h1>Metric Run</h1>";$("dias").hidden=true;$("tela").innerHTML=`<div class="card">${erroRede?`${ID?`<h2>N\u00e3o consegui carregar</h2><p class="sub">Confira a internet do celular. Os treinos ficam salvos depois da primeira vez.</p><button class="bt p" data-f="atualiza">Tentar de novo</button>`:`<h2>Abra pelo seu link</h2><p class="sub" style="margin-bottom:0">Cada corredor tem um link pr\u00f3prio. Pe\u00e7a o seu a quem monta o seu plano.</p>`}`:"Carregando seus treinos..."}</div>`;return}
  const f=Math.max(0,Math.round((dt(D.prova.dia)-dt(hoje()))/864e5));
@@ -325,12 +326,12 @@ function buscaFora(){const a=new Date().getFullYear()+(new Date().getMonth()>8?1
 const EUA=ABR==="mi";
 IC.busca='<circle class="t" cx="10.500" cy="10.500" r="6.500"/><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.300 15.300l5.200 5.200"/>';
 function pProvas(){$("tela").innerHTML=`<div class="card"><div class="cb">${ico("busca")}<input class="campo" id="busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Nome, cidade ou m\u00eas" aria-label="Buscar prova" value="${esc(QP)}"></div><div class="ops" style="margin:10px 0 6px">${[[0,"Todas"],[5,"5 km"],[10,"10 km"],[21,"21 km"]].map(([k,t])=>`<button class="op ${FP===k?"on":""}" data-fp="${k}">${t}</button>`).join("")}</div><div id="lp">${listaP()}</div></div>
- <button class="bt" data-f="cadProva">Cadastrar uma prova</button><p class="sub" style="margin:0 4px">Achou uma prova na internet? Cadastre para ver se combina com o seu plano. A lista \u00e9 atualizada todo domingo; confira a data no site antes de se inscrever.</p>`}
+ ${D.fora?"":`<button class="bt" data-f="cadProva">Cadastrar uma prova</button>`}<p class="sub" style="margin:0 4px">${D.fora?"":"Achou uma prova na internet? Cadastre para ver se combina com o seu plano. A lista \u00e9 atualizada todo domingo. "}Confira a data no site antes de se inscrever.</p>`}
 function pProva(i){const p=D.provas[i];if(!p)return;if(PP!==i){PP=i;DP=melhorDist(p)}const v=veProva(p,DP);
  folha(`<div><h2 style="margin:0">${esc(p.nome)}</h2><div class="sub">${["Domingo","Segunda","Ter\u00e7a","Quarta","Quinta","Sexta","S\u00e1bado"][dt(p.dia).getDay()]}, ${curto(p.dia)}${p.dia.slice(0,4)!==hoje().slice(0,4)?"/"+p.dia.slice(0,4):""}${p.cidade?", "+esc(p.cidade):""}</div>${p.hora||p.preco?`<div class="sub">${[p.hora,p.preco].filter(Boolean).map(esc).join(". ")}</div>`:""}${p.certa?"":`<div class="sub">A data ainda precisa ser confirmada.</div>`}</div>
  ${p.dist.length>1?`<div class="ops">${p.dist.map(x=>`<button class="op ${x===DP?"on":""}" data-dp="${x}">${kmt(x)}</button>`).join("")}</div>`:""}
  <div class="vp">${v.tag?`<b class="t-${v.c}">${v.tag}</b>`:""}<span>${esc(v.txt)}</span></div>
- ${v.pode?`<button class="bt p" data-f="poeProva" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Colocar no plano"}</button>`:v.c==="ja"?`<button class="bt" data-ir="${p.dia}">Ver no plano</button>`:""}
+ ${v.pode&&!D.fora?`<button class="bt p" data-f="poeProva" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Colocar no plano"}</button>`:v.c==="ja"?`<button class="bt" data-ir="${p.dia}">Ver no plano</button>`:""}
  ${p.link?`<button class="bt" data-f="siteProva">Ver inscri\u00e7\u00e3o no site</button>`:""}${p.minha&&v.c!=="ja"?`<button class="bt" data-f="apagaProva" ${ocupado?"disabled":""}>Apagar da lista</button>`:""}<button class="bt" data-f="fecha">Fechar</button>`)}
 function pCadProva(){folha(`<h2>Cadastrar uma prova</h2><label class="lb">Nome<input class="campo" id="npNome" maxlength="60" autocomplete="off"></label><label class="lb">Data<input class="campo" id="npData" type="date" min="${hoje().replace(/(\d{4})(\d\d)(\d\d)/,"$1-$2-$3")}"></label><label class="lb">Cidade<input class="campo" id="npCidade" maxlength="40" autocomplete="off"></label>
  <div class="lb">Dist\u00e2ncia<div class="ops" id="npDist" style="margin-top:6px">${[5,10,15,21].map(x=>`<button class="op" data-np="${x}">${x} km</button>`).join("")}<input class="campo" id="npOutra" inputmode="decimal" placeholder="outra" aria-label="Outra dist\u00e2ncia em km"></div></div>
@@ -550,4 +551,4 @@ document.addEventListener("click",e=>{const b=e.target.closest("button"),d=b?b.d
 document.addEventListener("input",e=>{if(e.target.id==="busca"){QP=e.target.value.slice(0,60);$("lp").innerHTML=listaP()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="busca")e.target.blur()});
 const g=App.guardado();if(g){try{D=JSON.parse(g)}catch(e){}}pinta();atualiza();
-</script><script defer src="arte.js?v=3d3"></script></body></html>
+</script><script defer src="provas.js?v=1"></script><script defer src="arte.js?v=3d3"></script></body></html>
