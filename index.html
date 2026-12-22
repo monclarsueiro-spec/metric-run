@@ -334,8 +334,7 @@ function conquistas(){const G={},R={},base={},ini=D.treinos[0].dia,da=(id,dia)=>
 const quandoB=d=>`${DS[dt(d).getDay()]}, ${curto(d)}`;
 function htmlConquistas(){const {G,R}=conquistas(),q=x=>x.dia?curto(x.dia):x.q||"",v=(k,t)=>{const x=R[k],plano=x&&x.dia&&!(D.recordes||[]).some(l=>l[0]===k);return `<div class="rec"><span>${t}<small>${x?esc(q(x))+(plano?", neste plano":""):k==="10 km"&&!R[k]?"ainda n\u00e3o correu":"ainda sem medida"}</small></span><b>${x?/^\d/.test(k)?mmss(x.x):n(x.x)+" "+ABR:"--"}</b></div>`},
  L=LB.slice().sort((a,b)=>(G[a.id]?0:1)-(G[b.id]?0:1));
- return `<div class="card"><h3>Recordes</h3>${RAPIDOS.map(([k,t])=>v(k,t)).join("")}${v("Corrida mais longa","Corrida mais longa")}${v("Maior semana","Maior semana")}</div>
- <div class="card"><h3>Badges <span class="sub" style="font-weight:400">${Object.keys(G).length} de ${LB.length}</span></h3><div class="bgs">${L.map(b=>`<button data-badge="${b.id}" aria-label="${b.n}${G[b.id]?", ganho":", falta"}">${badge(b,!!G[b.id],68)}<span>${b.n}</span></button>`).join("")}</div></div>`}
+ return (D.recordes?`<div class="card"><h3>Recordes</h3>${RAPIDOS.map(([k,t])=>v(k,t)).join("")}${v("Corrida mais longa","Corrida mais longa")}${v("Maior semana","Maior semana")}</div>`:"")+`<div class="card"><h3>Badges <span class="sub" style="font-weight:400">${Object.keys(G).length} de ${LB.length}</span></h3><div class="bgs">${L.map(b=>`<button data-badge="${b.id}" aria-label="${b.n}${G[b.id]?", ganho":", falta"}">${badge(b,!!G[b.id],68)}<span>${b.n}</span></button>`).join("")}</div></div>`}
 let artB=null;
 /* A imagem fica pronta antes do toque: o iPhone so abre o compartilhar na hora do toque */
 function preparaBadge(b){artB=null;const i=new Image();i.onload=()=>{const cv=document.createElement("canvas"),x=cv.getContext("2d"),w=cv.width=1080,h=cv.height=1920;
