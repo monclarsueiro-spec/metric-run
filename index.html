@@ -403,7 +403,7 @@ function desenha(cv){const w=1080,h=F.stories?1920:1080,x=cv.getContext("2d"),m=
  if(F.ver.logo){const l=figura("logo");if(l)x.drawImage(l,m-14,topo-46,136,136);else simbolo(x,m,topo-30,1);T("Metric Run",m+136,topo+42,48,"italic 700");T(data,w-m,topo+40,36,500,.92,"right")}else T(data,m,topo+40,38,500,.95);
  const L=dados().filter(k=>F.ver[k[0]]),y=base-(L.length?176:0);
  if(F.ver.nome){const k=tipo(c.treino);let s=46;x.font=`700 ${s}px -apple-system,Roboto,sans-serif`;while(x.measureText(c.treino).width>w-2*m-80&&s>28){s-=2;x.font=`700 ${s}px -apple-system,Roboto,sans-serif`}const lw=x.measureText(c.treino).width,Y=y-232;x.fillStyle={"--verde":"#0B9A6B","--tiro":"#D9480F","--longao":"#2F6FDE","--fartlek":"#B97A00","--prova":"#7A3FD0"}[k[2]]||"#0B9A6B";x.beginPath();x.roundRect(m,Y-56,lw+60,80,40);x.fill();T(c.treino,m+30,Y+(s>40?0:-3),s,700)}
- T(n(c.mi),m-8,y,220,800);x.font='800 220px Roboto,"Noto Sans",sans-serif';const lw=x.measureText(n(c.mi)).width;T("km",m+lw+14,y,54,600,.95);
+ T(n(c.mi),m-8,y,220,800);const lw=x.measureText(n(c.mi)).width;T("km",m+lw+22,y,54,600,.95);
  let ey=y+30;[F.ver.selo&&seloDoDia(c.dia),F.ver.nivel&&nivelNo(c.dia)].filter(Boolean).forEach(k=>{const i=figura(k);if(!i)return;x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=30;x.shadowOffsetY=16;x.drawImage(i,w-m-250,ey-262,262,262);x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetY=0;ey-=272});
  if(L.length){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(m,base-134,w-2*m,3)}
  const col=(w-2*m)/Math.max(3,L.length);L.forEach((k,i)=>{T(k[1],m+i*col,base-44,70,700);T(k[2],m+i*col,base+6,34,500,.9)})}
