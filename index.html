@@ -131,7 +131,7 @@ function climaDe(c){if(!c)return null;const m=String(c.clima||"").match(/^(-?\d+
 /* Quanto o calor atrasa o pace, em %: soma de temperatura e ponto de orvalho em F, tabela usada por treinadores */
 const CALOR=[[100,0],[110,.5],[120,1],[130,2],[140,3],[150,4.5],[160,6],[170,8],[180,10]],F0=x=>x*9/5+32;
 function atraso(w){if(!w)return 0;const s=F0(w[0])+F0(w[3]);if(s<=100)return 0;if(s>=180)return 10;const i=CALOR.findIndex(x=>x[0]>=s),a=CALOR[i-1],b=CALOR[i];return a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0])}
-const graus=w=>`Sensa\u00e7\u00e3o de ${Math.round(w[2])} \u00b0C. Temperatura de ${Math.round(w[0])} \u00b0C, umidade de ${Math.round(w[1])}%${w.medido?", medidas no aeroporto mais pr\u00f3ximo":", pela estimativa da regi\u00e3o"}`;
+const graus=w=>`Sensa\u00e7\u00e3o de ${Math.round(w[2])} \u00b0C. Temperatura de ${Math.round(w[0])} \u00b0C, umidade de ${Math.round(w[1])}%`;
 /* Quanto a hora pesa: calor (temperatura + orvalho em F), sol forte e frio. Menor e melhor */
 function peso(w){const f=F0(w[0]);return Math.max(100,f+F0(w[3]))+2*w[5]+Math.max(0,45-f)*1.5}
 /* Previsao so na vespera e no dia: antes disso ela muda demais. Mostra as horas, quem escolhe e a pessoa */
@@ -203,7 +203,7 @@ function leo(t,T,c){const cab=`<div class="card"><div class="coach">${AVATAR}<di
  if(!feito(t)){const [h0,d]=leoAntes(t),h=t.dia===hoje()?h0:h0.replace(/Hoje (.)/g,(_,x)=>x.toUpperCase());return cab+`<p class="fala">${esc(h)}</p>${lin("Dica:",d)}${htmlHoras(t)}</div>`}
  const o=leoDepois(t,T,c),px=depoisDele(t);
  return cab+`<div class="selo s-${o.cor}"><i></i>${SELOS[o.selo]}</div><p class="fala">${esc(o.frase)}</p>${lin("Foi bem:",o.bem)}${lin("Na pr\u00f3xima:",o.prox)}${px?`<p class="sub" style="margin:12px 0 0">${esc(px)}</p>`:""}
- <details id="det" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}${c&&/\n/.test(c.trechos)?`<p><b>Trecho por trecho</b></p><p class="tr">${esc(c.trechos.replace(/ ppm/g," passos/min").replace(/FC /g,"cora\u00e7\u00e3o "))}</p>`:""}${climaDe(c)?`<p class="sub" style="font-size:12px">Clima: ${climaDe(c).medido?"Aviation Weather Center":"Open-Meteo"}</p>`:""}</details></div>`}
+ <details id="det" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}${c&&/\n/.test(c.trechos)?`<p><b>Trecho por trecho</b></p><p class="tr">${esc(c.trechos.replace(/ ppm/g," passos/min").replace(/FC /g,"cora\u00e7\u00e3o "))}</p>`:""}${climaDe(c)&&!climaDe(c).medido?`<p class="sub" style="font-size:12px">Clima: Open-Meteo</p>`:""}</details></div>`}
 
 const treino=d=>D.treinos.find(t=>t.dia===d), feito=t=>t&&t.feito>0, corrida=t=>D.corridas.filter(c=>c.treino.replace(/\W/g,"")===t.treino.replace(/\W/g,"")).sort((a,b)=>Math.abs(dt(a.dia)-dt(t.dia))-Math.abs(dt(b.dia)-dt(t.dia)))[0];
 const mexe=t=>t&&!feito(t)&&t.dia>=hoje()&&!/^(prova|teste)/i.test(t.treino);
