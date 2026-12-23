@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Metric Run, teste</title>
+<title>Metric Run</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="icon" href="../icone.png"><link rel="apple-touch-icon" href="../icone.png">
 <meta name="theme-color" content="#101412" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#FFFFFF">
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,
 button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid var(--longao);outline-offset:2px}
 .bc{font-weight:700;letter-spacing:-.02em;line-height:1.1}
-#cor{position:relative;background:var(--bg);color:var(--ink);}
+#cor{position:relative;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top)}
 header{position:relative;padding:16px 18px 18px;border-bottom:1px solid var(--line)}
 .tit h1{margin:0 0 4px;font-weight:700}.tit h1 span{font-size:.55em;font-weight:600;color:var(--soft)}.tit p{margin:0;font-size:16px;line-height:1.4;font-weight:400}.tit p span{display:block;color:var(--soft);font-size:15px}.tt{display:flex;align-items:center;gap:10px}.tt svg{width:24px;height:24px;flex:none;color:var(--k)}
 .des{margin:16px 0 0}.leg{margin:8px 0 0;font-size:12.5px;color:var(--soft)}
@@ -79,16 +79,16 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 .campo[type=date]{color-scheme:light dark}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}.seg button{padding:9px 0;border-radius:9px;font-weight:600;font-size:16px;color:var(--soft);text-align:center;background:none;border:0}.seg .on{background:var(--ink);color:var(--bg)}
 .sug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sug button{padding:9px 2px;text-align:center;border:1px solid var(--line);border-radius:12px;background:none}.sug .on{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.sug small{display:block;font-size:13.5px;color:var(--soft)}.sug b{display:block;font-size:19px;line-height:1.25}
 .ob{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none}.ob span{flex:1}.ob small{display:block;color:var(--soft);font-size:14.5px}.ob em{font-style:normal;font-weight:700;color:var(--verde)}
-.tst{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}.tst>span:last-child{display:flex;gap:16px;flex:none}.tst a,.tst button{color:var(--verde);font:inherit;font-weight:600;padding:6px 0;background:none;border:0}
-</style></head><body><div class="tst"><span id="faixa">Teste: lendo da sua conta</span><span><button id="real" type="button" hidden>Voltar ao real</button><a href="./">Perfil</a></span></div>
+.tst{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 18px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}.tst[hidden]{display:none}.tst button{color:var(--verde);font:inherit;font-weight:600;padding:6px 0;background:none;border:0}
+</style></head><body><div class="tst" id="barra" hidden><span id="faixa"></span><button id="real" type="button" hidden>Voltar ao real</button></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=3"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=4"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 /* Icones do Metric Run: traco de 1.8 com um preenchimento leve (classe t). Grade de 24. */
-const IC={
+const IC={perfil:`<path class="t" d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6z"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>`,
  treinos:'<path class="t" d="M12.300 8.300l3.600 2-2.600 4.300 3 2.300-1.300 3.600-3.400-2 .4-3.200-2.600-1.700z"/><circle cx="17.200" cy="4.300" r="1.900" class="c"/><path d="M8.700 10.400l3.100-2.700 3.600 1.700 2.200 2.900 3.200-.9M14.700 9.900l-2.700 4.700 4 2.300-1.300 4.600M1.800 17.200h2.500l1.700-4.200 2.300 6.800 1.900-2.600h1.700"/>',
  plano:'<path class="t" d="M4 10h16v7.500a2.500 2.500 0 0 1-2.500 2.500h-11a2.500 2.500 0 0 1-2.500-2.500z"/><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.300 3v3.600M15.700 3v3.600M9 15l2.200 2.100 3.900-4"/>',
  evolucao:'<path class="t" d="M3 17.500l4.500-5 3.500 3 6-7.500 4-3v13a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2z"/><path d="M3 17.500l4.500-5 3.500 3 7.500-9M14 6h5v5"/>',
@@ -272,7 +272,7 @@ const mexe=t=>t&&!ehProva(t)&&!longe(t)&&!feito(t)&&t.dia>=hoje()&&!/^prova/i.te
 
 /* Enquanto o servidor da pessoa nao manda a lista de provas, vale a que vem junto com a pagina (so para consultar) */
 function pinta(){if(D&&!D.provas&&window.PROVAS){D.provas=PROVAS.filter(p=>p.dia>=hoje());D.fora=1}
- $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],...(D&&D.provas?[["provas","Provas"]]:[]),["evolucao","Evolu\u00e7\u00e3o"]].map(([k,t])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${ico(k)}${t}</button>`).join("");
+ $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],...(D&&D.provas?[["provas","Provas"]]:[]),["evolucao","Evolu\u00e7\u00e3o"],["perfil","Perfil"]].map(([k,t])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${ico(k)}${t}</button>`).join("");
  if(!D){topo("#07503A",`<h1 class="bc" style="font-size:44px;margin:12px 0 4px">Metric Run</h1>`);$("dias").hidden=true;$("tela").innerHTML=`<div class="card">${erroRede?`<h2>N\u00e3o consegui carregar</h2><p class="sub">Confira a internet do celular. Os treinos ficam salvos depois da primeira vez.</p><button class="bt p" data-f="atualiza">Tentar de novo</button>`:"Carregando seus treinos..."}</div>`;return}
  $("dias").hidden=aba!=="treinos";$("tela").className="t-"+aba; ({treinos:pTreinos,plano:pPlano,provas:pProvas,evolucao:pEvolucao,compartilhar:pCompartilhar})[aba]()}
 /* ---- topo: a cor e o objeto em 3D dizem qual e o treino ---- */
@@ -678,13 +678,17 @@ let E=null,ensaio=null,deuCerto=false;
 const guardaEnsaio=x=>{ensaio=x;try{x?localStorage.setItem(ENS,JSON.stringify({em:Date.now(),dono:E.perfil.id,x})):localStorage.removeItem(ENS)}catch(e){}};
 const leEnsaio=()=>{try{const g=JSON.parse(localStorage.getItem(ENS)||"null");return g&&g.dono===E.perfil.id&&Date.now()-g.em<7*864e5?g.x:null}catch(e){return null}};
 function mostra(previa){const d=DaConta.paraApp(ensaio?{...E,...ensaio}:E,hoje());
- $("faixa").textContent=ensaio?"Ensaio, nada \u00e9 salvo":E.planilha?"Teste: mudar aqui \u00e9 s\u00f3 ensaio":"Lendo da sua conta";$("real").hidden=!ensaio;
+ $("barra").hidden=!E.planilha;$("faixa").textContent=ensaio?"Ensaio, nada \u00e9 salvo":"Mudar aqui \u00e9 s\u00f3 ensaio";$("real").hidden=!ensaio;
  const x=JSON.stringify(d);try{localStorage.setItem("conta-plano",x)}catch(e){}
  return previa?JSON.stringify({...d,previa}):x}
 async function daConta(){
- const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./");return null}
+ const {data:{session},error:er}=await sb.auth.getSession();if(!session){if(er&&!/refresh token|session.*missing/i.test(er.message))throw er;location.replace("./");return null}
  const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em){location.replace("./");return null}
- E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);return mostra()}
+ E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);if(E.ponte)confere();return mostra()}
+/* Quem tem planilha: de vez em quando, pergunta se algo mudou direto nela (a revisao de domingo, por exemplo). */
+let conferiu=0;
+function confere(){if(Date.now()-conferiu<6e5)return;conferiu=Date.now();const antes=JSON.stringify(E);
+ sb.functions.invoke("plano",{body:{pedido:{acao:"confere"}}}).then(({data})=>{if(data&&data.estado&&!ocupado&&JSON.stringify(data.estado)!==antes){E=data.estado;receber(mostra(),true)}}).catch(()=>{})}
 async function pede(txt){
  const so=!!E&&E.planilha,{data,error}=await sb.functions.invoke("plano",{body:{pedido:JSON.parse(txt),fuso:Intl.DateTimeFormat().resolvedOptions().timeZone,...(so?{ensaio:ensaio||{}}:{})}});
  let r=data;if(error)r=await error.context.json();if(!r||!r.erro&&!r.estado)throw new Error("resposta vazia");
@@ -695,15 +699,18 @@ document.addEventListener("click",e=>{if(e.target.id==="real"){guardaEnsaio(null
 const App={guardado(){try{return localStorage.getItem("conta-plano")||""}catch(e){return ""}},
  buscar(){daConta().then(x=>{if(x)receber(x,true)}).catch(()=>receber("",false))},
  enviar(t){pede(t).then(x=>receber(x,true)).catch(()=>receber("",false))},
+ ...(window.Ponte?{faltaVoz:()=>Ponte.faltaVoz(),permitirVoz(){Ponte.permitirVoz()},corTopo(c){Ponte.corTopo(c)},foto(c){Ponte.foto(!!c)},abrir(u){Ponte.abrir(u)},compartilhar(b){Ponte.compartilhar(b)}}:{
  faltaVoz:()=>false,permitirVoz(){},corTopo(){},
  foto(camera){const i=document.createElement("input");i.type="file";i.accept="image/*";if(camera)i.capture="environment";i.onchange=()=>{if(i.files[0])receberFoto(URL.createObjectURL(i.files[0]))};i.click()},
  abrir(u){const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove()},
  compartilhar(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0)),f=new File([u],"metric-run.jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
-  else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}})};
+/* O que a versao anterior do app guardava neste celular (badges ja vistos) vem junto, uma vez. */
+if(window.Ponte&&Ponte.antigos)try{const v=JSON.parse(Ponte.antigos()||"{}");for(const k in v)if(localStorage.getItem(k)===null)localStorage.setItem(k,v[k])}catch(e){}
+if(!window.Ponte)document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
 let depois=null,relogioAviso=0;
-function avisa(t){t=t.replace(/ Abra o app no rel\u00f3gio[^.]*\./,"");if(deuCerto&&ensaio)t+=" Foi s\u00f3 um ensaio.";$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,4500)}
+function avisa(t){if(ensaio||!E||!E.relogio||!E.relogio.quando)t=t.replace(/ Abra o app no rel\u00f3gio[^.]*\./,"");if(deuCerto&&ensaio)t+=" Foi s\u00f3 um ensaio.";$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,4500)}
 function atualiza(){buscaClima();if(ocupado)return;ocupado=true;App.buscar()}
 let falhou=null;
 function envia(o,f){ocupado=true;depois=f;App.enviar(JSON.stringify(o))}
@@ -717,7 +724,7 @@ window.receber=function(txt,rede){ocupado=false;
 window.voltar=function(){if($("folha").innerHTML){fecha();return true}if(aba==="compartilhar"){saiImagem();return true}if(aba!=="treinos"){aba="treinos";pinta();return true}return false};
 document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(gs){const k=+gs.dataset.sp;SP=SP===k?null:k;pinta();return}
  const b=e.target.closest("button"),d=b?b.dataset:e.target.dataset;
- if(d.aba){aba=d.aba;SP=null;pinta();scrollTo(0,0)}else if(d.dia||d.ir){if(d.ir)fecha();sel=d.dia||d.ir;aba="treinos";pinta();if(d.ir)scrollTo(0,0)}
+ if(d.aba==="perfil"){location.href="./";return}if(d.aba){aba=d.aba;SP=null;pinta();scrollTo(0,0)}else if(d.dia||d.ir){if(d.ir)fecha();sel=d.dia||d.ir;aba="treinos";pinta();if(d.ir)scrollTo(0,0)}
  else if(d.corrida!==undefined){abreImagem(D.corridas[+d.corrida],"evolucao")}
  else if(d.fundo){F.fundo=d.fundo;F.foto=null;pinta()}else if(d.stories){F.stories=d.stories==="1";pinta()}else if(d.ver){F.ver[d.ver]=F.ver[d.ver]?0:1;pinta()}else if(d.foto)App.foto(d.foto==="camera")
  else if(d.f==="compartilhar"){const t=treino(sel);abreImagem({dia:t.dia,treino:t.treino,mi:t.feito,tempo:t.tempo,ritmo:t.ritmo,fc:t.fc,cad:t.cad},"treinos")}

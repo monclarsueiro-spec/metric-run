@@ -33,6 +33,7 @@ a{color:var(--verde);font-weight:600}
 .erro{color:var(--erro);font-weight:600}
 .quem{display:flex;align-items:center;gap:14px}.quem i{width:52px;height:52px;border-radius:50%;background:var(--verde);color:var(--bg);display:grid;place-items:center;font:700 23px/1 inherit;font-style:normal;flex:none}.quem b{display:block;font-size:19px}
 .lin{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.lin span{flex:1;min-width:0}.lin b{display:block}.lin em{font-style:normal;color:var(--soft);font-weight:600;font-size:15px}
+.volta{min-height:44px;display:flex;align-items:center;margin:-12px 0 -8px;text-decoration:none}.passos{margin:0;padding-left:22px;display:grid;gap:8px}#cod{font-size:34px;letter-spacing:.18em;text-align:center;min-height:72px}
 .lista{border-bottom:1px solid var(--line)}
 .fim{margin-top:auto;display:grid;gap:10px}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
@@ -69,11 +70,12 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
 </section>
 
 <section id="tPerfil" hidden>
+  <a id="aPlano" class="volta" href="plano.html" hidden>Voltar aos treinos</a>
   <h1>Perfil</h1>
   <div class="quem"><i id="ini" aria-hidden="true"></i><div><b id="pNome"></b><p class="sub" id="pRes"></p></div></div>
   <div class="lista">
-    <div class="lin"><span><b>Relógio</b><p class="sub" id="pRel"></p></span><em>Conexão em breve</em></div>
-    <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Ainda em teste. Você será avisado quando abrir.</p></span><a id="aPlano" href="plano.html" hidden>Abrir</a></div>
+    <div id="lRel"></div>
+    <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Ainda em teste. Você será avisado quando abrir.</p></span></div>
     <div class="lin" id="lPlan" hidden><span><b>Planilha</b><p class="sub" id="pPlan"></p></span><button class="lk" id="bDesliga" type="button">Desligar</button></div>
   </div>
   <p class="aviso" id="ok" role="status" hidden></p>
@@ -92,6 +94,14 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div><label class="r" for="rTxt">O que aconteceu?</label><textarea class="campo" id="rTxt" maxlength="2000" placeholder="Conte o que você tocou e o que apareceu."></textarea></div>
   <p class="erro" id="eRelato" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bEnvia" type="button">Enviar</button><button class="bt" data-volta type="button">Voltar</button></div>
+</section>
+
+<section id="tRelogio" hidden>
+  <h1>Conectar o relógio</h1>
+  <ol class="passos"><li>Abra o Metric Run no relógio.</li><li>Vai aparecer um código de 6 números.</li><li>Digite o código aqui.</li></ol>
+  <div><label class="r" for="cod">Código do relógio</label><input class="campo" id="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></div>
+  <p class="erro" id="eRelogio" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bConecta" type="button">Conectar</button><button class="bt" data-volta type="button">Voltar</button></div>
 </section>
 
 <section id="tLiga" hidden>
@@ -114,14 +124,14 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
 <script>
 // Endereco e chave publica: sao feitos para ficar no app. Quem protege os dados sao as regras do banco.
 const BASE = "https://jwbugrxmkiibnqfqvemc.supabase.co", CHAVE = "sb_publishable_XJf2SyIhxPJNGLYKM96Geg_vvLmOpS4";
-const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercontent.com", TERMOS = "2026-12-23", VERSAO = "conta 1";
+const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercontent.com", TERMOS = "2026-12-23", VERSAO = "conta 2" + (window.Ponte ? ", app " + Ponte.versao() : "");
 const $ = id => document.getElementById(id), KM = 1.609344;
 const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
 // Link que a propria planilha cria: #ligar=<impressao digital da chave dela>
 let CODIGO = (location.hash.match(/^#ligar=([0-9a-f]{64})$/) || [])[1] || "";
 const esquece = () => { CODIGO = ""; history.replaceState(null, "", location.pathname); };
-let P = null, dono = null, f = {}, ocupado = false;
+let P = null, dono = null, f = {}, ocupado = false, entrouAgora = false;
 
 $("dias").innerHTML = ["S", "T", "Q", "Q", "S", "S", "D"].map((l, i) => `<button class="op" type="button" data-d="${i + 1}" aria-label="${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][i]}">${l}</button>`).join("");
 
@@ -155,10 +165,18 @@ async function ligaGoogle() {
   if (!GOOGLE) return erro("eEntrar", "A entrada com o Google ainda não foi ligada.");
   const cru = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
   const feito = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cru)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (window.Ponte) { // no app, quem abre a escolha da conta e o proprio celular
+    const b = document.createElement("button"); b.className = "bt p"; b.type = "button"; b.textContent = "Continuar com o Google"; g.append(b); g.style.display = "block";
+    b.onclick = () => faz(b, "eEntrar", async () => {
+      const token = await new Promise((ok, nao) => { window.entrou = (t, e) => t ? ok(t) : nao(e === "cancelou" ? aviso("Você fechou a escolha da conta.") : aviso("Não consegui abrir a conta Google deste celular. " + (e || ""))); Ponte.entrar(feito); });
+      certo(await sb.auth.signInWithIdToken({ provider: "google", token, nonce: cru })); entrouAgora = true; ocupado = false; await abre();
+    });
+    return;
+  }
   if (!window.google) await new Promise((ok, nao) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = () => nao(new Error("network")); document.head.append(s); }).catch(e => erro("eEntrar", traduz(e)));
   if (!window.google) return;
   google.accounts.id.initialize({ client_id: GOOGLE, nonce: feito, callback: async r => {
-    try { certo(await sb.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: cru })); await abre(); }
+    try { certo(await sb.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: cru })); entrouAgora = true; await abre(); }
     catch (e) { await ligaGoogle(); erro("eEntrar", traduz(e)); }
   } });
   google.accounts.id.renderButton(g, { theme: matchMedia("(prefers-color-scheme:dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pt-BR", width: Math.min(400, innerWidth - 40) });
@@ -172,7 +190,10 @@ async function abre() {
   try { P = certo(await sb.from("perfis").select("*").eq("id", dono.id).maybeSingle()); }
   catch (e) { tela("tEntrar"); return erro("eEntrar", traduz(e)); }
   if (!P) { await sai(); return abre(); } // conta apagada em outro aparelho
-  !P.termos_em ? sobre() : CODIGO ? tela("tLiga") : perfil();
+  if (!P.termos_em) return sobre();
+  if (CODIGO) return tela("tLiga");
+  if (entrouAgora) { entrouAgora = false; const n = await sb.from("treinos").select("id", { count: "exact", head: true }); if (n.count) { location.href = "plano.html"; return; } }
+  perfil();
 }
 
 function sobre() {
@@ -235,12 +256,37 @@ function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
   const d = P.dias_corrida.map(x => DIAS[x - 1]);
   $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
-  $("pRel").textContent = RELOGIOS[P.relogio] || "Não informado"; $("ok").hidden = true;
+  $("ok").hidden = true; relogios();
   tela("tPerfil");
   $("lPlan").hidden = true;
   sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
-  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos. Versão de teste."; $("aPlano").hidden = false; } });
+  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
+/** Relogios ligados a conta. Por enquanto, so Galaxy Watch e outros com Wear OS. */
+const curta = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function linha(titulo, sub, botao, acao) {
+  const l = document.createElement("div"), s = document.createElement("span"), b = document.createElement("b"), p = document.createElement("p"); l.className = "lin"; b.textContent = titulo; p.className = "sub"; p.textContent = sub; s.append(b, p); l.append(s);
+  if (botao) { const k = document.createElement("button"); k.type = "button"; k.className = "lk"; k.textContent = botao; k.onclick = () => acao(k); l.append(k); }
+  return l;
+}
+function relogios() {
+  const L = $("lRel"), abre = () => { $("cod").value = ""; tela("tRelogio"); $("cod").focus(); };
+  const mostra = lista => {
+    L.textContent = "";
+    lista.forEach(q => L.append(linha(q.nome, q.usado_em ? "Conectado. Último uso: " + curta(q.usado_em) : "Conectado.", "Desconectar", k => { if (k.dataset.certeza) return faz(k, "ePerfil", async () => { certo(await sb.rpc("desconectar_relogio", { qual: q.id })); relogios(); avisa("Relógio desconectado."); }); k.dataset.certeza = 1; k.textContent = "Toque de novo"; })));
+    if (!lista.length) L.append(P.relogio === "wearos" ? linha("Relógio", "Galaxy Watch, ainda sem conexão.", "Conectar", abre) : linha("Relógio", (RELOGIOS[P.relogio] || "Não informado") + ". Conexão em breve."));
+  };
+  mostra([]); sb.rpc("meus_relogios").then(q => { if (q.data) mostra(q.data); });
+}
+$("cod").oninput = () => { const n = $("cod").value.replace(/\D/g, "").slice(0, 6); $("cod").value = n.length > 3 ? n.slice(0, 3) + " " + n.slice(3) : n; $("eRelogio").hidden = true; };
+$("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
+  const codigo = $("cod").value.replace(/\D/g, ""); if (codigo.length !== 6) throw aviso("O código tem 6 números.");
+  const q = certo(await sb.rpc("conectar_relogio", { codigo }));
+  if (q.erro) throw aviso({ codigo_errado: "Esse código não vale. Confira o número que está no relógio agora.", muitas_tentativas: "Foram muitas tentativas. Espere uma hora.", muitos_relogios: "Você já tem 5 relógios. Desconecte um antes." }[q.erro] || "Não deu certo. Tente de novo.");
+  perfil(); avisa(q.nome + " conectado. Em alguns segundos os treinos aparecem nele.");
+});
+// Botao de voltar do Android: true quando a tela ja tratou
+window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = "plano.html"; return true; } return false; };
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
 $("bRelata").onclick = () => { $("rTxt").value = ""; tela("tRelato"); };
@@ -258,6 +304,7 @@ $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
     tudo[t] = [];
     for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : t === "mudancas" ? "quando" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
   }
+  if (window.Ponte) { if (!Ponte.guardar("metric-run-meus-dados.json", JSON.stringify(tudo, null, 2))) throw aviso("Não consegui guardar o arquivo."); return avisa("Guardado na pasta Downloads do celular."); }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tudo, null, 2)], { type: "application/json" })); a.download = "metric-run-meus-dados.json"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa("Arquivo baixado.");
 });
