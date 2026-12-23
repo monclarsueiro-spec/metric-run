@@ -1,0 +1,75 @@
+/* Traduz os dados da conta (km, segundos, passos em partes) para o formato que as telas do app ja entendem. */
+(function (G) {
+  const MI = 1.609344, seg = t => t.split(":").reduce((a, b) => a * 60 + Number(b), 0);
+  const rel = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + s % 60).slice(-2); };
+  const ms = s => { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); };
+  const c2 = x => Math.round(x * 100) / 100;
+
+  /* Passos: {u: "mi", e: [etapa ou {x: vezes, e: [etapas]}]}. Etapa: t tipo, d distancia em u, s segundos, a pace alvo, p [rapido, lento], lim pace mais rapido permitido. Paces em segundos por u. */
+  const TIPOS = [["easy run at a conversational pace", "leve"], ["warm up at a conversational pace", "aquecer"], ["cool down at a conversational pace", "desaquecer"]];
+  function etapa(l) {
+    let m;
+    if (m = l.match(/^(\d+)s walking rest$/)) return [{ t: "pausa", s: +m[1] }];
+    if (m = l.match(/^([\d.]+)mi race at (\d+:\d\d)-(\d+:\d\d)\/mi$/)) return [{ t: "prova", d: +m[1], p: [seg(m[2]), seg(m[3])] }];
+    for (const [f, t] of TIPOS) if (m = l.match(new RegExp("^([\\d.]+)mi " + f + " \\((?:no faster than (\\d+:\\d\\d)/mi|or slower!)\\)$"))) return [m[2] ? { t, d: +m[1], lim: seg(m[2]) } : { t, d: +m[1] }];
+    if (m = l.match(/^([\d.]+)(mi|s) at (\d+:\d\d)\/mi \((\d+:\d\d)-(\d+:\d\d)\/mi\)(?:, (\d+)s walking rest)?$/)) {
+      const o = { t: "ritmo", a: seg(m[3]), p: [seg(m[4]), seg(m[5])] }; o[m[2] === "mi" ? "d" : "s"] = +m[1];
+      return m[6] ? [o, { t: "pausa", s: +m[6] }] : [o];
+    }
+    throw new Error("Passo desconhecido: " + l);
+  }
+  function lerPassos(txt) {
+    const e = [];
+    txt.split("\n\n").forEach(b => {
+      const l = b.split("\n"), m = l[0].match(/^(\d+) reps of:$/);
+      if (m) e.push({ x: +m[1], e: l.slice(1).flatMap(z => { if (!z.startsWith("\u2022 ")) throw new Error("Passo desconhecido: " + z); return etapa(z.slice(2)); }) });
+      else l.forEach(z => e.push(...etapa(z)));
+    });
+    return { u: "mi", e };
+  }
+  function umPasso(o) {
+    if (o.t === "pausa") return o.s + "s walking rest";
+    if (o.t === "prova") return o.d + "mi race at " + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi";
+    const f = TIPOS.find(x => x[1] === o.t);
+    if (f) return o.d + "mi " + f[0] + (o.lim ? " (no faster than " + ms(o.lim) + "/mi)" : " (or slower!)");
+    return (o.d ? o.d + "mi" : o.s + "s") + " at " + ms(o.a) + "/mi (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi)";
+  }
+  const textoPassos = p => p.e.map(o => {
+    if (!o.x) return umPasso(o);
+    const l = [];
+    o.e.forEach(z => { if (z.t === "pausa" && l.length) l[l.length - 1] += ", " + umPasso(z); else l.push("\u2022 " + umPasso(z)); });
+    return o.x + " reps of:\n" + l.join("\n");
+  }).join("\n\n");
+
+  const noFuso = (iso, fuso) => { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: fuso, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)).forEach(x => p[x.type] = x.value); return { dia: p.year + p.month + p.day, hora: p.hour + ":" + p.minute }; };
+  const junta = d => String(d).slice(0, 10).replace(/-/g, "");
+  const textoClima = c => c ? c.temp + " \u00b0C, umidade " + c.umidade + "%, sensa\u00e7\u00e3o " + c.sensacao + " \u00b0C, orvalho " + c.orvalho + " \u00b0C" + (c.estacao ? ", medido em " + c.estacao : "") : "";
+  const em10 = (s, km) => s * Math.pow(10 / km, 1.06);
+
+  function paraApp(b, hoje) {
+    const u = b.perfil.unidade, F = u === "mi" ? MI : 1, d = km => Number(km) / F, pace = c => ms(c.duracao_s / d(c.km));
+    const sinais = c => [c.carga != null && "carga " + c.carga, c.deriva_pct != null && "deriva " + Number(c.deriva_pct).toFixed(1) + "%", c.carga != null && c.zonas_min && (c.zonas_min[3] || 0) + (c.zonas_min[4] || 0) > 0 && (c.zonas_min[3] || 0) + (c.zonas_min[4] || 0) + " min forte"].filter(Boolean).join(", ");
+    const doTreino = {}; b.corridas.forEach(c => { if (c.treino && !(doTreino[c.treino] && Number(doTreino[c.treino].km) >= Number(c.km))) doTreino[c.treino] = c; });
+    const treinos = b.treinos.map(t => {
+      const c = doTreino[t.id];
+      return { dia: junta(t.dia), semana: t.semana, fase: t.fase || "", treino: t.nome, planejado: c2(d(t.km)), feito: c ? c2(d(c.km)) : 0, tempo: c ? rel(c.duracao_s) : "", ritmo: c ? pace(c) : "", fc: c && c.fc_media ? String(c.fc_media) : "", cad: c && c.cadencia ? String(c.cadencia) : "",
+        esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", passos: textoPassos(t.passos) };
+    }).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : 0);
+    // "planilha" e "cadastro" sao corridas informadas a mao: contam no treino, mas nao tem trechos para o historico
+    const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-60).map(c => {
+      const q = noFuso(c.comecou_em, c.fuso);
+      return { dia: q.dia, treino: c.nome, mi: c2(d(c.km)), tempo: rel(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: "",
+        trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km ? d(x.km).toFixed(2) + " " + u + " em " + rel(x.s) + ", " + ms(x.s / d(x.km)) + "/" + u : "descanso " + rel(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
+    });
+    const o = b.objetivo, fortes = b.marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km)));
+    const naProva = s => s * Math.pow(Number(o.km) / 10, 1.06), prev = fortes.length ? naProva(fortes.reduce((x, y) => x + y, 0) / fortes.length) : 0, dif = o && o.tempo_s ? prev - o.tempo_s : 0;
+    const prova = o ? { nome: o.nome, km: Number(o.km), curto: o.nome.split(",")[0], dia: junta(o.dia), meta: o.tempo_s ? ms(o.tempo_s) : "", previsao: prev ? ms(prev) : "", faixa: prev ? ms(naProva(Math.min(...fortes))) + " a " + ms(naProva(Math.max(...fortes))) : "", diferenca: prev ? (dif > 0 ? "faltam " : "abaixo da meta por ") + ms(Math.abs(dif)) : "" } : { nome: "", km: 0, curto: "", dia: "", meta: "", previsao: "", faixa: "", diferenca: "" };
+    const br = x => String(x).replace(".", ",");
+    const recordes = b.marcas.filter(m => m.tipo !== "forte").map(m => [m.nome, m.tempo_s ? rel(m.tempo_s) : br(c2(d(m.km))), m.quando || ""]);
+    const provas = b.provas.map(p => ({ dia: junta(p.dia), nome: p.nome, cidade: p.cidade, dist: p.dist.map(Number), hora: p.hora, preco: p.preco, link: p.link, certa: p.conferida, minha: false })).filter(p => p.dia >= hoje).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : x.nome < y.nome ? -1 : 1).slice(0, 60);
+    const r = b.revisao;
+    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas, revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, volta: null, pedido: null, alvos: [], treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: { igual: true, quando: "" } };
+  }
+  G.DaConta = { lerPassos, textoPassos, paraApp, MI, seg };
+  if (typeof module !== "undefined") module.exports = G.DaConta;
+})(typeof window !== "undefined" ? window : globalThis);

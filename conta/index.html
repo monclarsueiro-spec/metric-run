@@ -72,7 +72,7 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div class="quem"><i id="ini" aria-hidden="true"></i><div><b id="pNome"></b><p class="sub" id="pRes"></p></div></div>
   <div class="lista">
     <div class="lin"><span><b>Relógio</b><p class="sub" id="pRel"></p></span><em>Conexão em breve</em></div>
-    <div class="lin"><span><b>Plano de treino</b><p class="sub">Ainda em teste. Você será avisado quando abrir.</p></span></div>
+    <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Ainda em teste. Você será avisado quando abrir.</p></span><a id="aPlano" href="plano.html" hidden>Abrir</a></div>
   </div>
   <p class="aviso" id="ok" role="status" hidden></p>
   <p class="erro" id="ePerfil" role="alert" hidden></p>
@@ -132,6 +132,7 @@ async function faz(botao, onde, tarefa) {
   try { await tarefa(); } catch (e) { erro(onde, e.aviso || traduz(e)); }
   ocupado = false; botao.disabled = false;
 }
+const sai = async () => { try { localStorage.removeItem("conta-plano"); } catch (e) {} await sb.auth.signOut({ scope: "local" }); };
 const certo = r => { if (r.error) throw r.error; return r.data; };
 const aviso = t => Object.assign(new Error(t), { aviso: t });
 
@@ -157,7 +158,7 @@ async function abre() {
   if (!dono) { P = null; tela("tEntrar"); return ligaGoogle(); }
   try { P = certo(await sb.from("perfis").select("*").eq("id", dono.id).maybeSingle()); }
   catch (e) { tela("tEntrar"); return erro("eEntrar", traduz(e)); }
-  if (!P) { await sb.auth.signOut({ scope: "local" }); return abre(); } // conta apagada em outro aparelho
+  if (!P) { await sai(); return abre(); } // conta apagada em outro aparelho
   P.termos_em ? perfil() : sobre();
 }
 
@@ -219,6 +220,7 @@ function perfil() {
   $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
   $("pRel").textContent = RELOGIOS[P.relogio] || "Não informado"; $("ok").hidden = true;
   tela("tPerfil");
+  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos. Versão de teste, só para ver."; $("aPlano").hidden = false; } });
 }
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
@@ -233,16 +235,16 @@ $("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
 });
 $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
   const tudo = { baixado_em: new Date().toISOString(), email: dono.email };
-  for (const t of ["perfis", "objetivos", "treinos", "corridas", "revisoes", "relatos"]) {
+  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos"]) {
     tudo[t] = [];
     for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tudo, null, 2)], { type: "application/json" })); a.download = "metric-run-meus-dados.json"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa("Arquivo baixado.");
 });
-$("bSai").onclick = () => faz($("bSai"), "ePerfil", async () => { await sb.auth.signOut({ scope: "local" }); await abre(); });
+$("bSai").onclick = () => faz($("bSai"), "ePerfil", async () => { await sai(); await abre(); });
 $("bApaga2").onclick = () => faz($("bApaga2"), "eApaga", async () => {
-  certo(await sb.rpc("excluir_minha_conta")); await sb.auth.signOut({ scope: "local" });
+  certo(await sb.rpc("excluir_minha_conta")); await sai();
   await abre();
 });
 abre();
