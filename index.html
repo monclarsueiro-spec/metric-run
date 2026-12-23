@@ -63,6 +63,7 @@ main .vp,main .dt,main .tag,main .campo,main .op:not(.on){background:var(--card)
 .gp{background:var(--bg);border-radius:16px;padding:14px 14px 8px}.gp>span:first-of-type{float:right;font-size:13.5px;color:var(--soft)}.mus>div{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mus>div:first-child{border-top:0;padding-top:0}.mus i{font-style:normal;font-weight:700;text-align:center;color:var(--soft)}.anda{width:35%!important;animation:anda 1.2s ease-in-out infinite alternate}@keyframes anda{to{margin-left:65%}}@media(prefers-reduced-motion:reduce){.anda{animation:none;width:100%!important;opacity:.5}}
 .gt{display:grid;grid-template-columns:28px 1fr 66px 54px;column-gap:8px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}.gt>:nth-child(n+3){text-align:right}.gt.ti{grid-template-columns:1fr 50px 66px 62px;min-height:50px}.gt.h{min-height:30px;border:0;font-size:13px;color:var(--soft)}.gt small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}.gt b{font-size:17px}.gt .s{color:var(--soft)}.gt em{font-style:normal;font-size:13px;color:var(--soft)}.gt em.ok{color:var(--verde)}.gt em.rap{color:var(--longao)}.gt em.len{color:var(--tiro)}.gt.de{background:var(--card)}
 .bp{height:28px;border-radius:5px;background:var(--vz);display:flex;align-items:center;padding-left:10px}.bp.top{background:var(--verdeclaro)}
+.lo{display:block;width:100%;min-height:76px;padding:11px 15px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:left}.lo.on{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.lo i{display:block;font-style:normal;font-weight:600;font-size:14px;color:var(--verde)}.lo b{display:block;font-size:17px;margin:2px 0}.lo small{color:var(--soft);font-size:14px}
 .sem{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.barra{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:9px 0 6px}.barra i{display:block;height:100%;background:var(--verde);border-radius:4px}
 .lin{display:grid;grid-template-columns:54px 1fr auto;gap:10px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);align-items:center;min-height:48px}.lin small{color:var(--soft);font-size:13px}.lin .ok{color:var(--verde);font-weight:600;font-size:14px}.lin .nao{color:var(--soft);font-size:14px}
 .graf{display:flex;align-items:flex-end;gap:7px;height:130px}.graf div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--soft);gap:4px}.graf u{display:block;position:relative;background:var(--line);border-radius:5px 5px 2px 2px;text-decoration:none;overflow:hidden}.graf u i{position:absolute;left:0;right:0;bottom:0;background:var(--verde)}
@@ -581,28 +582,54 @@ const fecha=()=>{$("folha").innerHTML=""}, folha=h=>{$("aviso").hidden=true;$("f
 let novo=null;
 function mover(){const t=treino(sel),seg0=mais(sel,-((dt(sel).getDay()+6)%7));let h="";for(let i=0;i<7;i++){const d=mais(seg0,i),o=treino(d);if(d===sel||d<hoje()||feito(o)||(o&&!mexe(o)))continue;h+=`<button class="op ${novo===d?"on":""}" data-para="${d}">${DS[dt(d).getDay()]} ${curto(d)}<small>${o?"troca com "+esc(tipo(o.treino)[1]):"livre"}</small></button>`}
  folha(`<h2>Mudar o dia</h2><div class="sub">${esc(t.treino)}, agora em ${DS[dt(sel).getDay()]} ${curto(sel)}</div>${h?`<div class="ops">${h}</div>${novo?colados(novo,t.treino,sel,treino(novo)?.treino):""}<button class="bt p" data-f="salvaDia" ${novo&&!ocupado?"":"disabled"}>${ocupado?"Salvando...":"Mudar"}</button>`:`<p>N\u00e3o h\u00e1 outro dia livre nesta semana.</p>`}<button class="bt" data-f="fecha">Cancelar</button>`)}
-/* Series do plano: distancia em km, faixa de pace e descanso em segundos */
-const SER={"100 m":[.1,"curto",20],"200 m":[.2,"curto",30],"400 m":[.4,"curto",45],"500 m":[.5,"curto",50],"1 km":[1,"km",90]};
-let M={k:"Regenerativo",mi:6,q1:4,s1:"200 m",q2:3,s2:"400 m",f:5};
-function monta(){const v=x=>String(x).replace(".",","),c=M.mi,P=D.paces,et=(nome,km,p)=>`- ${nome} ${km}km ${p}/km Pace`,um=(t,nome,p)=>({t:`${t} ${v(c)} km`,m:c,p:et(nome,c,p)});
- if(M.k==="Regenerativo")return um("Regenerativo","Regenerativo",P.regen);
- if(M.k==="Rodagem")return um("Rodagem","Moderado",P.mod);
- if(M.k==="Long\u00e3o")return um("Long\u00e3o","Longao",P.longo);
- if(M.k==="Fartlek"){const m=Math.round(40+M.f*8)/10,fo=mmss(seg(P.curto.split("-")[1]))+"-"+mmss(seg(P.mod.split("-")[0])-5),mo=et("Moderado",2,P.mod);
-  return{t:`Fartlek ${v(m)} km`,m,p:`${mo}\n\n${M.f}x\n${et("Forte",.4,fo)}\n${et("Moderado",.4,P.mod)}\n\n${mo}`}}
- const b=[[M.q1,M.s1],[M.q2,M.s2]].filter(x=>x[0]>0);
- return{t:"Tiro "+b.map(x=>x[0]+" x "+x[1]).join(" + "),m:Math.round(40+b.reduce((a,[q,s])=>a+q*SER[s][0]*10,0))/10,
-  p:[et("Aquecer",2,P.mod)+"\n- Descansar 60s intensity=rest",...b.map(([q,s])=>`${q>1?q+"x\n":""}${et("Forte",SER[s][0],P[SER[s][1]])}\n- Descansar ${SER[s][2]}s intensity=rest`),et("Desaquecer",2,P.regen)].join("\n\n")}}
+/* Poucas opcoes, todas com sentido: as distancias saem do que a pessoa vem correndo, e nada passa em mais de 10% da maior corrida dos 30 dias antes. */
+const PQ=.5,arr=x=>Math.max(3,Math.round(x/PQ)*PQ),virg=x=>String(Math.round(x*100)/100).replace(".",",");
+function limites(){const de=mais(sel,-30),h=hoje(),V=D.treinos.filter(t=>t.dia>=de&&t.dia<sel).map(t=>feito(t)?t.feito:t.dia>=h?t.planejado:0).concat(D.corridas.filter(c=>c.dia>=de&&c.dia<sel).map(c=>c.mi)),m=Math.max(0,...V);
+ const perto=D.treinos.filter(t=>Math.abs(dias(t.dia,sel))<=28),meio=(re,p)=>{const a=perto.filter(t=>re.test(t.treino)&&t.dia!==sel).map(t=>t.planejado).sort((x,y)=>x-y);return a.length?a[a.length>>1]:p},
+  rap=T=>plano1(T).filter(x=>x.a&&!/aquecer|moderado/i.test(x.tipo)).reduce((a,x)=>a+(x.m||x.s*MI/x.a),0),R=Math.max(0,...perto.filter(t=>/^(tiro|tempo|ritmo)/i.test(t.treino)).map(t=>rap(passos(t.passos))));
+ return{teto:m?Math.max(m+PQ,arr(m*1.1)):Infinity,maior:m||treino(sel).planejado,meio,rap,forte:(R||MI)*1.25}}
+let M={i:0};
+/* Tempo run e ritmo de prova continuam sendo o mesmo treino: um bloco a menos ou a mais, ou menos ou mais minutos. */
+function menosMais(t,mais1){let nome=t.treino,p=t.passos,m=p.match(/(\d+) reps of:/);
+ if(m){const q=+m[1]+(mais1?1:-1);if(q<2||!/\d+ x /.test(nome))return null;p=p.replace(/\d+ reps of:/,q+" reps of:");nome=nome.replace(/\d+ x /,q+" x ")}
+ else{const v=+(nome.match(/(\d+) min$/)||[])[1],pro=/progressivo/.test(nome),z=pro?v/3:v,w=mais1?Math.ceil(z*1.2):Math.floor(z*.75);if(!v||w<(pro?3:4)||w===z)return null;let q=0;p=p.replace(/(^|\n)(\d+)s /g,(x,y,s)=>+s===z*60?(q++,y+w*60+"s "):x);if(q!==(pro?3:1))return null;nome=nome.replace(/\d+ min$/,(pro?3*w:w)+" min")}
+ return{t:nome,p,m:arr(plano1(passos(p)).reduce((a,x)=>a+(x.tipo==="Descansar"?0:x.m/MI||x.s/(x.a||x.lim*1.05||720)),0))}}
+/** No maximo 4 opcoes, cada uma dizendo o que muda. A pessoa nao monta treino: escolhe entre leve, curto, parecido, longo ou puxado. */
+function opcoes(){const t=treino(sel),k=tipo(t.treino)[1],d=t.planejado,L=limites(),O=[],poe=(r,o)=>{if(o&&o.t!==t.treino&&!O.some(x=>x.o.t===o.t))O.push({r,o})},ok=x=>x<=L.teto+.001,FT=/^(tiro|tempo|ritmo|fartlek|long)/i,
+  colado=[-1,1].some(i=>{const x=treino(mais(sel,i));return x&&FT.test(x.treino)}),anda=/caminhada/.test(t.treino)&&t.passos.match(/^(\d+) reps of:/);
+ if(anda){const q=+anda[1],f=n=>({t:t.treino.replace(/\d+ min$/,Math.round(dura(passos(t.passos))/60/q*n)+" min"),m:arr(d*n/q),p:t.passos.replace(/^\d+/,n)});if(q>2)poe("Mais curto",f(q-1));poe("Mais longo",f(q+1));return O}
+ if(k==="Regenerativo"||k==="Rodagem"||k==="Long\u00e3o"||k==="Corrida"){const e=k==="Corrida"?"Rodagem":k,c=arr(d*.75),l=Math.max(d+PQ,arr(d*1.1));
+  if(e==="Rodagem")poe("Mais leve",leveD("Regenerativo")(arr(d)));
+  if(c<d)poe("Mais curto",leveD(e)(c));
+  if(e==="Long\u00e3o"&&true)poe("Parecido",leveD("Rodagem")(arr(d)));
+  if(e!=="Rodagem"&&ok(l))poe("Mais longo",leveD(e)(l));
+  if(e==="Regenerativo")poe("Mais puxado",leveD("Rodagem")(arr(d)));
+  if(e==="Rodagem"&&!colado){const f=[4,5,6].map(fartD).find(x=>ok(x.m)&&x.m<=d*1.3);if(f)poe("Mais puxado",f)}
+  return O}
+ const T=TIROS.map(tiroD).map(x=>({...x,q:L.rap(passos(x.p))})),q=L.rap(passos(t.passos));
+ poe("Mais leve",leveD("Regenerativo")(Math.min(arr(d),arr(L.meio(/^regen/i,L.maior*.6)))));
+ if(k==="Fartlek"){const F=[4,5,6].map(fartD),a=F.filter(x=>x.m<d-.01).pop(),b=F.find(x=>x.m>d+.01&&ok(x.m)),s=T.filter(x=>ok(x.m)&&x.q<=L.forte).sort((x,y)=>Math.abs(x.m-d)-Math.abs(y.m-d))[0];poe("Mais curto",a||leveD("Rodagem")(arr(d*.75)));poe("Parecido",s);if(b&&!colado)poe("Mais puxado",b);return O}
+ if(k==="Ritmo"&&D.paces&&!D.paces.mod){const a=menosMais(t,0),b=menosMais(t,1);poe("Mais curto",a||leveD("Rodagem")(arr(d*.75)));if(b&&!colado&&ok(b.m))poe("Mais puxado",b);return O}
+ poe("Mais curto",T.filter(x=>x.m<=d*.9).sort((x,y)=>y.m-x.m)[0]);
+ if(k==="Tiro"){const U=T.filter(x=>x.t!==t.treino&&!O.some(y=>y.o.t===x.t)),s=U.filter(x=>Math.abs(x.m-d)<=PQ*1.01).sort((x,y)=>Math.abs(x.q-q)-Math.abs(y.q-q))[0];poe("Parecido",s);
+  if(!colado)poe("Mais puxado",U.filter(x=>x!==s&&x.q>q*1.15&&x.m>=d&&x.m<=L.teto+PQ*2&&x.q<=Math.max(L.forte,q*1.35)).sort((x,y)=>x.q-y.q)[0])}
+ else poe("Parecido",T.filter(x=>x.m>d*.9&&x.m<=d*1.1&&x.q<=L.forte).sort((x,y)=>Math.abs(x.q-q)-Math.abs(y.q-q))[0]);
+ return O}
+/* Paces do painel da planilha da pessoa */
+const et=(nome,km,p)=>`- ${nome} ${km}km ${p}/km Pace`;
+const leveD=k=>d=>({t:`${k} ${virg(d)} km`,m:d,p:et(k==="Rodagem"?"Moderado":k==="Long\u00e3o"?"Longao":k,d,D.paces[k==="Rodagem"?"mod":k==="Long\u00e3o"?"longo":"regen"])});
+const fartD=n=>{const P=D.paces,m=Math.round(40+n*8)/10,fo=mmss(seg(P.curto.split("-")[1]))+"-"+mmss(seg(P.mod.split("-")[0])-5),mo=et("Moderado",2,P.mod);return{n,t:`Fartlek ${virg(m)} km`,m,p:`${mo}\n\n${n}x\n${et("Forte",.4,fo)}\n${et("Moderado",.4,P.mod)}\n\n${mo}`}};
+const SER={"200 m":[.2,"curto",30],"400 m":[.4,"curto",45],"500 m":[.5,"curto",50],"1 km":[1,"km",90]};
+const TIROS=[[[6,"200 m"]],[[5,"200 m"],[2,"400 m"]],[[6,"400 m"]],[[4,"200 m"],[4,"500 m"]],[[4,"200 m"],[2,"1 km"]],[[3,"1 km"]]];
+const tiroD=b=>{const P=D.paces;return{t:"Tiro "+b.map(x=>x[0]+" x "+x[1]).join(" + "),m:Math.round(40+b.reduce((a,[q,s])=>a+q*SER[s][0]*10,0))/10,p:[et("Aquecer",2,P.mod)+"\n- Descansar 60s intensity=rest",...b.map(([q,s])=>`${q}x\n${et("Forte",SER[s][0],P[SER[s][1]])}\n- Descansar ${SER[s][2]}s intensity=rest`),et("Desaquecer",2,P.regen)].join("\n\n")}};
+const monta=()=>opcoes()[M.i].o;
 const alerta=t=>`<p style="margin:0;color:var(--tiro)">${t}</p>`,forte=t=>/^(tiro|tempo|ritmo|fartlek|long)/i.test(t||"");
 /* Avisa, sem impedir, quando ficam dois treinos fortes em dias seguidos. "sai" e o dia que recebe "volta", ou fica livre */
 function colados(dia,nome,sai,volta){const em=d=>d===dia?nome:d===sai?volta:treino(d)?.treino,ruim=d=>forte(em(d))&&(forte(em(mais(d,-1)))||forte(em(mais(d,1))));
  return ruim(dia)||(sai&&ruim(sai))?alerta("Assim ficam dois treinos fortes em dias seguidos. O ideal \u00e9 ter um dia leve ou de descanso entre eles."):""}
-const muito=(km,antes)=>km>12?alerta("O m\u00e1ximo por aqui \u00e9 12 km."):km>antes*1.25?alerta(`Bem mais que os ${n(antes)} km planejados. Subir de uma vez aumenta o risco de les\u00e3o.`):"";
 
-function trocar(){const x=monta(),T=passos(x.p),cont=(l,k,txt)=>`<div class="conta"><span>${l}</span><div><button data-c="${k}:-1" aria-label="Menos">\u2212</button><b>${txt}</b><button data-c="${k}:1" aria-label="Mais">+</button></div></div>`,ser=k=>`<div class="ops">${Object.keys(SER).map(s=>`<button class="op ${M[k]===s?"on":""}" data-s="${k}:${s}">${s}</button>`).join("")}</div>`;
- const pos=document.querySelector(".folha")?.scrollTop||0;
- folha(`<h2>Trocar treino de ${DS[dt(sel).getDay()]} ${curto(sel)}</h2><div class="ops">${["Regenerativo","Rodagem","Tiro","Fartlek","Long\u00e3o"].map(k=>`<button class="op ${M.k===k?"on":""}" data-k="${k}">${k}</button>`).join("")}</div>${M.k==="Tiro"?cont("Primeira s\u00e9rie","q1",M.q1+" vezes")+ser("s1")+cont("Segunda s\u00e9rie","q2",M.q2?M.q2+" vezes":"sem")+(M.q2?ser("s2"):""):M.k==="Fartlek"?cont("Forte e moderado","f",M.f+" vezes"):cont("Dist\u00e2ncia","mi",n(M.mi)+" km")}
- <div><h3 style="margin-bottom:4px">${esc(x.t)}</h3><span class="sub">${n(x.m)} km, uns ${Math.round(dura(T)/60)} min. Antes: ${esc(treino(sel).treino)}, ${n(treino(sel).planejado)} km</span></div>${muito(x.m,treino(sel).planejado)}${colados(sel,x.t)}<button class="bt p" data-f="salvaTreino" ${ocupado||x.m>12?"disabled":""}>${ocupado?"Salvando...":"Trocar"}</button><button class="bt" data-f="fecha">Cancelar</button>`);document.querySelector(".folha").scrollTop=pos}
+function trocar(){const O=opcoes(),t=treino(sel),pos=document.querySelector(".folha")?.scrollTop||0,min=o=>{const P=plano1(passos(o.p)),l=t.esteira&&P.length===1&&P[0].lim;return Math.round((l&&P[0].m?P[0].m/MI*l*1.04:dura(passos(o.p)))/60)},x=O[M.i],nome=o=>t.esteira?o.t.replace(/[\d,]+ mi$/,min(o)+" min"):o.t,sub=o=>(/^(Reg|Rod|Lon|Far).* km$/.test(nome(o))?"":n(o.m)+" km"+(/ min$/.test(nome(o))?"":", "))+(/ min$/.test(nome(o))?"":min(o)+" min")+(/^Regen/.test(o.t)?", sem for\u00e7ar":"");
+ folha(`<h2>Trocar treino de ${DS[dt(sel).getDay()]} ${curto(sel)}</h2><div class="sub">No plano: ${esc(t.treino)}<br>${/^(Reg|Rod|Lon|Far|Lev).* km$/.test(t.treino)?"":n(t.planejado)+" km, "}uns ${Math.round(dura(passos(t.passos))/60)} min</div><div style="display:grid;gap:10px">${O.map(({r,o},i)=>`<button class="lo ${i===M.i?"on":""}" data-o="${i}" aria-pressed="${i===M.i}"><i>${r}</i><b>${esc(nome(o))}</b><small>${sub(o)}</small></button>`).join("")||"<p>Este treino j\u00e1 \u00e9 o mais leve e curto. Se precisar, mude o dia.</p>"}</div>${x?colados(sel,x.o.t):""}${O.length?`<button class="bt p" data-f="salvaTreino" ${ocupado||!x?"disabled":""}>${ocupado?"Salvando...":"Trocar"}</button>`:""}<button class="bt" data-f="fecha">Cancelar</button>`);document.querySelector(".folha").scrollTop=pos}
 
 /* ---- badges: dificeis de proposito. Velocidade em bronze, prata e ouro; o resto premia fazer bem o plano, nunca correr alem dele ---- */
 const VEL=[ABR==="km"?["1 km","v1k",[270,240,210]]:["1 mi","v1m",[450,405,360]],["5 km","v5",[1500,1350,1200]],["10 km","v10",[3300,3000,2700]]];
@@ -779,8 +806,7 @@ document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(
  else if(d.fundo){F.fundo=d.fundo;F.foto=null;pinta()}else if(d.stories){F.stories=d.stories==="1";pinta()}else if(d.ver){F.ver[d.ver]=F.ver[d.ver]?0:1;pinta()}else if(d.foto)App.foto(d.foto==="camera")
  else if(d.f==="compartilhar"){const t=treino(sel);abreImagem({dia:t.dia,treino:t.treino,mi:t.feito,tempo:t.tempo,ritmo:t.ritmo,fc:t.fc,cad:t.cad},"treinos")}
  else if(d.f==="saiImagem")saiImagem();else if(d.f==="mandaImagem")App.compartilhar($("arte").toDataURL("image/jpeg",.92).split(",")[1])
- else if(d.para){novo=d.para;mover()}else if(d.k){M.k=d.k;trocar()}else if(d.s){const[k,s]=d.s.split(":");M[k]=s;trocar()}
- else if(d.c){const[k,s]=d.c.split(":"),v=+s;if(k==="mi")M.mi=Math.min(12,Math.max(3,M.mi+v*.5));else if(k==="f")M.f=Math.min(8,Math.max(2,M.f+v));else M[k]=Math.min(10,Math.max(k==="q1"?1:0,M[k]+v));trocar()}
+ else if(d.para){novo=d.para;mover()}else if(d.o){M.i=+d.o;trocar()}
  else if(d.meta||d.mm||d.ms){if(d.ms&&CM.tela===pObj){OB.i=sugere(CM).findIndex(x=>x[1]===+d.ms);restoObj()}else mexeMeta(d)}
  else if(d.om){OB.modo=d.om;pObj()}else if(d.ok){OB.km=+d.ok;pObj()}else if(d.f==="objetivo"){OB=null;pObj(d.de)}
  else if(d.f==="irProvas"){fecha();PL=null;aba="provas";pinta();scrollTo(0,0)}else if(d.f==="verObj")queroAlvo()
@@ -800,7 +826,7 @@ document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(
  else if(d.f==="mandaBadge"){if(artB)App.compartilhar(artB);else avisa("Preparando a imagem. Toque de novo.")}
  else if(d.f==="fecha"){fecha();festa()}else if(d.f==="atualiza"){atualiza();pinta()}else if(d.f==="mover"){novo=null;mover()}
  else if(d.f==="pausas"){DSC=!DSC;pinta()}
- else if(d.f==="trocar"){const t=treino(sel);M.k={Ritmo:"Tiro","Prova e teste":"Tiro",Corrida:"Rodagem"}[tipo(t.treino)[1]]||tipo(t.treino)[1];M.mi=Math.min(12,Math.max(3,Math.round(t.planejado*2)/2));trocar()}
+ else if(d.f==="trocar"){M={i:0};trocar()}
  else if(d.f==="salvaDia"){const p=novo;envia({acao:"mover",de:sel,para:p},()=>{sel=p;fecha();salvo("Dia mudado.")});mover()}
  else if(d.f==="salvaTreino"){const x=monta();envia({acao:"trocar",dia:sel,treino:x.t,planejado:x.m,passos:x.p},()=>{fecha();salvo("Treino trocado.")});trocar()}});
 document.addEventListener("input",e=>{if(e.target.id==="busca"){QP=e.target.value.slice(0,60);$("lp").innerHTML=listaP()}});
