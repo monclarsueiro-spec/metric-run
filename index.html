@@ -363,8 +363,8 @@ function htmlTrechos(T,t,c){if(!c)return "";const P=plano1(T),E=P.filter(x=>x.ti
    R.map((l,i)=>`<div class="gt"><span class="s">${Math.abs(l.mi-1)<.06?i+1:n(l.mi)}</span><div class="bp ${l.p===m?"top":""}" style="width:${Math.max(34,Math.min(100,Math.round(100-(l.p/m-1)*300)))}%"><b>${mmss(l.p)}</b></div><span>${l.fc||""}</span><span class="s">${l.cad||""}</span></div>`).join("")+
    `<p class="sub" style="margin:10px 0 0">Barra maior: ${ABR==="km"?"km mais r\u00e1pido":"milha mais r\u00e1pida"}.</p>`}
  if(!L.length)return "";const tiro=tipo(t.treino)[1]==="Tiro",temD=L.some(l=>l.desc&&l.s>=5),conta={};let i=0,k=0;
- const linhas=L.map(l=>{if(l.desc){const q=l.q||c.pausas&&c.pausas[k]||null;k++;if(!DSC||l.s<5)return "";const v=q?q[0]-q[1]:0;
-   return `<div class="gt ti de"><span class="s">Descanso<small>${l.s<60?l.s+" s":mmss(l.s)}${q?`, de ${q[0]} a ${q[1]}`:""}</small></span><span></span><em>${q?v>0?"caiu "+v:v<0?"subiu "+-v:"igual":l.fc?"m\u00e9dia":""}</em><span>${q?q[1]:l.fc||""}</span></div>`}
+ const linhas=L.map(l=>{if(l.desc){const q=l.q||c.pausas&&c.pausas[k]||null;k++;if(!DSC||l.s<5)return "";
+   return `<div class="gt ti de"><span class="s">Descanso<small>${l.s<60?l.s+" s":mmss(l.s)}</small></span><span></span><em>${q?`de ${q[0]} a`:l.fc?"m\u00e9dia":""}</em><span>${q?q[1]:l.fc||""}</span></div>`}
   if(l.mi<=.02)return "";const x=E[i++],aq=x&&/aquecer/i.test(x.tipo),inteiro=x&&Math.abs((x.m?l.mi*MI/x.m:l.s/x.s)-1)<.12;
   const nb=!x?"Extra":aq?x.tipo:tiro?"Tiro":/^Corre|^Ritmo/.test(x.tipo)?"Trecho":x.tipo;conta[nb]=(conta[nb]||0)+1;const nome=/^(Tiro|Trecho|Forte)$/.test(nb)?nb+" "+conta[nb]:nb;
   const s=est||aq||!inteiro||!l.p?"":x.a?l.p<x.a-5?"rap":l.p<=x.b*(1+(x.m>=(ABR==="km"?1000:MI)*.99?at/200:0))+5?"ok":"len":x.lim?l.p<x.lim-5?"rap":"ok":"";
