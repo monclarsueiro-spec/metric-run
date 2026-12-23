@@ -310,7 +310,7 @@ $("bDesliga").onclick = () => faz($("bDesliga"), "ePerfil", async () => { certo(
 function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
   const d = P.dias_corrida.map(x => DIAS[x - 1]);
-  $("aPlano").href = pagina(); $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
+  $("aPlano").href = pagina(); $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Km") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
   $("ok").hidden = true; relogios();
   tela("tPerfil");
   $("lPlan").hidden = true;
