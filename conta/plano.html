@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#101412" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#FFFFFF">
 <style>
 /* Numeros e titulos: Barlow Condensed, de Jeremy Tribby, licenca SIL Open Font 1.1 */
-:root{--bg:#FFFFFF;--card:#F5F6F5;--ink:#18211D;--soft:#5F6965;--line:#E3E7E5;--verde:#067A55;--verdeclaro:#DDF3E9;--tiro:#C2410C;--fartlek:#9A6700;--longao:#1D5FBF;--prova:#7A2FB5;--regen:#0B7690;--ritmo:#BF1F5A;--erro:#B42318;--vz:#E9EEEB;--vl:#C9D3CE;--sombra:0 1px 2px rgba(16,32,26,.06)}
-@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1A1F1C;--ink:#E9EDEB;--soft:#9BA5A0;--line:#2A312E;--verde:#2FCB8C;--verdeclaro:#143528;--tiro:#FF9A66;--fartlek:#F2C14E;--longao:#7DB2FF;--prova:#D3A0FF;--regen:#5CC8DE;--ritmo:#FF86B2;--erro:#FF8A7A;--vz:#1F2C27;--vl:#3B4C45;--sombra:none}}
+:root{--bg:#FFFFFF;--card:#F5F6F5;--ink:#18211D;--soft:#5F6965;--line:#E3E7E5;--verde:#067A55;--verdeclaro:#DDF3E9;--tiro:#C2410C;--fartlek:#9A6700;--longao:#1D5FBF;--prova:#7A2FB5;--regen:#0B7690;--ritmo:#BF1F5A;--erro:#B42318;--vz:#E9EEEB;--vl:#C9D3CE;--estrela:#C48400;--sombra:0 1px 2px rgba(16,32,26,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1A1F1C;--ink:#E9EDEB;--soft:#9BA5A0;--line:#2A312E;--verde:#2FCB8C;--verdeclaro:#143528;--tiro:#FF9A66;--fartlek:#F2C14E;--longao:#7DB2FF;--prova:#D3A0FF;--regen:#5CC8DE;--ritmo:#FF86B2;--erro:#FF8A7A;--vz:#1F2C27;--vl:#3B4C45;--estrela:#F7C948;--sombra:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,Roboto,system-ui,sans-serif;padding:0 0 calc(88px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
@@ -50,6 +50,7 @@ main{padding:18px 18px 8px;display:grid;gap:20px}main>*{min-width:0}
 .tl{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left}.oi{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--o)}.oi svg{width:21px;height:21px}.tl b{display:block;font-size:16px;font-weight:600;line-height:1.25}.tl small{color:var(--soft);font-size:13.5px}.tl small.ok{color:var(--verde);font-weight:600}.tl.c3{grid-template-columns:40px 1fr auto}.tl .bc{font-size:17px}
 .cz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}.cz b{font-size:18px}
 .bg1{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;width:100%;text-align:left}.bg1 .arte{width:72px;height:72px}.bg1 b{display:block;font-size:17px;line-height:1.25}.bg1 .barra{margin:8px 0 0}
+.est{display:flex;justify-content:center;gap:2px;margin:4px 0 0;font-style:normal}.est svg{width:15px;height:15px;fill:var(--estrela);stroke:none}.est s{display:contents}.est s svg{fill:none;stroke:var(--soft);stroke-width:1.5;opacity:.6}.gb .est{margin:8px 0 0;gap:6px}.gb .est svg{width:28px;height:28px}.bg4 .est svg{width:13px;height:13px}
 .bg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:14px}.bg4 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;font-size:12.5px;line-height:1.2;color:var(--soft)}.bg4 .arte{width:58px;max-width:100%;height:58px}
 .lk{display:block;width:100%;min-height:44px;color:var(--verde);font-weight:600}
 .niv{grid-template-columns:64px 1fr!important}.niv .arte{width:64px!important;height:64px!important}.niv b{font-size:18px!important}
@@ -85,7 +86,7 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 </style></head><body><div class="tst" id="barra" hidden><span id="faixa"></span><button id="real" type="button" hidden>Voltar ao real</button></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=11"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=12"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -327,7 +328,8 @@ function htmlLeo(o){const L=o.leo;if(!L)return `<div class="dz">${AVATAR}<div><s
 let LEOA=false;document.addEventListener("toggle",e=>{if(e.target.id==="leo")LEOA=e.target.open},true);
 function depoisDele(t){if(doAlvo(t))return "";const p=D.treinos.find(x=>x.dia>t.dia&&!feito(x)&&x.dia>=hoje());return p&&!D.treinos.some(x=>x.dia>t.dia&&feito(x))?`Pr\u00f3ximo treino: ${p.treino}, ${DS[dt(p.dia).getDay()]} ${curto(p.dia)}.`:""}
 let DET=false;document.addEventListener("toggle",e=>{if(e.target.id==="det")DET=e.target.open},true);
-const treino=d=>D.treinos.find(t=>t.dia===d), feito=t=>t&&t.feito>0, corrida=t=>D.corridas.filter(c=>c.treino.replace(/\W/g,"")===t.treino.replace(/\W/g,"")).sort((a,b)=>Math.abs(dt(a.dia)-dt(t.dia))-Math.abs(dt(b.dia)-dt(t.dia)))[0];
+let MAPAC=null;
+const treino=d=>D.treinos.find(t=>t.dia===d), feito=t=>t&&t.feito>0, limpoN=x=>x.replace(/\W/g,""),porNome=x=>{if(!MAPAC||MAPAC.d!==D.corridas||MAPAC.n!==D.corridas.length){MAPAC={d:D.corridas,n:D.corridas.length,m:{}};D.corridas.forEach(c=>(MAPAC.m[limpoN(c.treino)]=MAPAC.m[limpoN(c.treino)]||[]).push(c))}return MAPAC.m[limpoN(x)]||[]},corrida=t=>porNome(t.treino).slice().sort((a,b)=>Math.abs(dt(a.dia)-dt(t.dia))-Math.abs(dt(b.dia)-dt(t.dia)))[0];
 IC.provas=IC.Prova=IC["Prova e teste"];
 const ehProva=t=>!!t&&/^\d+(,\d+)? km, /.test(t.treino);
 const mexe=t=>t&&!ehProva(t)&&!longe(t)&&!feito(t)&&t.dia>=hoje()&&!/^prova/i.test(t.treino);
@@ -669,7 +671,9 @@ function marcas(k){const A=(D.recordes||[]).filter(l=>l[0]===k&&/:/.test(l[1])).
 const segunda=d=>mais(d,-((dt(d).getDay()+6)%7));
 /* Refaz tudo a partir das corridas, em ordem: recordes (com os de antes do plano, da aba Recordes) e o dia em que cada badge foi ganho.
    Badge so conta o que foi corrido do comeco do plano para ca. */
-function conquistas(){const G={},R={},base={},ini=D.treinos[0].dia,da=(id,dia)=>{if(!G[id])G[id]=dia},usadas=new Set();
+let CQ=null;
+function conquistas(){const k=[D.treinos,D.corridas,D.recordes,D.alvos,D.prova.meta,D.prova.dia,CL,hoje()];if(!CQ||k.some((x,i)=>x!==CQ.k[i])){MAPAC=null;CQ={k,v:contaC()}}return{...CQ.v,G:{...CQ.v.G}}}
+function contaC(){const G={},N={},R={},base={},ini=D.treinos[0].dia,da=(id,dia,vale)=>{if(!G[id])G[id]=dia;else if(vale===false)return;(N[id]=N[id]||[]).push(dia)},usadas=new Set();
  (D.recordes||[]).forEach(([k,v,q])=>{const x=/:/.test(v)?seg(v):num1(v);if(x>0&&(!R[k]||(/:/.test(v)?x<R[k].x:x>R[k].x))){R[k]={x,q};base[k]=1}});
  MARCAS.forEach(([k])=>D.corridas.filter(c=>c.dia<ini).forEach(c=>{const x=trecho(c,k);if(x>0&&(!R[k]||x<R[k].x)){R[k]={x,dia:c.dia};base[k]=1}}));
  const X=D.treinos.filter(feito).map(t=>{let c=corrida(t);if(c&&Math.abs(dt(c.dia)-dt(t.dia))>3*864e5)c=null;if(c)usadas.add(c);return{dia:t.dia,mi:t.feito,t,c}});
@@ -681,20 +685,24 @@ function conquistas(){const G={},R={},base={},ini=D.treinos[0].dia,da=(id,dia)=>
   bate("Corrida mais longa",mi,dia);bate("Maior semana",sem[sg],dia);
   if(c)VEL.forEach(([k,a,L])=>{const x=trecho(c,k);L.forEach((l,i)=>{if(x>0&&x<l)da(a+(i+1),dia)})});
   if(c)Object.keys(antes).forEach(k=>{const x=trecho(c,k);if(x>0&&antes[k]&&x<=antes[k]-60)da("minuto",dia)});
-  [[10,"k10"],[15,"k15"],[21.0975,"k21"]].forEach(([d,id])=>{if(km>=d*.995)da(id,dia)});
+  [[10,"k10"],[15,"k15"],[21.0975,"k21"]].forEach(([d,id])=>{if(km>=d*.995)da(id,dia,!!t&&t.planejado*MI/1000>=d*.95)});
   if(!t)return;const o=leoDepois(t,passos(t.passos),c).conta||{},lon=/^long/i.test(t.treino);
-  if(o.ponto&&++P.ponto===5)da("ponto5",dia); if(lon&&o.firme)da("firme2",dia); if(lon&&o.final&&++P.final===3)da("final3",dia);
+  if(o.ponto&&++P.ponto%5===0)da("ponto5",dia); if(lon&&o.firme)da("firme2",dia); if(lon&&o.final&&++P.final%3===0)da("final3",dia);
   if(/^(prova|teste de 10)/i.test(t.treino)&&seg(t.tempo)<=seg(metaDe(t)))da("meta",dia)});
- const SS=semanas();let fila=0;SS.forEach(s=>{const u=s.t.map(t=>t.dia).sort().pop();if(s.t.every(feito)){if(++fila===4)da("s4",u);if(fila===8)da("s8",u);P.fila=fila}else{if(s.t.some(t=>!feito(t)&&t.dia<hoje()))P.fila=0;fila=0}});
+ const SM={};D.treinos.forEach(t=>(SM[segunda(t.dia)]=SM[segunda(t.dia)]||[]).push(t));const SS=Object.keys(SM).sort().map(k=>({t:SM[k]}));let fila=0;SS.forEach(s=>{const u=s.t.map(t=>t.dia).sort().pop();if(s.t.every(feito)){if(++fila%4===0)da("s4",u);if(fila%8===0)da("s8",u);P.fila=fila}else{if(s.t.some(t=>!feito(t)&&t.dia<hoje()))P.fila=0;fila=0}});
  if(SS.every(s=>s.t.every(feito)))da("plano9",D.treinos[D.treinos.length-1].dia);
- return{G,R,soma,P,antes}}
+ return{G,N,R,soma,P,antes}}
+/* 3, 6 e 10 vezes. Velocidade ja tem bronze, prata e ouro; plano perfeito e 1 minuto a menos valem uma vez */
+const PASSOS=[3,6,10],SEM_E=/^(v\d|plano9$|minuto$)/,vezes=(id,N)=>SEM_E.test(id)?1:(N[id]||[]).length,estrelas=v=>PASSOS.filter(x=>v>=x).length,ESTR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.200 6.800L12 17.700 5.900 21l1.200-6.800-5-4.800 6.900-.9z"/></svg>`,
+  fitaE=(id,N,vagas)=>{const e=estrelas(vezes(id,N));return SEM_E.test(id)||!e&&!vagas?"":`<i class="est" role="img" aria-label="${dizE(e)}">${ESTR.repeat(e)}${vagas?`<s>${ESTR}</s>`.repeat(3-e):""}</i>`},dizE=e=>e?`${e} ${e===1?"estrela":"estrelas"}`:"sem estrela ainda",contaE=(id,N)=>{const e=estrelas(vezes(id,N));return e?", "+dizE(e):""},
+  faltaE=(id,N)=>{if(SEM_E.test(id))return "";const v=vezes(id,N),e=estrelas(v),f=PASSOS[e]-v;return e===3?`Ganho ${v} vezes. Voc\u00ea tem as tr\u00eas estrelas.`:`Ganho ${v} ${v===1?"vez":"vezes"}. ${f===1?"Falta 1":"Faltam "+f} para a ${["primeira","segunda","terceira"][e]} estrela.`};
 const quandoB=d=>`${DS[dt(d).getDay()]}, ${curto(d)}`;
 /* O que falta para um badge ainda nao ganho */
 function faltaB(b){const {P,antes}=conquistas(),v=VEL.find(x=>b.id.startsWith(x[1])&&b.g==="Velocidade");
  if(v){const l=v[2][+b.id.slice(-1)-1],m=marcas(v[0])[0];return !m?"Voc\u00ea ainda n\u00e3o tem marca nessa dist\u00e2ncia.":m.x<l?`Voc\u00ea j\u00e1 fez ${mmss(m.x)} antes do plano. Agora falta repetir.`:`O seu RP \u00e9 ${mmss(m.x)}. Falta baixar ${mmss(Math.floor(m.x)-l+1)}.`}
  if(b.g==="Dist\u00e2ncia")return P.longa?`A sua corrida mais longa neste plano tem ${n(P.longa,1)} km.`:"";
  if(b.id==="s4"||b.id==="s8")return `${P.fila} de ${b.id[1]} semanas.`; if(b.id==="plano9")return D.treinos.filter(feito).length+` de ${D.treinos.length} treinos feitos.`;
- if(b.id==="ponto5")return `${P.ponto} de 5 treinos.`; if(b.id==="final3")return `${P.final} de 3 long\u00f5es.`; if(b.id==="meta")return `A meta \u00e9 ${D.prova.meta}.`;
+ if(b.id==="ponto5")return `${P.ponto%5} de 5 treinos.`; if(b.id==="final3")return `${P.final%3} de 3 long\u00f5es.`; if(b.id==="meta")return `A meta \u00e9 ${D.prova.meta}.`;
  if(b.id==="minuto"){const L=Object.keys(antes).filter(k=>antes[k]);return L.length?"Vale fazer "+L.map(k=>`${k} em ${mmss(antes[k]-60)}`).join(" ou ")+".":"Voc\u00ea ainda n\u00e3o tem RP de antes do plano."}
  if(b.id==="firme2")return `Todos os trechos com menos de ${ABR==="km"?15:24} segundos de diferen\u00e7a.`;return ""}
 /* Quanto falta, de 0 a 1, para escolher o badge mais perto. So o proximo tempo de cada distancia entra */
@@ -703,12 +711,12 @@ function chegando(){const {G,P,antes,soma}=conquistas(),L=[];const poe=(id,p,k)=
  const d=[["k10",10],["k15",15],["k21",21.1]].find(x=>!G[x[0]]);if(d)poe(d[0],P.longa/d[1]*.95,"d");
  poe(G.s4?"s8":"s4",P.fila/(G.s4?8:4),"s");poe("ponto5",P.ponto/5,"p");poe("final3",P.final/3,"f");poe("minuto",.05,"m");poe("firme2",.04,"t");poe("plano9",.01,"c");
  return L.sort((a,b)=>b.p-a.p)}
-function htmlConquistas(){const {G,R,soma}=conquistas(),L=chegando(),um=L[0],ga=Object.keys(G).sort((a,b)=>G[a]<G[b]?1:-1).map(id=>LB.find(b=>b.id===id)).filter(Boolean),q4=(ga.length?ga:L.slice(1).map(x=>x.b)).slice(0,4),
+function htmlConquistas(){const {G,N,R,soma}=conquistas(),L=chegando(),um=L[0],ga=Object.keys(G).sort((a,b)=>G[a]<G[b]?1:-1).map(id=>LB.find(b=>b.id===id)).filter(Boolean),q4=(ga.length?ga:L.slice(1).map(x=>x.b)).slice(0,4),
   cx=(k,t)=>{const x=marcas(k)[0];return x?`<button data-marca="${k}" style="text-align:left;padding:0"><b class="bc">${mmss(x.x)}</b><span>RP ${t}</span></button>`:""},li=k=>{const x=R[k];return x?`<div class="rec"><span>${k}<small>${esc(x.dia?curto(x.dia):x.q||"")}</small></span><b>${n(x.x)} ${ABR}</b></div>`:""},rps=RAPIDOS.map(([k,t])=>cx(k,t)).join("");
  return `<div>${um?`<h3>O distintivo mais perto</h3><button class="bg1" data-badge="${um.b.id}">${badge(um.b)}<span><b>${um.b.n}</b><span class="sub" style="font-size:15.5px">${faltaB(um.b)||um.b.t+"."}</span><span class="barra" style="display:block"><i style="width:${Math.max(3,um.p*100).toFixed(0)}%"></i></span></span></button>`:"<h3>Voc\u00ea tem todos os distintivos!</h3>"}
- ${ga.length?`<h3 style="margin:18px 0 0">J\u00e1 ganhos</h3>`:""}<div class="bg4">${q4.map(b=>`<button data-badge="${b.id}">${badge(b,!!G[b.id])}<span>${b.n}</span></button>`).join("")}</div><button class="lk" data-f="verBadges">Ver os ${LB.length} distintivos${ga.length?`, ${ga.length} ${ga.length===1?"ganho":"ganhos"}`:""}</button></div>`
+ ${ga.length?`<h3 style="margin:18px 0 0">J\u00e1 ganhos</h3>`:""}<div class="bg4">${q4.map(b=>`<button data-badge="${b.id}">${badge(b,!!G[b.id])}<span>${b.n}${fitaE(b.id,N)}</span></button>`).join("")}</div><button class="lk" data-f="verBadges">Ver os ${LB.length} distintivos${ga.length?`, ${ga.length} ${ga.length===1?"ganho":"ganhos"}`:""}</button></div>`
  +(rps?`<div><h3>Recordes</h3><div class="g3">${rps}</div><div style="margin-top:12px">${li("Corrida mais longa")}${li("Maior semana")}</div><button class="lk" data-marca="${RAPIDOS[1][0]}">Ver melhores marcas</button></div>`:"")+htmlNivel(soma)}
-function pBadges(){const {G}=conquistas();folha(`<h2>Distintivos <span class="sub" style="font-weight:400">${Object.keys(G).length} de ${LB.length}</span></h2><div>${[...new Set(LB.map(b=>b.g))].map(g=>`<div class="gru">${g}</div><div class="bgs">${LB.filter(b=>b.g===g).map(b=>`<button data-badge="${b.id}" aria-label="${b.n}${G[b.id]?", ganho":", falta"}">${badge(b,!!G[b.id])}<span>${b.n}</span></button>`).join("")}</div>`).join("")}</div><button class="bt" data-f="fecha">Fechar</button>`)}
+function pBadges(){const {G,N}=conquistas();folha(`<h2>Distintivos <span class="sub" style="font-weight:400">${Object.keys(G).length} de ${LB.length}</span></h2><div>${[...new Set(LB.map(b=>b.g))].map(g=>`<div class="gru">${g}</div><div class="bgs">${LB.filter(b=>b.g===g).map(b=>`<button data-badge="${b.id}" aria-label="${b.n}${G[b.id]?", ganho"+contaE(b.id,N):", falta"}">${badge(b,!!G[b.id])}<span>${b.n}${fitaE(b.id,N)}</span></button>`).join("")}</div>`).join("")}</div><button class="bt" data-f="fecha">Fechar</button>`)}
 function pMarcas(k){const [,m,nome]=MARCAS.find(x=>x[0]===k),L=marcas(k),pace=x=>mmss(x/(m/MI))+PORU,q=x=>x.dia?curto(x.dia)+(x.t?", "+x.t:""):x.q||"antes do plano",
   U=L.filter(x=>x.dia).sort((a,b)=>a.dia<b.dia?1:-1).slice(0,6);
  folha(`<h2>Melhores marcas</h2><div class="chs">${MARCAS.map(x=>`<button class="op ${x[0]===k?"on":""}" data-marca="${x[0]}">${x[2]}</button>`).join("")}</div>`
@@ -720,22 +728,22 @@ function pMarcas(k){const [,m,nome]=MARCAS.find(x=>x[0]===k),L=marcas(k),pace=x=
  +`<button class="bt" data-f="fecha">Fechar</button>`)}
 let artB=null;
 /* A imagem fica pronta antes do toque: o iPhone so abre o compartilhar na hora do toque */
-function preparaBadge(b,chave){artB=null;const i=new Image(),f=new Image();let q=0;const pronto=()=>{if(++q<2)return;const cv=document.createElement("canvas"),x=cv.getContext("2d"),w=cv.width=1080,h=cv.height=1920;
+function preparaBadge(b,chave,est){artB=null;const i=new Image(),f=new Image();let q=0;const pronto=()=>{if(++q<2)return;const cv=document.createElement("canvas"),x=cv.getContext("2d"),w=cv.width=1080,h=cv.height=1920;
   cobre(x,f,w,h);const g=x.createLinearGradient(0,h*.55,0,h);g.addColorStop(0,"rgba(2,24,16,0)");g.addColorStop(1,"rgba(2,24,16,.8)");x.fillStyle=g;x.fillRect(0,0,w,h);
   x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=60;x.shadowOffsetY=34;x.drawImage(i,(w-720)/2,420,720,720);x.shadowColor="transparent";
   const T=(t,y,z,p,o)=>{x.font=`${p} ${z}px Roboto,"Noto Sans",sans-serif`;x.fillStyle=`rgba(255,255,255,${o})`;x.textAlign="center";x.fillText(t,w/2,y)};
-  T(b.n,1300,b.n.length>16?76:96,800,1);T(b.t,1380,44,500,.92);const l=figura("logo");if(l)x.drawImage(l,w/2-64,1512,128,128);T("Metric Run",1688,44,"italic 700",.95);artB=cv.toDataURL("image/jpeg",.92).split(",")[1]};
+  const des=est?34:0;let ft=44;x.font=`500 44px Roboto,"Noto Sans",sans-serif`;while(x.measureText(b.t).width>900&&ft>32)x.font=`500 ${--ft}px Roboto,"Noto Sans",sans-serif`;T(b.n,1300+des,b.n.length>16?76:96,800,1);T(b.t,1380+des,ft,500,.92);if(est){const p=new Path2D("M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.8L12 17.7 5.9 21l1.2-6.8-5-4.8 6.900-.9z");x.fillStyle="#F7C948";for(let i=0;i<est;i++){x.save();x.translate(w/2-est*48+i*96+6,1138);x.scale(3.5,3.5);x.fill(p);x.restore()}}const l=figura("logo");if(l)x.drawImage(l,w/2-64,1512,128,128);T("Metric Run",1688,44,"italic 700",.95);artB=cv.toDataURL("image/jpeg",.92).split(",")[1]};
  i.onload=f.onload=pronto;f.onerror=pronto;i.src=ARTE[chave||chaveB(b)]||VAZIO;carregaFundos(()=>{f.src=CENAS.raios||VAZIO})}
-function pBadge(id,novo){const b=LB.find(x=>x.id===id),d=conquistas().G[id];if(!b)return;if(d)preparaBadge(b);
- folha(`<div class="gb">${novo?`<div class="sub">Voc\u00ea ganhou um distintivo</div>`:""}${badge(b,!!d,190)}<h2>${b.n}${novo?"!":""}</h2><p>${b.t}.</p><p class="sub">${d?quandoB(d):faltaB(b)}</p></div>${novo?`<div class="coach" style="justify-content:center;margin:0">${AVATAR}<div>${b.g==="Velocidade"?FESTAV[id.slice(-1)-1]:FESTA[id]||"Parab\u00e9ns! Continue assim."}</div></div>`:""}${d?`<button class="bt p" data-f="mandaBadge">${ico("compartilhar")}Compartilhar</button>`:""}<button class="bt" data-f="${novo?"proxBadge":"fecha"}">Fechar</button>`)}
+function pBadge(id,novo,est){const b=LB.find(x=>x.id===id),{G,N}=conquistas(),d=G[id],e=d?estrelas(vezes(id,N)):0;if(!b)return;if(d)preparaBadge(b,null,e);
+ folha(`<div class="gb">${novo?`<div class="sub">${est?`Voc\u00ea ganhou a ${["","primeira","segunda","terceira"][est]} estrela`:"Voc\u00ea ganhou um distintivo"}</div>`:""}${badge(b,!!d,190)}${d?fitaE(id,N,1):""}<h2>${b.n}${novo?"!":""}</h2><p>${b.t}.</p><p class="sub">${d?(vezes(id,N)>1?"A primeira foi ":"")+quandoB(d)+(faltaE(id,N)?".<br>"+faltaE(id,N):""):faltaB(b)}</p></div>${novo?`<div class="coach" style="justify-content:center;margin:0">${AVATAR}<div>${b.g==="Velocidade"?FESTAV[id.slice(-1)-1]:FESTA[id]||"Parab\u00e9ns! Continue assim."}</div></div>`:""}${d?`<button class="bt p" data-f="mandaBadge">${ico("compartilhar")}Compartilhar</button>`:""}<button class="bt" data-f="${novo?"proxBadge":"fecha"}">Fechar</button>`)}
 const FESTA={k10:"10 km inteiros. Que orgulho!",k15:"15 km. Voc\u00ea j\u00e1 \u00e9 outro corredor.",k21:"Meia maratona! Pouca gente chega aqui.",s4:"Um m\u00eas inteiro sem falhar!",s8:"Dois meses sem falhar. Isso \u00e9 raro.",plano9:"Nenhum treino perdido. Parab\u00e9ns!",ponto5:"Controle de pace \u00e9 treino. Voc\u00ea tem.",firme2:"Pace de rel\u00f3gio num long\u00e3o. Muito bem!",final3:"Guardar para o final \u00e9 coisa de quem sabe correr.",minuto:"Um minuto inteiro mais r\u00e1pido. Voc\u00ea evoluiu!",meta:"Voc\u00ea conseguiu. Parab\u00e9ns!"};
 const FESTAV=["Voc\u00ea ficou mais r\u00e1pido, e est\u00e1 a\u00ed a prova.","Prata em velocidade n\u00e3o \u00e9 para qualquer um!","Ouro! Esse \u00e9 para poucos."];
 /* Mostra cada badge novo uma vez neste aparelho */
 let vistosB=null;
 function festa(){if(!D||!ARTE.n0||$("folha").innerHTML||aba==="compartilhar"||ocupado)return;const k="badges-"+D.treinos[0].dia;
  if(!vistosB)try{vistosB=JSON.parse(localStorage.getItem(k)||localStorage.getItem(Object.keys(localStorage).find(x=>x.startsWith(k)))||"[]")}catch(e){vistosB=LB.map(b=>b.id)}
- const {G,soma}=conquistas(),nv=nivelDe(soma);for(let i=1;i<=nv.i;i++)G["n"+i]="99999999";const id=Object.keys(G).filter(x=>!vistosB.includes(x)).sort((a,b)=>G[a]<G[b]?-1:1)[0];if(!id)return;
- if(/^n\d/.test(id))for(let i=1;i<=nv.i;i++)vistosB.push("n"+i);else vistosB.push(id);try{localStorage.setItem(k,JSON.stringify(vistosB))}catch(e){}if(/^n\d/.test(id))pSubiu(nv);else pBadge(id,1)}
+ const {G,N,soma}=conquistas(),nv=nivelDe(soma);Object.keys(N).forEach(k=>{for(let i=1;i<=estrelas(vezes(k,N));i++)G[k+"*"+i]=N[k][PASSOS[i-1]-1]});for(let i=1;i<=nv.i;i++)G["n"+i]="99999999";const id=Object.keys(G).filter(x=>!vistosB.includes(x)).sort((a,b)=>G[a]<G[b]?-1:1)[0];if(!id)return;
+ if(/^n\d/.test(id))for(let i=1;i<=nv.i;i++)vistosB.push("n"+i);else vistosB.push(id);try{localStorage.setItem(k,JSON.stringify(vistosB))}catch(e){}if(/^n\d/.test(id))pSubiu(nv);else pBadge(id.split("*")[0],1,+id.split("*")[1]||0)}
 
 /* ---- niveis: pela distancia somada desde o inicio do plano. O desenho e uma pista que ganha uma raia por nivel ---- */
 const NIVEIS=[["Bronze","#C98A54","#84491D"],["Prata","#A9B4BC","#5F6C76"],["Ouro","#F0BE3A","#A87400"],["Platina","#5FA9A6","#2A6664"],["Diamante","#56B7F2","#1B6FC2"],["Mestre","#9B6BE8","#5426A8"],["Lenda","#3A4440","#0B0F0D"]].map((x,i)=>({n:x[0],c:x.slice(1),de:(ABR==="km"?[0,20,60,120,250,500,1000]:[0,12,36,75,150,300,600])[i],i}));
@@ -771,7 +779,7 @@ function desenha(cv){const w=1080,h=F.stories?1920:1080,x=cv.getContext("2d"),m=
  if(L.length){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(m,base-134,w-2*m,3)}
  const col=(w-2*m)/Math.max(3,L.length);L.forEach((k,i)=>{T(k[1],m+i*col,base-44,70,700);T(k[2],m+i*col,base+6,34,500,.9)})}
 /* O badge ganho nesse dia e o nivel a que a pessoa ja tinha chegado */
-const seloDoDia=dia=>{const G=conquistas().G,b=["meta","minuto","v103","v53","v1k3","v1m3","v102","v52","v1k2","v1m2","k21","plano9","s8","v101","v51","v1k1","v1m1","k15","k10","s4","ponto5","final3","firme2"].find(i=>G[i]===dia);return b?chaveB(LB.find(x=>x.id===b)):""};
+const seloDoDia=dia=>{const N=conquistas().N,b=["meta","minuto","v103","v53","v1k3","v1m3","v102","v52","v1k2","v1m2","k21","plano9","s8","v101","v51","v1k1","v1m1","k15","k10","s4","ponto5","final3","firme2"].find(i=>(N[i]||[]).includes(dia));return b?chaveB(LB.find(x=>x.id===b)):""};
 const nivelNo=dia=>"n"+nivelDe(D.treinos.filter(t=>feito(t)&&t.dia<=dia).reduce((a,t)=>a+t.feito,0)).i;
 /* Simbolo do app: a linha do grafico vira a perna do corredor */
 function simbolo(x,X,Y,e){x.save();x.translate(X,Y);x.scale(e,e);x.lineWidth=9;x.lineCap=x.lineJoin="round";x.strokeStyle="#fff";["M44 39L55 29L68 35L76 46L89 42","M66 37L56 55L72 64L67 82"].forEach(p=>x.stroke(new Path2D(p)));x.strokeStyle=x.fillStyle="#5CFFA0";x.stroke(new Path2D("M-2 70H8L15 52L24 82L32 70H48L55 58"));x.beginPath();x.arc(75,15,8.7,0,7);x.fill();x.restore()}
