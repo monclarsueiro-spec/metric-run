@@ -37,6 +37,7 @@ a{color:var(--verde);font-weight:600}
 .fim{margin-top:auto;display:grid;gap:10px}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
 #gb{min-height:44px;display:flex;justify-content:center}
+.lk{min-height:44px;color:var(--verde);font-weight:600}
 .aviso{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 </style>
 </head>
@@ -73,6 +74,7 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div class="lista">
     <div class="lin"><span><b>Relógio</b><p class="sub" id="pRel"></p></span><em>Conexão em breve</em></div>
     <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Ainda em teste. Você será avisado quando abrir.</p></span><a id="aPlano" href="plano.html" hidden>Abrir</a></div>
+    <div class="lin" id="lPlan" hidden><span><b>Planilha</b><p class="sub" id="pPlan"></p></span><button class="lk" id="bDesliga" type="button">Desligar</button></div>
   </div>
   <p class="aviso" id="ok" role="status" hidden></p>
   <p class="erro" id="ePerfil" role="alert" hidden></p>
@@ -92,6 +94,14 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div class="fim"><button class="bt p" id="bEnvia" type="button">Enviar</button><button class="bt" data-volta type="button">Voltar</button></div>
 </section>
 
+<section id="tLiga" hidden>
+  <h1>Ligar sua planilha?</h1>
+  <p>A planilha de treinos vai mandar para esta conta uma cópia do seu plano, da sua meta e de cada corrida nova.</p>
+  <p class="sub">A cópia vai só da planilha para a conta. Nada muda na planilha, e você pode desligar no Perfil. Só continue se foi você quem pediu essa ligação.</p>
+  <p class="erro" id="eLiga" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bLiga" type="button">Ligar</button><button class="bt" id="bNaoLiga" type="button">Agora não</button></div>
+</section>
+
 <section id="tApaga" hidden>
   <h1>Apagar sua conta?</h1>
   <p>Seu perfil, seus treinos e suas corridas somem do Metric Run. Não dá para desfazer.</p>
@@ -108,6 +118,9 @@ const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercont
 const $ = id => document.getElementById(id), KM = 1.609344;
 const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
+// Link que a propria planilha cria: #ligar=<impressao digital da chave dela>
+let CODIGO = (location.hash.match(/^#ligar=([0-9a-f]{64})$/) || [])[1] || "";
+const esquece = () => { CODIGO = ""; history.replaceState(null, "", location.pathname); };
 let P = null, dono = null, f = {}, ocupado = false;
 
 $("dias").innerHTML = ["S", "T", "Q", "Q", "S", "S", "D"].map((l, i) => `<button class="op" type="button" data-d="${i + 1}" aria-label="${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][i]}">${l}</button>`).join("");
@@ -159,7 +172,7 @@ async function abre() {
   try { P = certo(await sb.from("perfis").select("*").eq("id", dono.id).maybeSingle()); }
   catch (e) { tela("tEntrar"); return erro("eEntrar", traduz(e)); }
   if (!P) { await sai(); return abre(); } // conta apagada em outro aparelho
-  P.termos_em ? perfil() : sobre();
+  !P.termos_em ? sobre() : CODIGO ? tela("tLiga") : perfil();
 }
 
 function sobre() {
@@ -213,6 +226,10 @@ $("bSalvar").onclick = () => faz($("bSalvar"), "eSobre", async () => {
 $("bVolta").onclick = () => perfil();
 ["input", "click"].forEach(q => $("tSobre").addEventListener(q, e => { if (e.target.id !== "bSalvar") $("eSobre").hidden = true; }));
 
+$("bLiga").onclick = () => faz($("bLiga"), "eLiga", async () => { certo(await sb.rpc("ligar_planilha", { codigo: CODIGO })); esquece(); perfil(); avisa("Planilha ligada. A cópia começa na próxima vez que o app de sempre abrir."); });
+$("bNaoLiga").onclick = () => { esquece(); perfil(); };
+$("bDesliga").onclick = () => faz($("bDesliga"), "ePerfil", async () => { certo(await sb.rpc("desligar_planilha")); perfil(); avisa("Planilha desligada. O que já foi copiado continua na conta."); });
+
 // ---------- Perfil
 function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
@@ -220,6 +237,8 @@ function perfil() {
   $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
   $("pRel").textContent = RELOGIOS[P.relogio] || "Não informado"; $("ok").hidden = true;
   tela("tPerfil");
+  $("lPlan").hidden = true;
+  sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
   sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos. Versão de teste, só para ver."; $("aPlano").hidden = false; } });
 }
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }

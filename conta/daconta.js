@@ -34,7 +34,7 @@
     if (f) return o.d + "mi " + f[0] + (o.lim ? " (no faster than " + ms(o.lim) + "/mi)" : " (or slower!)");
     return (o.d ? o.d + "mi" : o.s + "s") + " at " + ms(o.a) + "/mi (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi)";
   }
-  const textoPassos = p => p.e.map(o => {
+  const textoPassos = p => p.texto != null ? p.texto : p.e.map(o => {
     if (!o.x) return umPasso(o);
     const l = [];
     o.e.forEach(z => { if (z.t === "pausa" && l.length) l[l.length - 1] += ", " + umPasso(z); else l.push("\u2022 " + umPasso(z)); });
@@ -48,18 +48,19 @@
 
   function paraApp(b, hoje) {
     const u = b.perfil.unidade, F = u === "mi" ? MI : 1, d = km => Number(km) / F, pace = c => ms(c.duracao_s / d(c.km));
-    const sinais = c => [c.carga != null && "carga " + c.carga, c.deriva_pct != null && "deriva " + Number(c.deriva_pct).toFixed(1) + "%", c.carga != null && c.zonas_min && (c.zonas_min[3] || 0) + (c.zonas_min[4] || 0) > 0 && (c.zonas_min[3] || 0) + (c.zonas_min[4] || 0) + " min forte"].filter(Boolean).join(", ");
+    const sobe = c => u === "mi" ? Math.round(Number(c.subida_m) * 3.28084) : 0;
+    const sinais = c => c.origem === "planilha" || c.origem === "manual" ? "" : c.carga == null ? "sem batimentos" : ["carga " + c.carga, c.deriva_pct != null && "deriva " + Number(c.deriva_pct).toFixed(1) + "%", c.forte_min > 0 && c.forte_min + " min forte", sobe(c) >= 30 && "subida " + sobe(c) + " ft"].filter(Boolean).join(", ");
     const doTreino = {}; b.corridas.forEach(c => { if (c.treino && !(doTreino[c.treino] && Number(doTreino[c.treino].km) >= Number(c.km))) doTreino[c.treino] = c; });
     const treinos = b.treinos.map(t => {
       const c = doTreino[t.id];
-      return { dia: junta(t.dia), semana: t.semana, fase: t.fase || "", treino: t.nome, planejado: c2(d(t.km)), feito: c ? c2(d(c.km)) : 0, tempo: c ? rel(c.duracao_s) : "", ritmo: c ? pace(c) : "", fc: c && c.fc_media ? String(c.fc_media) : "", cad: c && c.cadencia ? String(c.cadencia) : "",
+      return { dia: junta(t.dia), semana: t.semana, fase: t.fase || "", treino: t.nome, planejado: c2(d(t.km)), feito: c ? c2(d(c.km)) : 0, tempo: c ? ms(c.duracao_s) : "", ritmo: c ? pace(c) : "", fc: c && c.fc_media ? String(c.fc_media) : "", cad: c && c.cadencia ? String(c.cadencia) : "",
         esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", passos: textoPassos(t.passos) };
     }).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : 0);
     // "planilha" e "cadastro" sao corridas informadas a mao: contam no treino, mas nao tem trechos para o historico
     const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-60).map(c => {
       const q = noFuso(c.comecou_em, c.fuso);
-      return { dia: q.dia, treino: c.nome, mi: c2(d(c.km)), tempo: rel(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: "",
-        trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km ? d(x.km).toFixed(2) + " " + u + " em " + rel(x.s) + ", " + ms(x.s / d(x.km)) + "/" + u : "descanso " + rel(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
+      return { dia: q.dia, treino: c.nome, mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "",
+        trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km != null ? d(x.km).toFixed(2) + " " + u + " em " + ms(x.s) + ", " + (d(x.km) > 0.02 ? ms(x.s / d(x.km)) + "/" + u : "-") : "descanso " + ms(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
     });
     const o = b.objetivo, fortes = b.marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km)));
     const naProva = s => s * Math.pow(Number(o.km) / 10, 1.06), prev = fortes.length ? naProva(fortes.reduce((x, y) => x + y, 0) / fortes.length) : 0, dif = o && o.tempo_s ? prev - o.tempo_s : 0;
