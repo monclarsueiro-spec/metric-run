@@ -39,6 +39,8 @@ a{color:var(--verde);font-weight:600}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
 #gb{min-height:44px;display:flex;justify-content:center}
 .lk{min-height:44px;color:var(--verde);font-weight:600}
+.pr{display:flex;gap:5px}.pr i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pr i.on{background:var(--verde)}
+.ops.v{grid-auto-flow:row;grid-template-columns:1fr}.ops.v .op{text-align:left;padding:12px 16px}.ops.v small{display:block;font-weight:400;font-size:14.5px;opacity:.85}.ops.dd{grid-auto-flow:row;grid-template-columns:1fr 1fr}#tPerg{gap:18px}#qC{display:grid;gap:18px}.sem div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.sem span{color:var(--soft);text-align:right}.pq{margin:0;padding-left:20px;display:grid;gap:8px}
 .aviso{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 </style>
 </head>
@@ -56,11 +58,10 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <h1 id="hSobre">Sobre você</h1>
   <div><label class="r" for="nome">Nome</label><input class="campo" id="nome" maxlength="60" autocomplete="given-name"></div>
   <div><label class="r" for="ano">Ano em que nasceu</label><input class="campo" id="ano" inputmode="numeric" maxlength="4" placeholder="1990" aria-describedby="dAno"><p class="sub" id="dAno" style="margin-top:6px">Serve para calcular suas zonas de batimento.</p></div>
-  <fieldset><legend>Distâncias em</legend><div class="ops" data-um="unidade"><button class="op" type="button" data-v="km">Quilômetros</button><button class="op" type="button" data-v="mi">Milhas</button></div></fieldset>
+  <div id="fMais" style="display:grid;gap:20px"><fieldset><legend>Distâncias em</legend><div class="ops" data-um="unidade"><button class="op" type="button" data-v="km">Quilômetros</button><button class="op" type="button" data-v="mi">Milhas</button></div></fieldset>
   <fieldset><legend>Dias que dá para correr</legend><div class="ops" id="dias"></div></fieldset>
   <fieldset><legend>Hoje eu</legend><div class="ops q" data-um="nivel"><button class="op" type="button" data-v="iniciante">estou começando</button><button class="op" type="button" data-v="intermediario">corro toda semana</button><button class="op" type="button" data-v="avancado">treino forte</button></div></fieldset>
-  <fieldset id="fRec"><legend>Uma corrida recente (se tiver)</legend><div class="dois"><div><label class="r" for="rkm" id="lkm">Distância em km</label><input class="campo" id="rkm" inputmode="decimal" maxlength="6" placeholder="5"></div><div><label class="r" for="rt">Tempo</label><input class="campo" id="rt" inputmode="text" maxlength="8" placeholder="29:40"></div></div></fieldset>
-  <fieldset><legend>Seu relógio</legend><div class="ops q" data-um="relogio"><button class="op" type="button" data-v="garmin">Garmin</button><button class="op" type="button" data-v="apple">Apple</button><button class="op" type="button" data-v="wearos">Galaxy</button><button class="op" type="button" data-v="coros">COROS</button><button class="op" type="button" data-v="outro">Outro</button><button class="op" type="button" data-v="nenhum">Nenhum</button></div></fieldset>
+  <fieldset><legend>Seu relógio</legend><div class="ops q" data-um="relogio"><button class="op" type="button" data-v="garmin">Garmin</button><button class="op" type="button" data-v="apple">Apple</button><button class="op" type="button" data-v="wearos">Galaxy</button><button class="op" type="button" data-v="coros">COROS</button><button class="op" type="button" data-v="outro">Outro</button><button class="op" type="button" data-v="nenhum">Nenhum</button></div></fieldset></div>
   <div id="fAceite" style="display:grid;gap:14px">
     <label class="ck"><input type="checkbox" id="c1"><span>Tenho 18 anos ou mais e aceito os <a href="privacidade.html" target="_blank" rel="noopener">termos e a política de privacidade</a>.</span></label>
     <label class="ck"><input type="checkbox" id="c2"><span>Autorizo guardar minhas corridas e meus batimentos para montar os treinos. Posso apagar tudo quando quiser.</span></label>
@@ -69,13 +70,21 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div class="fim"><button class="bt p" id="bSalvar" type="button">Criar meu perfil</button><button class="bt" id="bVolta" type="button" hidden>Voltar</button></div>
 </section>
 
+<section id="tPerg" hidden aria-live="polite">
+  <div class="pr" id="qP" aria-hidden="true"></div>
+  <div><h1 id="qT" tabindex="-1" style="outline:0"></h1><p class="sub" id="qS" style="margin-top:6px"></p></div>
+  <div id="qC"></div>
+  <p class="erro" id="ePerg" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bSegue" type="button">Continuar</button><button class="bt" id="bAntes" type="button">Voltar</button></div>
+</section>
+
 <section id="tPerfil" hidden>
   <a id="aPlano" class="volta" href="plano.html" hidden>Voltar aos treinos</a>
   <h1>Perfil</h1>
   <div class="quem"><i id="ini" aria-hidden="true"></i><div><b id="pNome"></b><p class="sub" id="pRes"></p></div></div>
   <div class="lista">
     <div id="lRel"></div>
-    <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Ainda em teste. Você será avisado quando abrir.</p></span></div>
+    <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Responda 7 perguntas e o plano fica pronto.</p></span><button class="lk" id="bMonta" type="button" hidden>Montar</button></div>
     <div class="lin" id="lPlan" hidden><span><b>Planilha</b><p class="sub" id="pPlan"></p></span><button class="lk" id="bDesliga" type="button">Desligar</button></div>
   </div>
   <p class="aviso" id="ok" role="status" hidden></p>
@@ -102,6 +111,15 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
   <div><label class="r" for="cod">Código do relógio</label><input class="campo" id="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></div>
   <p class="erro" id="eRelogio" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bConecta" type="button">Conectar</button><button class="bt" data-volta type="button">Voltar</button></div>
+</section>
+
+<section id="tCal" hidden>
+  <h1 id="calT">Conectar o Apple Watch</h1>
+  <p>A ligação passa pelo intervals.icu, um serviço gratuito. Você faz isto uma vez só, e depois os treinos vão para o relógio e as corridas voltam sozinhas.</p>
+  <ol class="passos" id="calP"></ol>
+  <div><label class="r" for="chave">API Key do intervals.icu</label><input class="campo" id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="110"><p class="sub" style="margin-top:6px">Ela dá acesso à sua conta do intervals.icu. Cole só aqui e não mande para ninguém.</p></div>
+  <p class="erro" id="eCal" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bCal" type="button">Conectar</button><button class="bt" data-volta type="button">Voltar</button></div>
 </section>
 
 <section id="tLiga" hidden>
@@ -199,52 +217,88 @@ async function abre() {
 function sobre() {
   const novo = !P.termos_em;
   f = { unidade: P.unidade, nivel: P.nivel, relogio: P.relogio, dias: [...P.dias_corrida] };
-  $("nome").value = P.nome; $("ano").value = P.ano_nascimento || ""; $("rkm").value = $("rt").value = "";
+  $("nome").value = P.nome; $("ano").value = P.ano_nascimento || "";
   $("hSobre").textContent = novo ? "Sobre você" : "Mudar meus dados";
-  $("bSalvar").textContent = novo ? "Criar meu perfil" : "Salvar";
-  $("fAceite").hidden = $("fRec").hidden = !novo; $("fAceite").style.display = novo ? "grid" : "none"; $("bVolta").hidden = novo;
+  $("bSalvar").textContent = novo ? "Continuar" : "Salvar"; $("fMais").hidden = novo || !!P.estilo; $("fMais").style.display = novo || P.estilo ? "none" : "grid";
+  $("fAceite").hidden = !novo; $("fAceite").style.display = novo ? "grid" : "none"; $("bVolta").hidden = novo;
   marca(); tela("tSobre");
 }
 function marca() {
   document.querySelectorAll("[data-um]").forEach(g => g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", f[g.dataset.um] === b.dataset.v)));
   document.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", f.dias.includes(+b.dataset.d)));
-  $("lkm").textContent = f.unidade === "mi" ? "Distância em milhas" : "Distância em km";
 }
 document.querySelectorAll("[data-um] button").forEach(b => b.onclick = () => { f[b.closest("[data-um]").dataset.um] = b.dataset.v; marca(); });
 document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = +b.dataset.d; f.dias = f.dias.includes(d) ? f.dias.filter(x => x !== d) : [...f.dias, d].sort(); marca(); });
-
-/** Corrida recente: devolve null se ficou em branco, ou { km, s }. */
-function recente() {
-  const a = $("rkm").value.trim(), b = $("rt").value.trim();
-  if (!a && !b) return null;
-  const n = Number(a.replace(",", ".")), km = f.unidade === "mi" ? n * KM : n;
-  if (!/^\d{1,2}(:[0-5]\d){1,2}$/.test(b)) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30.");
-  const s = b.split(":").reduce((x, y) => x * 60 + Number(y), 0);
-  if (!(km >= 1 && km <= 100)) throw aviso("Confira a distância da corrida recente.");
-  if (s / km < 150 || s / km > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal.");
-  return { km: Math.round(km * 1000) / 1000, s };
-}
 
 $("bSalvar").onclick = () => faz($("bSalvar"), "eSobre", async () => {
   const novo = !P.termos_em, nome = $("nome").value.trim(), ano = Number($("ano").value), agora = new Date().getFullYear();
   if (!nome) throw aviso("Escreva seu nome.");
   if (!(ano >= 1920 && ano <= agora)) throw aviso("Escreva o ano com quatro números, como 1990.");
   if (agora - ano < 18) throw aviso("Por enquanto, só para maiores de 18 anos.");
+  if (!novo && !P.estilo) {
   if (f.dias.length < 2) throw aviso("Escolha pelo menos dois dias para correr.");
   if (!f.nivel) throw aviso("Diga como você corre hoje.");
   if (!f.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”.");
-  const rec = novo ? recente() : null;
+  }
   if (novo && !($("c1").checked && $("c2").checked)) throw aviso("Marque as duas autorizações para continuar.");
   const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || P.fuso;
   certo(await sb.from("perfis").update({ nome, ano_nascimento: ano, unidade: f.unidade, fuso, dias_corrida: f.dias, nivel: f.nivel, relogio: f.relogio }).eq("id", dono.id));
   if (novo) {
     certo(await sb.rpc("aceitar_termos", { versao: TERMOS }));
-    if (rec) certo(await sb.from("corridas").upsert({ comecou_em: new Date().toISOString(), nome: "Corrida informada no cadastro", km: rec.km, duracao_s: rec.s, origem: "manual", id_origem: "cadastro" }, { onConflict: "usuario,origem,id_origem" }));
   }
-  await abre();
+  await abre(); if (novo && !CODIGO && !$("tPerfil").hidden) return perguntas();
   if (!$("tPerfil").hidden) avisa(novo ? "Perfil criado." : "Dados salvos.");
 });
 $("bVolta").onclick = () => perfil();
+
+// ---------- As 7 perguntas que montam o plano
+const RESP = "metric-run-respostas", SEM = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], LS = ["S", "T", "Q", "Q", "S", "S", "D"];
+let Q = null, qi = 0, pronto = null;
+const relS = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + s % 60).slice(-2); };
+const lerT = t => /^\d{1,2}(:[0-5]\d){1,2}$/.test(t) ? t.split(":").reduce((x, y) => x * 60 + Number(y), 0) : null;
+const opc = (k, L, cls) => `<div class="ops ${cls || ""}" role="group">${L.map(([v, t, s]) => `<button class="op" type="button" data-q="${k}" data-qv="${v}" aria-pressed="${Array.isArray(Q[k]) ? Q[k].includes(+v) : String(Q[k]) === String(v)}"${/^dias|ocup/.test(k) ? ` aria-label="${SEM[v - 1]}"` : ""}>${t}${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>`;
+const sems = k => opc(k, LS.map((l, i) => [i + 1, l])), leg = (t, h) => `<div><p class="sub" style="margin-bottom:6px">${t}</p>${h}</div>`, inp = (k, t, x) => `<div><label class="r" for="q_${k}">${t}</label><input class="campo" id="q_${k}" data-qi="${k}" ${x}></div>`, MINS = [[30, "30"], [45, "45"], [60, "60"], [90, "90"]];
+const PERG = [
+  { t: "Qual é o seu objetivo?", s: "Escolha a distância. Dá para mudar depois.", h: () => opc("km", [["5", "5 km"], ["10", "10 km"], ["21.1", "21 km"]]) + inp("meta", "Meta de tempo (se tiver)", `inputmode="text" maxlength="8" placeholder="${{ 5: "25:00", 10: "55:00" }[Q.km] || "2:00:00"}"`) + inp("dia", "Data da prova (se tiver)", `type="date"`) + (Q.km !== "21.1" ? leg("E depois disso?", opc("depois", [["", "Ainda não sei"], Q.km === "5" ? ["10", "Subir para 10 km"] : ["21.1", "Subir para 21 km"]], "dd")) : ""),
+    c() { if (!Q.km) throw aviso("Escolha a distância."); if (Q.meta && !lerT(Q.meta)) throw aviso("Escreva a meta assim: 25:00, ou 1:55:00."); } },
+  { t: "Como você corre hoje?", s: "Serve para calcular o pace de cada treino. A corrida pode ser na esteira.", h: () => opc("nivel", [["iniciante", "Estou começando"], ["intermediario", "Corro toda semana"], ["avancado", "Treino forte"]], "v") + `<div class="dois">${inp("rd", "Corrida recente (mi)", `inputmode="decimal" maxlength="6" placeholder="3,1"`)}${inp("rt", "Tempo", `inputmode="text" maxlength="8" placeholder="29:40"`)}</div><p class="aviso sub">5 km são 3,1 milhas. Use seu melhor tempo do último mês. Se não tiver, deixe em branco: eu começo por uma estimativa.</p>`,
+    c() { if (!Q.nivel) throw aviso("Diga como você corre hoje."); if (Q.rd || Q.rt) { const m = Number(String(Q.rd).replace(",", ".")), s = lerT(Q.rt); if (!s) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30."); if (!(m >= 0.7 && m <= 27)) throw aviso("Confira a distância da corrida recente."); if (s / (m * KM) < 150 || s / (m * KM) > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal."); } } },
+  { t: "Quando você pode correr?", s: "Três ou quatro dias funcionam bem para a maioria.", h: () => sems("dias") + leg("Tempo máximo por treino, de segunda a sexta (minutos)", opc("minSemana", MINS)) + leg("No fim de semana (minutos)", opc("minFds", MINS.concat([[120, "120"]]))) + `<p class="aviso sub">O longão fica no dia com mais tempo.</p>`,
+    c() { if (Q.dias.length < 2) throw aviso("Escolha pelo menos dois dias para correr."); if (Q.dias.length > 6) throw aviso("Deixe pelo menos um dia sem corrida."); if (Q.km === "21.1" && Math.max(...Q.dias.map(d => +(d > 5 ? Q.minFds : Q.minSemana))) < 90) throw aviso("Para os 21 km, você precisa de um dia com pelo menos 90 minutos."); } },
+  { t: "Onde você corre?", s: "Muda o formato do treino.", h: () => opc("onde", [["rua", "Na rua", "Por distância e pace, com GPS."], ["esteira", "Na esteira", "Por tempo e velocidade (mph), para ajustar no painel."], ["dois", "Nos dois", "Longão na rua, os outros na esteira. Dá para trocar em cada dia."]], "v"), c() { if (!Q.onde) throw aviso("Escolha uma opção."); } },
+  { t: "Como você gosta de treinar?", s: "Todo plano tem dias leves e dias fortes. Isso muda como são os dias fortes.", h: () => opc("estilo", [["constante", "Ritmo constante", "Corrida contínua mais forte, progressivos e blocos longos, como 3 x 1 milha."], ["variado", "Variado, com tiros", "Tiros rápidos com descanso, como 6 x 400 m."], ["misto", "Tanto faz", "O plano mistura os dois."]], "v"), c() { if (!Q.estilo) throw aviso("Escolha uma opção."); } },
+  { t: "Faz outro esporte?", s: "O dia forte não cai no dia seguinte a ele, sempre que der.", h: () => opc("outro", [["", "Nenhum"], ["academia", "Academia"], ["luta", "Luta"], ["bike", "Bike"], ["natação", "Natação"], ["outro esporte", "Outro"]], "q") + (Q.outro ? leg("Em quais dias?", sems("ocupados")) : ""), c() { if (Q.outro && !Q.ocupados.length) throw aviso("Marque os dias do outro esporte."); } },
+  { t: "Últimos detalhes", s: "", h: () => leg("Está voltando de uma pausa?", opc("pausa", [["1", "Sim"], ["", "Não"]])) + leg("Qual relógio você usa?", opc("relogio", [["wearos", "Galaxy Watch"], ["apple", "Apple Watch"], ["garmin", "Garmin"], ["coros", "COROS"], ["outro", "Outro"], ["nenhum", "Nenhum"]], "dd")) + `<p class="aviso sub">O plano sai em milhas. Em quilômetros, ainda não está pronto.</p>`, c() { if (!Q.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”."); } }
+];
+async function perguntas() {
+  let g = null; try { g = JSON.parse(localStorage.getItem(RESP) || "null"); } catch (e) {}
+  Q = { km: "", meta: "", dia: "", depois: "", nivel: P.nivel || "", rd: "", rt: "", dias: [...P.dias_corrida], minSemana: String(P.min_semana || 45), minFds: String(P.min_fds || 60), onde: P.onde || "", estilo: P.estilo || "", outro: P.outro_treino || "", ocupados: [...(P.dias_ocupados || [])], pausa: "", relogio: P.relogio || "", ...(g && g.dono === dono.id ? g.q : {}) };
+  if (Q.dia && Q.dia <= new Date().toISOString().slice(0, 10)) Q.dia = "";
+  qi = 0; pronto = null; tela("tPerg"); pinta();
+}
+function pinta(foco = true) {
+  $("ePerg").hidden = true; $("bAntes").hidden = false; $("qP").hidden = !!pronto; $("bSegue").textContent = pronto ? "Ver meu plano" : qi === PERG.length - 1 ? "Montar meu plano" : "Continuar"; $("bAntes").textContent = pronto ? "Mudar respostas" : "Voltar";
+  if (pronto) { $("qT").textContent = "Seu plano está pronto"; $("qS").textContent = pronto.sub; $("qC").innerHTML = pronto.html; }
+  else { const p = PERG[qi]; $("qP").innerHTML = PERG.map((x, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join(""); $("qT").textContent = p.t; $("qS").textContent = p.s; $("qC").innerHTML = p.h(); document.querySelectorAll("[data-qi]").forEach(e => { e.value = Q[e.dataset.qi] || ""; if (e.type === "date") { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); e.min = d(21); e.max = d(154); } }); }
+  if (foco) { scrollTo(0, 0); $("qT").focus({ preventScroll: true }); }
+}
+$("qC").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const k = b.dataset.q, v = b.dataset.qv; if (Array.isArray(Q[k])) Q[k] = Q[k].includes(+v) ? Q[k].filter(x => x !== +v) : [...Q[k], +v].sort(); else { Q[k] = v; if (k === "km") Q.depois = ""; } pinta(false); const n = document.querySelector(`[data-q="${k}"][data-qv="${v}"]`); if (n) n.focus({ preventScroll: true }); });
+$("qC").addEventListener("input", e => { const k = e.target.dataset.qi; if (k) { Q[k] = e.target.value.trim(); $("ePerg").hidden = true; } });
+$("bAntes").onclick = () => { if (ocupado) return; if (pronto) { pronto = null; qi = 0; pinta(); } else if (qi) { qi--; pinta(); } else perfil(); };
+const limpaH = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+$("bSegue").onclick = () => faz($("bSegue"), "ePerg", async () => {
+  if (pronto) { location.href = "plano.html"; return; }
+  PERG[qi].c(); if (qi < PERG.length - 1) { qi++; pinta(); return; }
+  try { localStorage.setItem(RESP, JSON.stringify({ dono: dono.id, q: Q })); } catch (e) {}
+  const m = Number(String(Q.rd).replace(",", ".")), pedido = { acao: "montar", unidade: "mi", km: +Q.km, meta: Q.meta ? lerT(Q.meta) : null, dia: Q.dia ? Q.dia.replace(/-/g, "") : null, depois: Q.depois ? +Q.depois : null, nivel: Q.nivel, ref: Q.rd ? { km: Math.abs(m - 3.1) < 0.02 ? 5 : Math.abs(m - 6.2) < 0.03 ? 10 : Math.round(m * KM * 1000) / 1000, s: lerT(Q.rt) } : null, dias: Q.dias, minSemana: +Q.minSemana, minFds: +Q.minFds, onde: Q.onde, estilo: Q.estilo, outro: Q.outro, ocupados: Q.outro ? Q.ocupados : [], pausa: !!Q.pausa, relogio: Q.relogio };
+  $("bSegue").textContent = "Montando…";
+  let r; try { const { data, error } = await sb.functions.invoke("plano", { body: { pedido, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone } }); r = error ? error.context && error.context.json ? await error.context.json() : { erro: "Sem internet agora. Tente de novo." } : data; } finally { $("bSegue").textContent = "Montar meu plano"; }
+  if (!r || r.erro || !r.estado) throw aviso(r && r.erro || "Não deu certo. Tente de novo em um minuto.");
+  P = r.estado.perfil; const o = r.estado.objetivo, T = r.estado.treinos.filter(t => t.situacao === "a_fazer"), n = Math.max(...T.map(t => t.semana)), W = T.filter(t => t.semana === Math.min(2, n));
+  pronto = { sub: `${o.nome}, em ${o.dia.slice(8, 10)}/${o.dia.slice(5, 7)}/${o.dia.slice(0, 4)}. Meta ${relS(o.tempo_s)}, ${n} semanas.`, html: `<div><h2>Uma semana sua</h2><div class="sem" style="margin-top:8px">${W.map(t => { const d = new Date(t.dia + "T12:00").getDay(); return `<div><b>${limpaH(SEM[(d + 6) % 7].replace(/^./, c => c.toUpperCase()))}</b><span>${limpaH(t.nome)}<br>${t.passos.esteira ? "esteira" : "rua"}</span></div>`; }).join("")}</div></div><div><h2 style="margin-bottom:8px">Por que esse plano</h2><ul class="pq">${(P.porque || []).map(x => `<li>${limpaH(x)}</li>`).join("")}</ul></div>` };
+  pinta();
+});
+$("bMonta").onclick = () => perguntas();
 ["input", "click"].forEach(q => $("tSobre").addEventListener(q, e => { if (e.target.id !== "bSalvar") $("eSobre").hidden = true; }));
 
 $("bLiga").onclick = () => faz($("bLiga"), "eLiga", async () => { certo(await sb.rpc("ligar_planilha", { codigo: CODIGO })); esquece(); perfil(); avisa("Planilha ligada. A cópia começa na próxima vez que o app de sempre abrir."); });
@@ -260,9 +314,10 @@ function perfil() {
   tela("tPerfil");
   $("lPlan").hidden = true;
   sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
-  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
+  $("bMonta").hidden = true;
+  Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
-/** Relogios ligados a conta. Por enquanto, so Galaxy Watch e outros com Wear OS. */
+/** Relogios ligados a conta. Galaxy Watch e outros com Wear OS usam codigo; os demais, o intervals.icu. */
 const curta = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 function linha(titulo, sub, botao, acao) {
   const l = document.createElement("div"), s = document.createElement("span"), b = document.createElement("b"), p = document.createElement("p"); l.className = "lin"; b.textContent = titulo; p.className = "sub"; p.textContent = sub; s.append(b, p); l.append(s);
@@ -274,10 +329,37 @@ function relogios() {
   const mostra = lista => {
     L.textContent = "";
     lista.forEach(q => L.append(linha(q.nome, q.usado_em ? "Conectado. Último uso: " + curta(q.usado_em) : "Conectado.", "Desconectar", k => { if (k.dataset.certeza) return faz(k, "ePerfil", async () => { certo(await sb.rpc("desconectar_relogio", { qual: q.id })); relogios(); avisa("Relógio desconectado."); }); k.dataset.certeza = 1; k.textContent = "Toque de novo"; })));
-    if (!lista.length) L.append(P.relogio === "wearos" ? linha("Relógio", "Galaxy Watch, ainda sem conexão.", "Conectar", abre) : linha("Relógio", (RELOGIOS[P.relogio] || "Não informado") + ". Conexão em breve."));
+    if (!lista.length) L.append(P.relogio === "wearos" ? linha("Relógio", "Galaxy Watch, ainda sem conexão.", "Conectar", abre) : linha("Relógio", (RELOGIOS[P.relogio] || "Não informado") + (peloCal() ? ", ainda sem conexão." : ". Sem conexão por enquanto."), peloCal() ? "Conectar" : "", calendario));
   };
-  mostra([]); sb.rpc("meus_relogios").then(q => { if (q.data) mostra(q.data); });
+  mostra([]); Promise.all([sb.rpc("meus_relogios"), sb.rpc("meu_intervals")]).then(([q, k]) => {
+    if (q.data) mostra(q.data); const c = k.data; if (!c || !c.ligado && !c.erro) return; if (!(q.data || []).length) L.textContent = "";
+    const nome = peloCal() ? RELOGIOS[P.relogio] : "intervals.icu"; if (c.erro === "chave") return L.append(linha(nome, "Desconectado: o intervals.icu recusou a chave.", "Conectar", calendario));
+    L.append(linha(nome, c.erro ? "O intervals.icu não respondeu. O app tenta de novo sozinho." : "Conectado. Última conferência: " + curta(c.usado_em), "Desconectar", b => { if (b.dataset.certeza) return faz(b, "ePerfil", async () => { certo(await sb.rpc("desligar_intervals")); relogios(); avisa("Desconectado. Os treinos saem do relógio em alguns minutos, e suas corridas continuam aqui."); }); b.dataset.certeza = 1; b.textContent = "Toque de novo"; }));
+    sb.rpc("sincronizar_intervals");
+  });
 }
+// ---------- Apple Watch, Garmin e COROS, pelo calendario do intervals.icu
+const peloCal = () => ["apple", "garmin", "coros", "suunto"].includes(P.relogio);
+function calendario() {
+  const n = RELOGIOS[P.relogio] || "relógio", fora = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  $("calT").textContent = "Conectar o " + n; $("chave").value = "";
+  $("calP").innerHTML = `<li>Crie uma conta grátis em ${fora("https://intervals.icu/", "intervals.icu")}.</li>` + (P.relogio === "apple"
+    ? `<li>No iPhone, instale o ${fora("https://apps.apple.com/app/id6739638454", "Intervals.icu Companion")}, entre com a mesma conta e permita o acesso ao app Saúde.</li>`
+    : `<li>No site, abra Settings, conecte o ${n} e marque a opção de enviar os treinos planejados.</li>`)
+    + `<li>No site, abra Settings e desça até Developer Settings. Mostre a API Key e copie.</li><li>Cole a chave aqui embaixo.</li>`;
+  tela("tCal");
+}
+$("bCal").onclick = () => faz($("bCal"), "eCal", async () => {
+  const q = certo(await sb.rpc("ligar_intervals", { chave: $("chave").value }));
+  if (q.erro) throw aviso(q.erro === "formato" ? "Isso não parece uma API Key. Copie de novo em Developer Settings, sem espaços." : "Foram muitas tentativas. Espere uma hora.");
+  for (let i = 0; i < 30; i++) {
+    await new Promise(f => setTimeout(f, 2000)); const c = certo(await sb.rpc("meu_intervals")); if (!c) break;
+    if (c.erro === "chave") throw aviso("O intervals.icu não aceitou essa chave. Copie de novo e cole aqui.");
+    if (c.ligado) { $("chave").value = ""; perfil(); avisa("Conectado. Os treinos das próximas 3 semanas já foram." + (P.relogio === "apple" ? " Abra o Intervals.icu Companion no iPhone para eles chegarem ao relógio." : "")); return; }
+    if (c.erro) break;
+  }
+  perfil(); avisa("A chave foi guardada, mas o intervals.icu está demorando. O app tenta de novo sozinho em até 30 minutos.");
+});
 $("cod").oninput = () => { const n = $("cod").value.replace(/\D/g, "").slice(0, 6); $("cod").value = n.length > 3 ? n.slice(0, 3) + " " + n.slice(3) : n; $("eRelogio").hidden = true; };
 $("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
   const codigo = $("cod").value.replace(/\D/g, ""); if (codigo.length !== 6) throw aviso("O código tem 6 números.");
@@ -286,7 +368,7 @@ $("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
   perfil(); avisa(q.nome + " conectado. Em alguns segundos os treinos aparecem nele.");
 });
 // Botao de voltar do Android: true quando a tela ja tratou
-window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = "plano.html"; return true; } return false; };
+window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if (!$("tPerg").hidden) { $("bAntes").click(); return true; } if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = "plano.html"; return true; } return false; };
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
 $("bRelata").onclick = () => { $("rTxt").value = ""; tela("tRelato"); };

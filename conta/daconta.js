@@ -11,7 +11,7 @@
     let m;
     if (m = l.match(/^(\d+)s walking rest$/)) return [{ t: "pausa", s: +m[1] }];
     if (m = l.match(/^([\d.]+)mi race at (\d+:\d\d)-(\d+:\d\d)\/mi$/)) return [{ t: "prova", d: +m[1], p: [seg(m[2]), seg(m[3])] }];
-    for (const [f, t] of TIPOS) if (m = l.match(new RegExp("^([\\d.]+)mi " + f + " \\((?:no faster than (\\d+:\\d\\d)/mi|or slower!)\\)$"))) return [m[2] ? { t, d: +m[1], lim: seg(m[2]) } : { t, d: +m[1] }];
+    for (const [f, t] of TIPOS) if (m = l.match(new RegExp("^([\\d.]+)(mi|s) " + f + " \\((?:no faster than (\\d+:\\d\\d)/mi|or slower!)\\)$"))) { const o = { t }; o[m[2] === "mi" ? "d" : "s"] = +m[1]; if (m[3]) o.lim = seg(m[3]); return [o]; }
     if (m = l.match(/^([\d.]+)(mi|s) at (\d+:\d\d)\/mi \((\d+:\d\d)-(\d+:\d\d)\/mi\)(?:, (\d+)s walking rest)?$/)) {
       const o = { t: "ritmo", a: seg(m[3]), p: [seg(m[4]), seg(m[5])] }; o[m[2] === "mi" ? "d" : "s"] = +m[1];
       return m[6] ? [o, { t: "pausa", s: +m[6] }] : [o];
@@ -31,7 +31,7 @@
     if (o.t === "pausa") return o.s + "s walking rest";
     if (o.t === "prova") return o.d + "mi race at " + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi";
     const f = TIPOS.find(x => x[1] === o.t);
-    if (f) return o.d + "mi " + f[0] + (o.lim ? " (no faster than " + ms(o.lim) + "/mi)" : " (or slower!)");
+    if (f) return (o.d ? o.d + "mi " : o.s + "s ") + f[0] + (o.lim ? " (no faster than " + ms(o.lim) + "/mi)" : " (or slower!)");
     return (o.d ? o.d + "mi" : o.s + "s") + " at " + ms(o.a) + "/mi (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi)";
   }
   const textoPassos = p => p.texto != null ? p.texto : p.e.map(o => {
@@ -50,6 +50,12 @@
   function previsao(marcas, km) {
     const f = marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km))), na = s => Math.round(s * Math.pow(km / 10, 1.06));
     return f.length ? { prev: na(f.reduce((x, y) => x + y, 0) / f.length), melhor: na(Math.min(...f)), pior: na(Math.max(...f)) } : null;
+  }
+  /** Paces de treino pela condicao de hoje (formula de Daniels e Gilbert, a mesma do montador), em segundos por unidade. */
+  function pacesDe(marcas, F) {
+    const q = previsao(marcas, 5); if (!q) return null; const m = q.prev / 60, vo = v => -4.6 + 0.182258 * v + 0.000104 * v * v, c = vo(5000 / m) / (0.8 + 0.1894393 * Math.exp(-0.012778 * m) + 0.2989558 * Math.exp(-0.1932605 * m));
+    const p = f => Math.round(F * 1000 / ((-0.182258 + Math.sqrt(0.182258 * 0.182258 + 4 * 0.000104 * (4.6 + c * f))) / (2 * 0.000104)) * 60), I = p(0.975);
+    return { leve: Math.round(p(0.72) / 5) * 5, moderado: p(0.8), limiar: p(0.88), tiroLongo: I, tiro: Math.round(I * 0.98) };
   }
   /** Provas de hoje em diante: as da regiao e as que a pessoa cadastrou. */
   const provas = (b, hoje) => b.provas.map(p => ({ dia: junta(p.dia), nome: p.nome, cidade: p.cidade, dist: p.dist.map(Number), hora: p.hora, preco: p.preco, link: p.link, certa: p.conferida, minha: false }))
@@ -70,21 +76,21 @@
     const treinos = b.treinos.map(t => {
       const c = doTreino[t.id];
       return { dia: junta(t.dia), semana: t.semana, fase: t.fase || "", treino: t.nome, planejado: c2(d(t.km)), feito: c ? c2(d(c.km)) : 0, tempo: c ? ms(c.duracao_s) : "", ritmo: c ? pace(c) : "", fc: c && c.fc_media ? String(c.fc_media) : "", cad: c && c.cadencia ? String(c.cadencia) : "",
-        esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", passos: textoPassos(t.passos) };
+        esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", ...(c && c.esteira ? { naEsteira: true } : {}), passos: textoPassos(t.passos), ...(t.passos.esteira ? { esteira: true } : {}) };
     }).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : 0);
     // "planilha" e "cadastro" sao corridas informadas a mao: contam no treino, mas nao tem trechos para o historico
     const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-60).map(c => {
       const q = noFuso(c.comecou_em, c.fuso);
-      return { dia: q.dia, treino: c.nome, mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "",
+      return { dia: q.dia, treino: c.nome, ...(c.esteira ? { esteira: true } : {}), mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "", ...(c.melhores && c.melhores.pausas ? { pausas: c.melhores.pausas } : {}), ...(c.melhores && c.melhores.partes ? { partes: c.melhores.partes } : {}),
         trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km != null ? d(x.km).toFixed(2) + " " + u + " em " + ms(x.s) + ", " + (d(x.km) > 0.02 ? ms(x.s / d(x.km)) + "/" + u : "-") : "descanso " + ms(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
     });
     const o = b.objetivo, q = o && previsao(b.marcas, Number(o.km)), dif = q && o.tempo_s ? q.prev - o.tempo_s : 0, v = daParaDesfazer(b.anterior, hoje), pd = b.pedido && junta(b.pedido.dia) > hoje ? b.pedido : null;
     const prova = o ? { nome: o.nome, km: Number(o.km), curto: o.nome.split(",")[0], dia: junta(o.dia), meta: o.tempo_s ? ms(o.tempo_s) : "", previsao: q ? ms(q.prev) : "", faixa: q ? ms(q.melhor) + " a " + ms(q.pior) : "", diferenca: q ? (dif > 0 ? "faltam " : "abaixo da meta por ") + ms(Math.abs(dif)) : "" } : { nome: "", km: 0, curto: "", dia: "", meta: "", previsao: "", faixa: "", diferenca: "" };
     const br = x => String(x).replace(".", ",");
     const recordes = b.marcas.filter(m => m.tipo !== "forte").map(m => [m.nome, m.tempo_s ? rel(m.tempo_s) : br(c2(d(m.km))), m.quando || ""]);
-    const r = b.revisao, tl = b.tela || {}, w = b.relogio, quando = iso => { const x = new Date(iso), n = k => ("0" + k).slice(-2); return n(x.getDate()) + "/" + n(x.getMonth() + 1) + " \u00e0s " + n(x.getHours()) + ":" + n(x.getMinutes()); };
-    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: tl.provas ? tl.provas.filter(p => p.dia >= hoje) : provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, fcMax: Number(b.perfil.fc_max) || null, volta: tl.volta ? (tl.volta.dia >= hoje ? tl.volta : null) : v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: tl.pedido ? (tl.pedido.dia > hoje ? tl.pedido : null) : pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, alvos: tl.alvos || (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: w && w.quando ? { igual: !!w.igual, quando: quando(w.quando) } : { igual: true, quando: "" } };
+    const r = b.revisao, tl = b.tela || {}, w = b.relogio, k = b.calendario, quando = iso => { const x = new Date(iso), n = k => ("0" + k).slice(-2); return n(x.getDate()) + "/" + n(x.getMonth() + 1) + " \u00e0s " + n(x.getHours()) + ":" + n(x.getMinutes()); };
+    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: tl.provas ? tl.provas.filter(p => p.dia >= hoje) : provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, ...(b.perfil.estilo && !b.ponte && !b.planilha ? { lugares: true, porque: b.perfil.porque || [], paces: pacesDe(b.marcas, F) } : {}), fcMax: Number(b.perfil.fc_max) || null, volta: tl.volta ? (tl.volta.dia >= hoje ? tl.volta : null) : v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: tl.pedido ? (tl.pedido.dia > hoje ? tl.pedido : null) : pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, ...(tl.metasProva ? { metasProva: tl.metasProva } : !b.ponte && !b.planilha ? { metasProva: Object.fromEntries(b.treinos.filter(t => t.passos && t.passos.meta).map(t => [junta(t.dia), t.passos.meta])) } : {}), alvos: tl.alvos || (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: k && k.ligado ? { igual: k.erro !== "chave", quando: k.leu_em ? quando(k.leu_em) : "", auto: true } : w && w.quando ? { igual: !!w.igual, quando: quando(w.quando) } : { igual: true, quando: "" } };
   }
-  G.DaConta = { lerPassos, textoPassos, paraApp, previsao, provas, daParaDesfazer, MI, seg, ms };
+  G.DaConta = { lerPassos, textoPassos, paraApp, previsao, pacesDe, provas, daParaDesfazer, MI, seg, ms };
   if (typeof module !== "undefined") module.exports = G.DaConta;
 })(typeof window !== "undefined" ? window : globalThis);
