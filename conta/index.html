@@ -239,7 +239,7 @@ function perfil() {
   tela("tPerfil");
   $("lPlan").hidden = true;
   sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
-  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos. Versão de teste, só para ver."; $("aPlano").hidden = false; } });
+  sb.from("treinos").select("id", { count: "exact", head: true }).then(r => { if (r.count) { $("pPlano").textContent = r.count + " treinos. Versão de teste."; $("aPlano").hidden = false; } });
 }
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
@@ -254,9 +254,9 @@ $("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
 });
 $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
   const tudo = { baixado_em: new Date().toISOString(), email: dono.email };
-  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos"]) {
+  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos", "minhas_provas", "planos_anteriores", "pedidos", "mudancas"]) {
     tudo[t] = [];
-    for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
+    for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : t === "mudancas" ? "quando" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tudo, null, 2)], { type: "application/json" })); a.download = "metric-run-meus-dados.json"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa("Arquivo baixado.");

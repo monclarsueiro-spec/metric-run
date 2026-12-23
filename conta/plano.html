@@ -79,11 +79,11 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 .campo[type=date]{color-scheme:light dark}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}.seg button{padding:9px 0;border-radius:9px;font-weight:600;font-size:16px;color:var(--soft);text-align:center;background:none;border:0}.seg .on{background:var(--ink);color:var(--bg)}
 .sug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sug button{padding:9px 2px;text-align:center;border:1px solid var(--line);border-radius:12px;background:none}.sug .on{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.sug small{display:block;font-size:13.5px;color:var(--soft)}.sug b{display:block;font-size:19px;line-height:1.25}
 .ob{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none}.ob span{flex:1}.ob small{display:block;color:var(--soft);font-size:14.5px}.ob em{font-style:normal;font-weight:700;color:var(--verde)}
-.tst{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}.tst a{color:var(--verde);font-weight:600;padding:6px 0}
-</style></head><body><div class="tst"><span>Teste: lendo da sua conta</span><a href="./">Perfil</a></div>
+.tst{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}.tst>span:last-child{display:flex;gap:16px;flex:none}.tst a,.tst button{color:var(--verde);font:inherit;font-weight:600;padding:6px 0;background:none;border:0}
+</style></head><body><div class="tst"><span id="faixa">Teste: lendo da sua conta</span><span><button id="real" type="button" hidden>Voltar ao real</button><a href="./">Perfil</a></span></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=2"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=3"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -669,19 +669,32 @@ function abreImagem(run,de){F.run=run;F.de=de;F.foto=null;aba="compartilhar";pin
 const saiImagem=()=>{aba=F.de;F.foto=null;pinta();scrollTo(0,0)};
 window.receberFoto=function(u){if(!u){avisa("N\u00e3o consegui abrir essa foto.");return}const i=new Image();i.onload=()=>{F.foto=i;if(aba==="compartilhar")pinta()};i.onerror=()=>avisa("N\u00e3o consegui abrir essa foto.");i.src=u};
 
-/* ---- os dados vem da conta. Nesta versao de teste, so leitura ---- */
+/* ---- os dados vem da conta; as mudancas sao calculadas no servidor (funcao "plano") ---- */
 const sb=supabase.createClient("https://jwbugrxmkiibnqfqvemc.supabase.co","sb_publishable_XJf2SyIhxPJNGLYKM96Geg_vvLmOpS4",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const certo=r=>{if(r.error)throw r.error;return r.data};
+/* Enquanto a planilha manda no plano, mudar aqui e um ensaio: fica so neste aparelho, por ate 7 dias, e nada e gravado na conta. */
+const ENS="conta-ensaio",DO_ENSAIO=["treinos","minhas","alvos","objetivo","anterior","pedido","metas_hoje"];
+let E=null,ensaio=null,deuCerto=false;
+const guardaEnsaio=x=>{ensaio=x;try{x?localStorage.setItem(ENS,JSON.stringify({em:Date.now(),dono:E.perfil.id,x})):localStorage.removeItem(ENS)}catch(e){}};
+const leEnsaio=()=>{try{const g=JSON.parse(localStorage.getItem(ENS)||"null");return g&&g.dono===E.perfil.id&&Date.now()-g.em<7*864e5?g.x:null}catch(e){return null}};
+function mostra(previa){const d=DaConta.paraApp(ensaio?{...E,...ensaio}:E,hoje());
+ $("faixa").textContent=ensaio?"Ensaio, nada \u00e9 salvo":E.planilha?"Teste: mudar aqui \u00e9 s\u00f3 ensaio":"Lendo da sua conta";$("real").hidden=!ensaio;
+ const x=JSON.stringify(d);try{localStorage.setItem("conta-plano",x)}catch(e){}
+ return previa?JSON.stringify({...d,previa}):x}
 async function daConta(){
  const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("./");return null}
- const meu=t=>sb.from(t).select("*").limit(1000),perfil=certo(await sb.from("perfis").select("*").eq("id",session.user.id).maybeSingle());
- if(!perfil||!perfil.termos_em){location.replace("./");return null}
- const [o,m,t,c,p,v]=(await Promise.all([sb.from("objetivos").select("*").eq("ativo",true).maybeSingle(),meu("marcas"),meu("treinos").order("dia"),meu("corridas").order("comecou_em",{ascending:false}),
-  sb.from("provas").select("*").eq("regiao",perfil.regiao_provas||"").order("dia"),sb.from("revisoes").select("*").eq("modo","valendo").order("criado_em",{ascending:false}).limit(1).maybeSingle()])).map(certo);
- return DaConta.paraApp({perfil,objetivo:o,marcas:m,treinos:t,corridas:c,provas:p,revisao:v},hoje())}
+ const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em){location.replace("./");return null}
+ E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);return mostra()}
+async function pede(txt){
+ const so=!!E&&E.planilha,{data,error}=await sb.functions.invoke("plano",{body:{pedido:JSON.parse(txt),fuso:Intl.DateTimeFormat().resolvedOptions().timeZone,...(so?{ensaio:ensaio||{}}:{})}});
+ let r=data;if(error)r=await error.context.json();if(!r||!r.erro&&!r.estado)throw new Error("resposta vazia");
+ if(r.erro)return JSON.stringify({erro:r.erro});
+ if(!r.previa){if(so)guardaEnsaio(Object.fromEntries(DO_ENSAIO.map(k=>[k,r.estado[k]])));else E=r.estado}
+ return mostra(r.previa)}
+document.addEventListener("click",e=>{if(e.target.id==="real"){guardaEnsaio(null);receber(mostra(),true);avisa("Voc\u00ea est\u00e1 vendo o seu plano de verdade.")}});
 const App={guardado(){try{return localStorage.getItem("conta-plano")||""}catch(e){return ""}},
- buscar(){daConta().then(d=>{if(!d)return;const x=JSON.stringify(d);try{localStorage.setItem("conta-plano",x)}catch(e){}receber(x,true)}).catch(()=>receber("",false))},
- enviar(){setTimeout(()=>receber(JSON.stringify({erro:"Nesta vers\u00e3o de teste ainda n\u00e3o d\u00e1 para mudar nada. Use o app de sempre."}),true),50)},
+ buscar(){daConta().then(x=>{if(x)receber(x,true)}).catch(()=>receber("",false))},
+ enviar(t){pede(t).then(x=>receber(x,true)).catch(()=>receber("",false))},
  faltaVoz:()=>false,permitirVoz(){},corTopo(){},
  foto(camera){const i=document.createElement("input");i.type="file";i.accept="image/*";if(camera)i.capture="environment";i.onchange=()=>{if(i.files[0])receberFoto(URL.createObjectURL(i.files[0]))};i.click()},
  abrir(u){const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove()},
@@ -690,7 +703,7 @@ const App={guardado(){try{return localStorage.getItem("conta-plano")||""}catch(e
   else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
 let depois=null,relogioAviso=0;
-function avisa(t){$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,4500)}
+function avisa(t){t=t.replace(/ Abra o app no rel\u00f3gio[^.]*\./,"");if(deuCerto&&ensaio)t+=" Foi s\u00f3 um ensaio.";$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,4500)}
 function atualiza(){buscaClima();if(ocupado)return;ocupado=true;App.buscar()}
 let falhou=null;
 function envia(o,f){ocupado=true;depois=f;App.enviar(JSON.stringify(o))}
@@ -699,7 +712,7 @@ window.receber=function(txt,rede){ocupado=false;
  if(o&&o.treinos){D=o;buscaClima();erroRede=rede?"":"sem rede"}
  else{erroRede="sem rede";if(depois){avisa(o&&o.erro?o.erro:"N\u00e3o salvou. Confira a internet e tente de novo.");depois=null;pinta();if(falhou)falhou();else fecha();falhou=null;return}}
  falhou=null;
- if(depois){const f=depois;depois=null;f()}
+ if(depois){const f=depois;depois=null;deuCerto=true;f();deuCerto=false}
  pinta();if(rede)festa()};
 window.voltar=function(){if($("folha").innerHTML){fecha();return true}if(aba==="compartilhar"){saiImagem();return true}if(aba!=="treinos"){aba="treinos";pinta();return true}return false};
 document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(gs){const k=+gs.dataset.sp;SP=SP===k?null:k;pinta();return}

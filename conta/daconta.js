@@ -46,6 +46,21 @@
   const textoClima = c => c ? c.temp + " \u00b0C, umidade " + c.umidade + "%, sensa\u00e7\u00e3o " + c.sensacao + " \u00b0C, orvalho " + c.orvalho + " \u00b0C" + (c.estacao ? ", medido em " + c.estacao : "") : "";
   const em10 = (s, km) => s * Math.pow(10 / km, 1.06);
 
+  /** Previsao de hoje na distancia, pela media dos tres ultimos esforcos fortes. */
+  function previsao(marcas, km) {
+    const f = marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km))), na = s => Math.round(s * Math.pow(km / 10, 1.06));
+    return f.length ? { prev: na(f.reduce((x, y) => x + y, 0) / f.length), melhor: na(Math.min(...f)), pior: na(Math.max(...f)) } : null;
+  }
+  /** Provas de hoje em diante: as da regiao e as que a pessoa cadastrou. */
+  const provas = (b, hoje) => b.provas.map(p => ({ dia: junta(p.dia), nome: p.nome, cidade: p.cidade, dist: p.dist.map(Number), hora: p.hora, preco: p.preco, link: p.link, certa: p.conferida, minha: false }))
+    .concat((b.minhas || []).map(p => ({ dia: junta(p.dia), nome: p.nome, cidade: p.cidade, dist: p.dist.map(Number), hora: "", preco: "", link: "", certa: true, minha: true })))
+    .filter(p => p.dia >= hoje && p.dist.length).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : x.nome < y.nome ? -1 : 1).slice(0, 60);
+  /** Da para desfazer a troca de objetivo por 14 dias, enquanto o objetivo de antes nao passou. */
+  function daParaDesfazer(a, hoje) {
+    const n = x => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6)) / 86400000;
+    return a && a.treinos.length && a.alvo.dia >= hoje && n(hoje) - n(a.quando) <= 14 ? a : null;
+  }
+
   function paraApp(b, hoje) {
     const u = b.perfil.unidade, F = u === "mi" ? MI : 1, d = km => Number(km) / F, pace = c => ms(c.duracao_s / d(c.km));
     const sobe = c => u === "mi" ? Math.round(Number(c.subida_m) * 3.28084) : 0;
@@ -62,15 +77,13 @@
       return { dia: q.dia, treino: c.nome, mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "",
         trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km != null ? d(x.km).toFixed(2) + " " + u + " em " + ms(x.s) + ", " + (d(x.km) > 0.02 ? ms(x.s / d(x.km)) + "/" + u : "-") : "descanso " + ms(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
     });
-    const o = b.objetivo, fortes = b.marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km)));
-    const naProva = s => s * Math.pow(Number(o.km) / 10, 1.06), prev = fortes.length ? naProva(fortes.reduce((x, y) => x + y, 0) / fortes.length) : 0, dif = o && o.tempo_s ? prev - o.tempo_s : 0;
-    const prova = o ? { nome: o.nome, km: Number(o.km), curto: o.nome.split(",")[0], dia: junta(o.dia), meta: o.tempo_s ? ms(o.tempo_s) : "", previsao: prev ? ms(prev) : "", faixa: prev ? ms(naProva(Math.min(...fortes))) + " a " + ms(naProva(Math.max(...fortes))) : "", diferenca: prev ? (dif > 0 ? "faltam " : "abaixo da meta por ") + ms(Math.abs(dif)) : "" } : { nome: "", km: 0, curto: "", dia: "", meta: "", previsao: "", faixa: "", diferenca: "" };
+    const o = b.objetivo, q = o && previsao(b.marcas, Number(o.km)), dif = q && o.tempo_s ? q.prev - o.tempo_s : 0, v = daParaDesfazer(b.anterior, hoje), pd = b.pedido && junta(b.pedido.dia) > hoje ? b.pedido : null;
+    const prova = o ? { nome: o.nome, km: Number(o.km), curto: o.nome.split(",")[0], dia: junta(o.dia), meta: o.tempo_s ? ms(o.tempo_s) : "", previsao: q ? ms(q.prev) : "", faixa: q ? ms(q.melhor) + " a " + ms(q.pior) : "", diferenca: q ? (dif > 0 ? "faltam " : "abaixo da meta por ") + ms(Math.abs(dif)) : "" } : { nome: "", km: 0, curto: "", dia: "", meta: "", previsao: "", faixa: "", diferenca: "" };
     const br = x => String(x).replace(".", ",");
     const recordes = b.marcas.filter(m => m.tipo !== "forte").map(m => [m.nome, m.tempo_s ? rel(m.tempo_s) : br(c2(d(m.km))), m.quando || ""]);
-    const provas = b.provas.map(p => ({ dia: junta(p.dia), nome: p.nome, cidade: p.cidade, dist: p.dist.map(Number), hora: p.hora, preco: p.preco, link: p.link, certa: p.conferida, minha: false })).filter(p => p.dia >= hoje).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : x.nome < y.nome ? -1 : 1).slice(0, 60);
     const r = b.revisao;
-    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas, revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, volta: null, pedido: null, alvos: [], treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: { igual: true, quando: "" } };
+    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, volta: v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, alvos: (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: { igual: true, quando: "" } };
   }
-  G.DaConta = { lerPassos, textoPassos, paraApp, MI, seg };
+  G.DaConta = { lerPassos, textoPassos, paraApp, previsao, provas, daParaDesfazer, MI, seg, ms };
   if (typeof module !== "undefined") module.exports = G.DaConta;
 })(typeof window !== "undefined" ? window : globalThis);
