@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Metric Run, sua conta</title>
+<link rel="icon" href="../icone.png">
+<link rel="apple-touch-icon" href="../icone.png">
+<style>
+:root{--bg:#FFFFFF;--card:#F5F6F5;--ink:#18211D;--soft:#5F6965;--line:#E3E7E5;--verde:#067A55;--erro:#B42318;--foco:#1D5FBF}
+@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1A1F1C;--ink:#E9EDEB;--soft:#9BA5A0;--line:#2A312E;--verde:#2FCB8C;--erro:#FF8A7A;--foco:#7DB2FF}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+section{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+h1{font-size:27px;line-height:1.15;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0}p{margin:0}
+.sub{color:var(--soft);font-size:15px}
+.marca{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}.marca h1{font-size:38px}.marca p{font-size:18px;color:var(--soft)}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.bt{min-height:50px;border-radius:14px;padding:8px 14px;font-weight:600;background:var(--card);border:1px solid var(--line);width:100%}
+.bt.p{background:var(--verde);border-color:var(--verde);color:var(--bg)}.bt:disabled{opacity:.5;cursor:default}.bt.x{color:var(--erro)}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend,label.r{padding:0;margin:0 0 6px;color:var(--soft);font-size:15px;display:block}
+.campo{width:100%;min-height:50px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600}
+.ops{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.ops.q{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.op{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;font-weight:600}
+.op[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:var(--bg)}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ck{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font-size:15px}.ck input{width:22px;height:22px;margin:0;accent-color:var(--verde)}
+a{color:var(--verde);font-weight:600}
+.erro{color:var(--erro);font-weight:600}
+.quem{display:flex;align-items:center;gap:14px}.quem i{width:52px;height:52px;border-radius:50%;background:var(--verde);color:var(--bg);display:grid;place-items:center;font:700 23px/1 inherit;font-style:normal;flex:none}.quem b{display:block;font-size:19px}
+.lin{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.lin span{flex:1;min-width:0}.lin b{display:block}.lin em{font-style:normal;color:var(--soft);font-weight:600;font-size:15px}
+.lista{border-bottom:1px solid var(--line)}
+.fim{margin-top:auto;display:grid;gap:10px}
+textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
+#gb{min-height:44px;display:flex;justify-content:center}
+.aviso{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
+</style>
+</head>
+<body>
+<section id="tCarrega" aria-live="polite"><div class="marca"><p>Abrindo sua conta…</p></div></section>
+
+<section id="tEntrar" hidden>
+  <div class="marca"><h1>Metric Run</h1><p>Seu plano de corrida, direto no relógio.</p></div>
+  <p class="erro" id="eEntrar" role="alert" hidden></p>
+  <div id="gb"></div>
+  <p class="sub" style="text-align:center">Primeira vez? A conta é criada na hora.<br><a href="privacidade.html">Privacidade e termos</a></p>
+</section>
+
+<section id="tSobre" hidden>
+  <h1 id="hSobre">Sobre você</h1>
+  <div><label class="r" for="nome">Nome</label><input class="campo" id="nome" maxlength="60" autocomplete="given-name"></div>
+  <div><label class="r" for="ano">Ano em que nasceu</label><input class="campo" id="ano" inputmode="numeric" maxlength="4" placeholder="1990" aria-describedby="dAno"><p class="sub" id="dAno" style="margin-top:6px">Serve para calcular suas zonas de batimento.</p></div>
+  <fieldset><legend>Distâncias em</legend><div class="ops" data-um="unidade"><button class="op" type="button" data-v="km">Quilômetros</button><button class="op" type="button" data-v="mi">Milhas</button></div></fieldset>
+  <fieldset><legend>Dias que dá para correr</legend><div class="ops" id="dias"></div></fieldset>
+  <fieldset><legend>Hoje eu</legend><div class="ops q" data-um="nivel"><button class="op" type="button" data-v="iniciante">estou começando</button><button class="op" type="button" data-v="intermediario">corro toda semana</button><button class="op" type="button" data-v="avancado">treino forte</button></div></fieldset>
+  <fieldset id="fRec"><legend>Uma corrida recente (se tiver)</legend><div class="dois"><div><label class="r" for="rkm" id="lkm">Distância em km</label><input class="campo" id="rkm" inputmode="decimal" maxlength="6" placeholder="5"></div><div><label class="r" for="rt">Tempo</label><input class="campo" id="rt" inputmode="text" maxlength="8" placeholder="29:40"></div></div></fieldset>
+  <fieldset><legend>Seu relógio</legend><div class="ops q" data-um="relogio"><button class="op" type="button" data-v="garmin">Garmin</button><button class="op" type="button" data-v="apple">Apple</button><button class="op" type="button" data-v="wearos">Galaxy</button><button class="op" type="button" data-v="coros">COROS</button><button class="op" type="button" data-v="outro">Outro</button><button class="op" type="button" data-v="nenhum">Nenhum</button></div></fieldset>
+  <div id="fAceite" style="display:grid;gap:14px">
+    <label class="ck"><input type="checkbox" id="c1"><span>Tenho 18 anos ou mais e aceito os <a href="privacidade.html" target="_blank" rel="noopener">termos e a política de privacidade</a>.</span></label>
+    <label class="ck"><input type="checkbox" id="c2"><span>Autorizo guardar minhas corridas e meus batimentos para montar os treinos. Posso apagar tudo quando quiser.</span></label>
+  </div>
+  <p class="erro" id="eSobre" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bSalvar" type="button">Criar meu perfil</button><button class="bt" id="bVolta" type="button" hidden>Voltar</button></div>
+</section>
+
+<section id="tPerfil" hidden>
+  <h1>Perfil</h1>
+  <div class="quem"><i id="ini" aria-hidden="true"></i><div><b id="pNome"></b><p class="sub" id="pRes"></p></div></div>
+  <div class="lista">
+    <div class="lin"><span><b>Relógio</b><p class="sub" id="pRel"></p></span><em>Conexão em breve</em></div>
+    <div class="lin"><span><b>Plano de treino</b><p class="sub">Ainda em teste. Você será avisado quando abrir.</p></span></div>
+  </div>
+  <p class="aviso" id="ok" role="status" hidden></p>
+  <p class="erro" id="ePerfil" role="alert" hidden></p>
+  <div class="fim">
+    <button class="bt p" id="bEdita" type="button">Mudar meus dados</button>
+    <button class="bt" id="bRelata" type="button">Relatar um problema</button>
+    <button class="bt" id="bBaixa" type="button">Baixar meus dados</button>
+    <button class="bt" id="bSai" type="button">Sair</button>
+    <button class="bt x" id="bApaga" type="button">Apagar minha conta</button>
+  </div>
+</section>
+
+<section id="tRelato" hidden>
+  <h1>Relatar um problema</h1>
+  <div><label class="r" for="rTxt">O que aconteceu?</label><textarea class="campo" id="rTxt" maxlength="2000" placeholder="Conte o que você tocou e o que apareceu."></textarea></div>
+  <p class="erro" id="eRelato" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bEnvia" type="button">Enviar</button><button class="bt" data-volta type="button">Voltar</button></div>
+</section>
+
+<section id="tApaga" hidden>
+  <h1>Apagar sua conta?</h1>
+  <p>Seu perfil, seus treinos e suas corridas somem do Metric Run. Não dá para desfazer.</p>
+  <p class="sub">Se quiser guardar uma cópia, volte e toque em “Baixar meus dados” antes.</p>
+  <p class="erro" id="eApaga" role="alert" hidden></p>
+  <div class="fim"><button class="bt" data-volta type="button">Voltar</button><button class="bt x" id="bApaga2" type="button">Apagar tudo</button></div>
+</section>
+
+<script src="supabase.js"></script>
+<script>
+// Endereco e chave publica: sao feitos para ficar no app. Quem protege os dados sao as regras do banco.
+const BASE = "https://jwbugrxmkiibnqfqvemc.supabase.co", CHAVE = "sb_publishable_XJf2SyIhxPJNGLYKM96Geg_vvLmOpS4";
+const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercontent.com", TERMOS = "2026-12-23", VERSAO = "conta 1";
+const $ = id => document.getElementById(id), KM = 1.609344;
+const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
+let P = null, dono = null, f = {}, ocupado = false;
+
+$("dias").innerHTML = ["S", "T", "Q", "Q", "S", "S", "D"].map((l, i) => `<button class="op" type="button" data-d="${i + 1}" aria-label="${["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][i]}">${l}</button>`).join("");
+
+function tela(id) {
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll(".erro").forEach(e => e.hidden = true);
+  scrollTo(0, 0);
+}
+function erro(id, t) { const e = $(id); e.textContent = t; e.hidden = false; e.scrollIntoView({ block: "nearest" }); }
+function traduz(e) {
+  const m = String(e && e.message || e);
+  if (/fetch|network|load failed/i.test(m)) return "Sem internet agora. Tente de novo.";
+  if (/^(Informe|Por enquanto|Entre na conta)/.test(m)) return m;
+  if (/database error|convite_necessario|signups? not allowed/i.test(m)) return "O Metric Run está em teste fechado. Este e-mail ainda não foi convidado.";
+  if (/jwt|token|session/i.test(m)) return "Sua entrada venceu. Saia e entre de novo.";
+  return "Não deu certo. Tente de novo em um minuto.";
+}
+/** Trava os botoes enquanto espera, para nao mandar duas vezes. */
+async function faz(botao, onde, tarefa) {
+  if (ocupado) return; ocupado = true; botao.disabled = true; $(onde).hidden = true;
+  try { await tarefa(); } catch (e) { erro(onde, e.aviso || traduz(e)); }
+  ocupado = false; botao.disabled = false;
+}
+const certo = r => { if (r.error) throw r.error; return r.data; };
+const aviso = t => Object.assign(new Error(t), { aviso: t });
+
+// ---------- Entrar com o Google
+async function ligaGoogle() {
+  const g = $("gb"); g.textContent = "";
+  if (!GOOGLE) return erro("eEntrar", "A entrada com o Google ainda não foi ligada.");
+  const cru = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const feito = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cru)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (!window.google) await new Promise((ok, nao) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = () => nao(new Error("network")); document.head.append(s); }).catch(e => erro("eEntrar", traduz(e)));
+  if (!window.google) return;
+  google.accounts.id.initialize({ client_id: GOOGLE, nonce: feito, callback: async r => {
+    try { certo(await sb.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: cru })); await abre(); }
+    catch (e) { await ligaGoogle(); erro("eEntrar", traduz(e)); }
+  } });
+  google.accounts.id.renderButton(g, { theme: matchMedia("(prefers-color-scheme:dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pt-BR", width: Math.min(400, innerWidth - 40) });
+}
+
+// ---------- Abrir
+async function abre() {
+  const { data } = await sb.auth.getSession();
+  dono = data.session && data.session.user;
+  if (!dono) { P = null; tela("tEntrar"); return ligaGoogle(); }
+  try { P = certo(await sb.from("perfis").select("*").eq("id", dono.id).maybeSingle()); }
+  catch (e) { tela("tEntrar"); return erro("eEntrar", traduz(e)); }
+  if (!P) { await sb.auth.signOut({ scope: "local" }); return abre(); } // conta apagada em outro aparelho
+  P.termos_em ? perfil() : sobre();
+}
+
+function sobre() {
+  const novo = !P.termos_em;
+  f = { unidade: P.unidade, nivel: P.nivel, relogio: P.relogio, dias: [...P.dias_corrida] };
+  $("nome").value = P.nome; $("ano").value = P.ano_nascimento || ""; $("rkm").value = $("rt").value = "";
+  $("hSobre").textContent = novo ? "Sobre você" : "Mudar meus dados";
+  $("bSalvar").textContent = novo ? "Criar meu perfil" : "Salvar";
+  $("fAceite").hidden = $("fRec").hidden = !novo; $("fAceite").style.display = novo ? "grid" : "none"; $("bVolta").hidden = novo;
+  marca(); tela("tSobre");
+}
+function marca() {
+  document.querySelectorAll("[data-um]").forEach(g => g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", f[g.dataset.um] === b.dataset.v)));
+  document.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", f.dias.includes(+b.dataset.d)));
+  $("lkm").textContent = f.unidade === "mi" ? "Distância em milhas" : "Distância em km";
+}
+document.querySelectorAll("[data-um] button").forEach(b => b.onclick = () => { f[b.closest("[data-um]").dataset.um] = b.dataset.v; marca(); });
+document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = +b.dataset.d; f.dias = f.dias.includes(d) ? f.dias.filter(x => x !== d) : [...f.dias, d].sort(); marca(); });
+
+/** Corrida recente: devolve null se ficou em branco, ou { km, s }. */
+function recente() {
+  const a = $("rkm").value.trim(), b = $("rt").value.trim();
+  if (!a && !b) return null;
+  const n = Number(a.replace(",", ".")), km = f.unidade === "mi" ? n * KM : n;
+  if (!/^\d{1,2}(:[0-5]\d){1,2}$/.test(b)) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30.");
+  const s = b.split(":").reduce((x, y) => x * 60 + Number(y), 0);
+  if (!(km >= 1 && km <= 100)) throw aviso("Confira a distância da corrida recente.");
+  if (s / km < 150 || s / km > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal.");
+  return { km: Math.round(km * 1000) / 1000, s };
+}
+
+$("bSalvar").onclick = () => faz($("bSalvar"), "eSobre", async () => {
+  const novo = !P.termos_em, nome = $("nome").value.trim(), ano = Number($("ano").value), agora = new Date().getFullYear();
+  if (!nome) throw aviso("Escreva seu nome.");
+  if (!(ano >= 1920 && ano <= agora)) throw aviso("Escreva o ano com quatro números, como 1990.");
+  if (agora - ano < 18) throw aviso("Por enquanto, só para maiores de 18 anos.");
+  if (f.dias.length < 2) throw aviso("Escolha pelo menos dois dias para correr.");
+  if (!f.nivel) throw aviso("Diga como você corre hoje.");
+  if (!f.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”.");
+  const rec = novo ? recente() : null;
+  if (novo && !($("c1").checked && $("c2").checked)) throw aviso("Marque as duas autorizações para continuar.");
+  const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || P.fuso;
+  certo(await sb.from("perfis").update({ nome, ano_nascimento: ano, unidade: f.unidade, fuso, dias_corrida: f.dias, nivel: f.nivel, relogio: f.relogio }).eq("id", dono.id));
+  if (novo) {
+    certo(await sb.rpc("aceitar_termos", { versao: TERMOS }));
+    if (rec) certo(await sb.from("corridas").upsert({ comecou_em: new Date().toISOString(), nome: "Corrida informada no cadastro", km: rec.km, duracao_s: rec.s, origem: "manual", id_origem: "cadastro" }, { onConflict: "usuario,origem,id_origem" }));
+  }
+  await abre();
+  if (!$("tPerfil").hidden) avisa(novo ? "Perfil criado." : "Dados salvos.");
+});
+$("bVolta").onclick = () => perfil();
+["input", "click"].forEach(q => $("tSobre").addEventListener(q, e => { if (e.target.id !== "bSalvar") $("eSobre").hidden = true; }));
+
+// ---------- Perfil
+function perfil() {
+  $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
+  const d = P.dias_corrida.map(x => DIAS[x - 1]);
+  $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
+  $("pRel").textContent = RELOGIOS[P.relogio] || "Não informado"; $("ok").hidden = true;
+  tela("tPerfil");
+}
+function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
+$("bEdita").onclick = () => sobre();
+$("bRelata").onclick = () => { $("rTxt").value = ""; tela("tRelato"); };
+$("bApaga").onclick = () => tela("tApaga");
+document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => perfil());
+$("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
+  const texto = $("rTxt").value.trim();
+  if (texto.length < 3) throw aviso("Escreva o que aconteceu.");
+  certo(await sb.from("relatos").insert({ texto, tela: "conta", versao: VERSAO }));
+  perfil(); avisa("Recebido. Obrigado por avisar.");
+});
+$("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
+  const tudo = { baixado_em: new Date().toISOString(), email: dono.email };
+  for (const t of ["perfis", "objetivos", "treinos", "corridas", "revisoes", "relatos"]) {
+    tudo[t] = [];
+    for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(tudo, null, 2)], { type: "application/json" })); a.download = "metric-run-meus-dados.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa("Arquivo baixado.");
+});
+$("bSai").onclick = () => faz($("bSai"), "ePerfil", async () => { await sb.auth.signOut({ scope: "local" }); await abre(); });
+$("bApaga2").onclick = () => faz($("bApaga2"), "eApaga", async () => {
+  certo(await sb.rpc("excluir_minha_conta")); await sb.auth.signOut({ scope: "local" });
+  await abre();
+});
+abre();
+</script>
+</body>
+</html>
