@@ -62,9 +62,10 @@
   }
 
   function paraApp(b, hoje) {
-    const u = b.perfil.unidade, F = u === "mi" ? MI : 1, d = km => Number(km) / F, pace = c => ms(c.duracao_s / d(c.km));
+    const u = b.perfil.unidade, F = u === "mi" ? MI : 1, d = km => Number(km) / F, pace = c => Number(c.km) > 0.033 ? ms(c.duracao_s / d(c.km)) : "";
     const sobe = c => u === "mi" ? Math.round(Number(c.subida_m) * 3.28084) : 0;
-    const sinais = c => c.origem === "planilha" || c.origem === "manual" ? "" : c.carga == null ? "sem batimentos" : ["carga " + c.carga, c.deriva_pct != null && "deriva " + Number(c.deriva_pct).toFixed(1) + "%", c.forte_min > 0 && c.forte_min + " min forte", sobe(c) >= 30 && "subida " + sobe(c) + " ft"].filter(Boolean).join(", ");
+    const forte = c => c.forte_min != null ? Number(c.forte_min) : (c.zonas_min || []).slice(3).reduce((x, y) => x + Number(y), 0);
+    const sinais = c => c.origem === "planilha" || c.origem === "manual" ? "" : c.carga == null ? "sem batimentos" : ["carga " + c.carga, c.deriva_pct != null && "deriva " + Number(c.deriva_pct).toFixed(1) + "%", forte(c) > 0 && forte(c) + " min forte", sobe(c) >= 30 && "subida " + sobe(c) + " ft"].filter(Boolean).join(", ");
     const doTreino = {}; b.corridas.forEach(c => { if (c.treino && !(doTreino[c.treino] && Number(doTreino[c.treino].km) >= Number(c.km))) doTreino[c.treino] = c; });
     const treinos = b.treinos.map(t => {
       const c = doTreino[t.id];
@@ -82,7 +83,7 @@
     const br = x => String(x).replace(".", ",");
     const recordes = b.marcas.filter(m => m.tipo !== "forte").map(m => [m.nome, m.tempo_s ? rel(m.tempo_s) : br(c2(d(m.km))), m.quando || ""]);
     const r = b.revisao, tl = b.tela || {}, w = b.relogio, quando = iso => { const x = new Date(iso), n = k => ("0" + k).slice(-2); return n(x.getDate()) + "/" + n(x.getMonth() + 1) + " \u00e0s " + n(x.getHours()) + ":" + n(x.getMinutes()); };
-    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: tl.provas ? tl.provas.filter(p => p.dia >= hoje) : provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, volta: tl.volta ? (tl.volta.dia >= hoje ? tl.volta : null) : v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: tl.pedido ? (tl.pedido.dia > hoje ? tl.pedido : null) : pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, alvos: tl.alvos || (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: w && w.quando ? { igual: !!w.igual, quando: quando(w.quando) } : { igual: true, quando: "" } };
+    return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: tl.provas ? tl.provas.filter(p => p.dia >= hoje) : provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.texto } : null, livre: true, fcMax: Number(b.perfil.fc_max) || null, volta: tl.volta ? (tl.volta.dia >= hoje ? tl.volta : null) : v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: tl.pedido ? (tl.pedido.dia > hoje ? tl.pedido : null) : pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, alvos: tl.alvos || (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: w && w.quando ? { igual: !!w.igual, quando: quando(w.quando) } : { igual: true, quando: "" } };
   }
   G.DaConta = { lerPassos, textoPassos, paraApp, previsao, provas, daParaDesfazer, MI, seg, ms };
   if (typeof module !== "undefined") module.exports = G.DaConta;
