@@ -227,7 +227,7 @@ function leoDepois(t,T,c){const w=climaDe(c),at=atraso(w),quente=at>=2,tp=tipo(t
  if(/^(prova|teste de 10)/i.test(t.treino)){const MT=metaDe(t),ok=seg(t.tempo)<=seg(MT);
   return fim({selo:ok?"meta":"prova",cor:"ok",frase:ok?`Voc\u00ea fez em ${t.tempo}. A meta era ${MT}. Parab\u00e9ns!`:`Voc\u00ea fez em ${t.tempo}. A meta era ${MT}.`,bem:ok?"":"chegou ao fim do plano, e isso ningu\u00e9m tira.",prox:ok?"agora descanse e aproveite.":"descanse esta semana. Depois a gente olha os n\u00fameros com calma."})}
  if(ehProva(t)){const k=t.treino.split(",")[0],x=c?trecho(c,k):0,m=x&&marcas(k)[0];
-  return fim({selo:"prova",cor:"ok",frase:`Voc\u00ea completou a prova em ${t.tempo}, com pace de ${t.ritmo}${PORU}.`,bem:m&&x<=m.x?`foi o seu melhor tempo em ${k}. \u00c9 RP!`:"encarou uma prova no meio do plano. Isso ensina mais do que qualquer treino.",prox:"descanse bem antes do pr\u00f3ximo treino forte."})}
+  const mp=metaP(t),bateu=mp&&seg(t.tempo)<=mp;return fim({selo:"prova",cor:"ok",frase:`Voc\u00ea completou a prova em ${t.tempo}, com pace de ${t.ritmo}${PORU}.${mp?bateu?` A meta era ${mmss(mp)}. Parab\u00e9ns!`:` A meta era ${mmss(mp)}.`:""}`,bem:m&&x<=m.x?`foi o seu melhor tempo em ${k}. \u00c9 RP!`:"encarou uma prova no meio do plano. Isso ensina mais do que qualquer treino.",prox:"descanse bem antes do pr\u00f3ximo treino forte."})}
  let como="",bem="",prox="",maioria="",conta={},J=[],S=[];
  if(uma&&r){if(uma.lim)como=r<uma.lim-5?"rapido":"certo";
   else if(uma.a)como=r<uma.a-5?"rapido":r<=uma.b+5?"certo":leve?"certo":r/(1+at/100)<=uma.b+5?"calor":"lento";
@@ -405,7 +405,7 @@ function pTreinos(){
  const d=leoAntes(t)[1];
  $("tela").innerHTML=recado()+`<div class="dz">${AVATAR}<div><span class="sub">Leo, treinador virtual</span><p>${esc(d.charAt(0).toUpperCase()+d.slice(1))}</p></div></div>
  <div><h3 style="margin-bottom:8px">Passo a passo</h3>${etapasT(T,t)}</div>`+htmlHoras(t)
- +(ehProva(t)&&t.dia>=hoje()?`<button class="bt" style="width:100%" data-f="tiraProva" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Tirar a prova do plano"}</button>`:"")
+ +(ehProva(t)&&t.dia>=hoje()?`${D.metasProva?`<button class="ob" data-f="metaP" style="margin-bottom:10px"><span><b>${metaP(t)?"Meta: "+mmss(metaP(t)):"Sem meta de tempo"}</b><small>${metaP(t)?"pace de "+mmss(metaP(t)/milhasDe(kmP(t)))+PORU:"O pace \u00e9 o que voc\u00ea faria hoje."}</small></span><em>${metaP(t)?"Mudar":"Escolher"}</em></button>`:""}<button class="bt" style="width:100%" data-f="tiraProva" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Tirar a prova do plano"}</button>`:"")
  +(mexe(t)?`<div class="acoes"><button class="bt" data-f="mover">${ico("mover")}Mudar o dia</button>${D.paces?`<button class="bt" data-f="trocar">Trocar treino</button>`:""}</div>`.replace(">Trocar treino<",()=>">"+ico("trocar")+"Trocar treino<"):"")+voz()+relogio()}
 function voz(){return ""}
 function relogio(){return erroRede?`<div class="card rel">${ic.rel}<div><b>Sem internet</b><span class="sub">Mostrando os treinos salvos.</span></div><button class="at" data-f="atualiza">${ocupado?"...":"Atualizar"}</button></div>`:""}
@@ -469,6 +469,13 @@ function pMeta(){CM=daProva();const troca=D.prova.km&&!D.fora&&D.livre; /* livre
  folha(`<h2>Sua meta</h2>${troca?`<button class="ob" data-f="objetivo"><span><b>${esc(nomeA())}</b><small>${kmt(kmA())}, ${diaDe(D.prova.dia).toLowerCase()} ${curto(D.prova.dia)}</small></span><em>Trocar</em></button>`:""}
  ${escolheMeta()}<p class="sub" style="margin:0">Mudam ${ehTeste()?"o teste e os treinos no pace dele":"a prova e os treinos no pace dela"}. Os outros continuam no pace do que voc\u00ea corre hoje.</p>
  <button class="bt p" data-f="salvaMeta" ${ocupado||Mt===seg(D.prova.meta)?"disabled":""}>${ocupado?"Salvando...":"Salvar meta"}</button><button class="bt" data-f="fecha">Cancelar</button>`)}
+/* ---- meta de tempo de uma prova no meio do plano: muda so o dia dela ---- */
+let MP=null;
+const metaP=t=>ehProva(t)&&(D.metasProva||{})[t.dia]||0,kmP=t=>Number(t.treino.split(" km")[0].replace(",",".")),cmP=(km,dia)=>{const p=prevKm(km);return{prev:p,min:Math.ceil(p*.9/15)*15,max:Math.floor(p*1.2/15)*15,km,dia,tela:pMetaP}};
+function abreMetaP(o){MP=o;CM=cmP(o.km,o.dia);Mt=o.meta||Math.min(CM.max,Math.max(CM.min,q15(CM.prev)));MP.era=Mt;pMetaP()}
+function pMetaP(){const o=MP;CM=cmP(o.km,o.dia);folha(`<div><h2 style="margin:0">Em quanto tempo quer fazer?</h2><div class="sub">${esc(o.nome)}, ${kmt(o.km)}, ${curto(o.dia)}</div></div>
+  ${escolheMeta()}<p class="sub" style="margin:0">Muda s\u00f3 o pace desta prova. Os outros treinos continuam mirando o seu objetivo.</p>
+  <button class="bt p" data-f="salvaMetaP" ${ocupado||(!o.nova&&Mt===o.meta)?"disabled":""}>${ocupado?"Salvando...":o.nova?"Colocar no plano":"Salvar meta"}</button><button class="bt" data-f="${o.nova?"folhaProva":"fecha"}" ${ocupado?"disabled":""}>${o.nova?"Voltar":"Cancelar"}</button>`)}
 /* ---- objetivo: uma prova da lista, ou so distancia e data. Sem prova, o plano marca um teste no dia */
 let PL=null,OB=null; /* PL: o objetivo sem prova que esta sendo montado, no formato de uma prova da lista */
 const provaPP=()=>PL||D.provas[PP];
@@ -825,6 +832,9 @@ document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(
  else if(d.f==="cancelaPedido"){b.disabled=true;b.textContent="Salvando...";envia({acao:"cancelaProva"},()=>{fecha();avisa("Pedido cancelado.")})}
  else if(d.f==="querVoltar")pVolta();else if(d.f==="voltaAlvo"){envia({acao:"voltaProva"},()=>{fecha();SP=null;sel=null;scrollTo(0,0);salvo("Plano de antes de volta.")});pVolta()}
  else if(d.f==="buscaFora")buscaFora();else if(d.f==="verBadges")pBadges();else if(d.f==="semAtual"){SP=null;pinta();scrollTo(0,0)}else if(d.f==="viRecado"){viRecado();pinta()}else if(d.f==="verSemana"){viRecado();aba="plano";pinta();scrollTo(0,0)}else if(d.f==="cadProva")pCadProva();else if(d.f==="salvaProva")salvaProva();else if(d.f==="siteProva")App.abrir(D.provas[PP].link)
+ else if(d.f==="poeProva"&&D.metasProva){const p=D.provas[PP];abreMetaP({nova:true,dia:p.dia,nome:p.nome,km:DP})}
+ else if(d.f==="metaP"){const t=treino(sel);abreMetaP({dia:t.dia,nome:t.treino.replace(/^[^,]*, /,""),km:kmP(t),meta:metaP(t)})}
+ else if(d.f==="salvaMetaP"){const o=MP,mudou=Mt!==o.era;envia(o.nova?{acao:"prova",dia:o.dia,nome:o.nome,dist:o.km,...(mudou?{meta:Mt}:{})}:{acao:"metaProva",dia:o.dia,meta:Mt},()=>{sel=o.dia;aba="treinos";fecha();avisa((o.nova?"Prova no plano.":"Meta mudada.")+" Abra o app no rel\u00f3gio para ele pegar.")});pMetaP()}
  else if(d.f==="poeProva"){const p=D.provas[PP];envia({acao:"prova",dia:p.dia,nome:p.nome,dist:DP},()=>{sel=p.dia;aba="treinos";fecha();salvo("Prova no plano.")});pProva(PP)}
  else if(d.f==="tiraProva"){envia({acao:"tiraProva",dia:sel},()=>{if(!treino(sel)){const s=naSemana(sel).filter(t=>!feito(t)).sort((a,b)=>Math.abs(dias(a.dia,sel))-Math.abs(dias(b.dia,sel)))[0];if(s)sel=s.dia}salvo("Prova fora do plano. O treino antigo voltou.")});pinta()}
  else if(d.f==="apagaProva"){const p=D.provas[PP];envia({acao:"apagaProva",dia:p.dia,nome:p.nome},()=>{fecha();avisa("Prova apagada da lista.")});pProva(PP)}
