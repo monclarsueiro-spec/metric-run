@@ -600,8 +600,8 @@ function menosMais(t,mais1){let nome=t.treino,p=t.passos,m=p.match(/(\d+) reps o
  else{const v=+(nome.match(/(\d+) min$/)||[])[1],pro=/progressivo/.test(nome),z=pro?v/3:v,w=mais1?Math.ceil(z*1.2):Math.floor(z*.75);if(!v||w<(pro?3:4)||w===z)return null;let q=0;p=p.replace(/(^|\n)(\d+)s /g,(x,y,s)=>+s===z*60?(q++,y+w*60+"s "):x);if(q!==(pro?3:1))return null;nome=nome.replace(/\d+ min$/,(pro?3*w:w)+" min")}
  return{t:nome,p,m:arr(plano1(passos(p)).reduce((a,x)=>a+(x.tipo==="Descansar"?0:x.m/MI||x.s/(x.a||x.lim*1.05||720)),0))}}
 /** No maximo 4 opcoes, cada uma dizendo o que muda. A pessoa nao monta treino: escolhe entre leve, curto, parecido, longo ou puxado. */
-function opcoes(){const g=original(),O=sugere();return g?[{r:"Voltar ao treino do plano",o:g},...O.filter(x=>x.o.t!==g.t)]:O}
-function sugere(){const t=treino(sel),k=tipo(t.treino)[1],d=t.planejado,L=limites(),O=[],poe=(r,o)=>{if(o&&o.t!==t.treino&&!O.some(x=>x.o.t===o.t))O.push({r,o})},ok=x=>x<=L.teto+.001,FT=/^(tiro|tempo|ritmo|fartlek|long)/i,
+function opcoes(){const g=original(),O=outrosTreinos();return g?[{r:"Voltar ao treino do plano",o:g},...O.filter(x=>x.o.t!==g.t)]:O}
+function outrosTreinos(){const t=treino(sel),k=tipo(t.treino)[1],d=t.planejado,L=limites(),O=[],poe=(r,o)=>{if(o&&o.t!==t.treino&&!O.some(x=>x.o.t===o.t))O.push({r,o})},ok=x=>x<=L.teto+.001,FT=/^(tiro|tempo|ritmo|fartlek|long)/i,
   colado=[-1,1].some(i=>{const x=treino(mais(sel,i));return x&&FT.test(x.treino)}),anda=/caminhada/.test(t.treino)&&t.passos.match(/^(\d+) reps of:/);
  if(anda){const q=+anda[1],f=n=>({t:t.treino.replace(/\d+ min$/,Math.round(dura(passos(t.passos))/60/q*n)+" min"),m:arr(d*n/q),p:t.passos.replace(/^\d+/,n)});if(q>2)poe("Mais curto",f(q-1));poe("Mais longo",f(q+1));return O}
  if(k==="Regenerativo"||k==="Rodagem"||k==="Long\u00e3o"||k==="Corrida"){const e=k==="Corrida"?"Rodagem":k,c=arr(d*.75),l=Math.max(d+PQ,arr(d*1.1));
