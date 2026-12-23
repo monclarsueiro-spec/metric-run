@@ -210,7 +210,7 @@ async function abre() {
   if (!P) { await sai(); return abre(); } // conta apagada em outro aparelho
   if (!P.termos_em) return sobre();
   if (CODIGO) return tela("tLiga");
-  if (entrouAgora) { entrouAgora = false; const n = await sb.from("treinos").select("id", { count: "exact", head: true }); if (n.count) { location.href = "plano.html"; return; } }
+  if (entrouAgora) { entrouAgora = false; const n = await sb.from("treinos").select("id", { count: "exact", head: true }); if (n.count) { location.href = pagina(); return; } }
   perfil();
 }
 
@@ -253,26 +253,27 @@ $("bVolta").onclick = () => perfil();
 
 // ---------- As 7 perguntas que montam o plano
 const RESP = "metric-run-respostas", SEM = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], LS = ["S", "T", "Q", "Q", "S", "S", "D"];
+const pagina = () => P && P.unidade === "km" ? "plano_km.html" : "plano.html";
 let Q = null, qi = 0, pronto = null;
 const relS = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + s % 60).slice(-2); };
 const lerT = t => /^\d{1,2}(:[0-5]\d){1,2}$/.test(t) ? t.split(":").reduce((x, y) => x * 60 + Number(y), 0) : null;
 const opc = (k, L, cls) => `<div class="ops ${cls || ""}" role="group">${L.map(([v, t, s]) => `<button class="op" type="button" data-q="${k}" data-qv="${v}" aria-pressed="${Array.isArray(Q[k]) ? Q[k].includes(+v) : String(Q[k]) === String(v)}"${/^dias|ocup/.test(k) ? ` aria-label="${SEM[v - 1]}"` : ""}>${t}${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>`;
 const sems = k => opc(k, LS.map((l, i) => [i + 1, l])), leg = (t, h) => `<div><p class="sub" style="margin-bottom:6px">${t}</p>${h}</div>`, inp = (k, t, x) => `<div><label class="r" for="q_${k}">${t}</label><input class="campo" id="q_${k}" data-qi="${k}" ${x}></div>`, MINS = [[30, "30"], [45, "45"], [60, "60"], [90, "90"]];
 const PERG = [
-  { t: "Qual é o seu objetivo?", s: "Escolha a distância. Dá para mudar depois.", h: () => opc("km", [["5", "5 km"], ["10", "10 km"], ["21.1", "21 km"]]) + inp("meta", "Meta de tempo (se tiver)", `inputmode="text" maxlength="8" placeholder="${{ 5: "25:00", 10: "55:00" }[Q.km] || "2:00:00"}"`) + inp("dia", "Data da prova (se tiver)", `type="date"`) + (Q.km !== "21.1" ? leg("E depois disso?", opc("depois", [["", "Ainda não sei"], Q.km === "5" ? ["10", "Subir para 10 km"] : ["21.1", "Subir para 21 km"]], "dd")) : ""),
-    c() { if (!Q.km) throw aviso("Escolha a distância."); if (Q.meta && !lerT(Q.meta)) throw aviso("Escreva a meta assim: 25:00, ou 1:55:00."); } },
-  { t: "Como você corre hoje?", s: "Serve para calcular o pace de cada treino. A corrida pode ser na esteira.", h: () => opc("nivel", [["iniciante", "Estou começando"], ["intermediario", "Corro toda semana"], ["avancado", "Treino forte"]], "v") + `<div class="dois">${inp("rd", "Corrida recente (mi)", `inputmode="decimal" maxlength="6" placeholder="3,1"`)}${inp("rt", "Tempo", `inputmode="text" maxlength="8" placeholder="29:40"`)}</div><p class="aviso sub">5 km são 3,1 milhas. Use seu melhor tempo do último mês. Se não tiver, deixe em branco: eu começo por uma estimativa.</p>`,
-    c() { if (!Q.nivel) throw aviso("Diga como você corre hoje."); if (Q.rd || Q.rt) { const m = Number(String(Q.rd).replace(",", ".")), s = lerT(Q.rt); if (!s) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30."); if (!(m >= 0.7 && m <= 27)) throw aviso("Confira a distância da corrida recente."); if (s / (m * KM) < 150 || s / (m * KM) > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal."); } } },
+  { t: "Qual é o seu objetivo?", s: "Escolha a distância. Dá para mudar depois.", h: () => leg("Quero ver meus treinos em", opc("un", [["km", "Quilômetros"], ["mi", "Milhas"]])) + leg("Meu objetivo", opc("km", [["5", "5 km"], ["10", "10 km"], ["21.1", "21 km"]])) + inp("meta", "Meta de tempo (se tiver)", `inputmode="text" maxlength="8" placeholder="${{ 5: "25:00", 10: "55:00" }[Q.km] || "2:00:00"}"`) + inp("dia", "Data da prova (se tiver)", `type="date"`) + (Q.km !== "21.1" ? leg("E depois disso?", opc("depois", [["", "Ainda não sei"], Q.km === "5" ? ["10", "Subir para 10 km"] : ["21.1", "Subir para 21 km"]], "dd")) : ""),
+    c() { if (!Q.un) throw aviso("Escolha quilômetros ou milhas."); if (!Q.km) throw aviso("Escolha a distância."); if (Q.meta && !lerT(Q.meta)) throw aviso("Escreva a meta assim: 25:00, ou 1:55:00."); } },
+  { t: "Como você corre hoje?", s: "Serve para calcular o pace de cada treino. A corrida pode ser na esteira.", h: () => opc("nivel", [["iniciante", "Estou começando"], ["intermediario", "Corro toda semana"], ["avancado", "Treino forte"]], "v") + `<div class="dois">${inp("rd", Q.un === "km" ? "Corrida recente (km)" : "Corrida recente (mi)", `inputmode="decimal" maxlength="6" placeholder="${Q.un === "km" ? "5" : "3,1"}"`)}${inp("rt", "Tempo", `inputmode="text" maxlength="8" placeholder="29:40"`)}</div><p class="aviso sub">${Q.un === "km" ? "" : "5 km são 3,1 milhas. "}Use seu melhor tempo do último mês. Se não tiver, deixe em branco: eu começo por uma estimativa.</p>`,
+    c() { if (!Q.nivel) throw aviso("Diga como você corre hoje."); if (Q.rd || Q.rt) { const m = Number(String(Q.rd).replace(",", ".")), s = lerT(Q.rt), F = Q.un === "km" ? 1 : KM; if (!s) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30."); if (!(m * F >= 1 && m * F <= 45)) throw aviso("Confira a distância da corrida recente."); if (s / (m * F) < 150 || s / (m * F) > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal."); } } },
   { t: "Quando você pode correr?", s: "Três ou quatro dias funcionam bem para a maioria.", h: () => sems("dias") + leg("Tempo máximo por treino, de segunda a sexta (minutos)", opc("minSemana", MINS)) + leg("No fim de semana (minutos)", opc("minFds", MINS.concat([[120, "120"]]))) + `<p class="aviso sub">O longão fica no dia com mais tempo.</p>`,
     c() { if (Q.dias.length < 2) throw aviso("Escolha pelo menos dois dias para correr."); if (Q.dias.length > 6) throw aviso("Deixe pelo menos um dia sem corrida."); if (Q.km === "21.1" && Math.max(...Q.dias.map(d => +(d > 5 ? Q.minFds : Q.minSemana))) < 90) throw aviso("Para os 21 km, você precisa de um dia com pelo menos 90 minutos."); } },
-  { t: "Onde você corre?", s: "Muda o formato do treino.", h: () => opc("onde", [["rua", "Na rua", "Por distância e pace, com GPS."], ["esteira", "Na esteira", "Por tempo e velocidade (mph), para ajustar no painel."], ["dois", "Nos dois", "Longão na rua, os outros na esteira. Dá para trocar em cada dia."]], "v"), c() { if (!Q.onde) throw aviso("Escolha uma opção."); } },
-  { t: "Como você gosta de treinar?", s: "Todo plano tem dias leves e dias fortes. Isso muda como são os dias fortes.", h: () => opc("estilo", [["constante", "Ritmo constante", "Corrida contínua mais forte, progressivos e blocos longos, como 3 x 1 milha."], ["variado", "Variado, com tiros", "Tiros rápidos com descanso, como 6 x 400 m."], ["misto", "Tanto faz", "O plano mistura os dois."]], "v"), c() { if (!Q.estilo) throw aviso("Escolha uma opção."); } },
+  { t: "Onde você corre?", s: "Muda o formato do treino.", h: () => opc("onde", [["rua", "Na rua", "Por distância e pace, com GPS."], ["esteira", "Na esteira", `Por tempo e velocidade (${Q.un === "km" ? "km/h" : "mph"}), para ajustar no painel.`], ["dois", "Nos dois", "Longão na rua, os outros na esteira. Dá para trocar em cada dia."]], "v"), c() { if (!Q.onde) throw aviso("Escolha uma opção."); } },
+  { t: "Como você gosta de treinar?", s: "Todo plano tem dias leves e dias fortes. Isso muda como são os dias fortes.", h: () => opc("estilo", [["constante", "Ritmo constante", `Corrida contínua mais forte, progressivos e blocos longos, como 3 x ${Q.un === "km" ? "1,5 km" : "1 milha"}.`], ["variado", "Variado, com tiros", "Tiros rápidos com descanso, como 6 x 400 m."], ["misto", "Tanto faz", "O plano mistura os dois."]], "v"), c() { if (!Q.estilo) throw aviso("Escolha uma opção."); } },
   { t: "Faz outro esporte?", s: "O dia forte não cai no dia seguinte a ele, sempre que der.", h: () => opc("outro", [["", "Nenhum"], ["academia", "Academia"], ["luta", "Luta"], ["bike", "Bike"], ["natação", "Natação"], ["outro esporte", "Outro"]], "q") + (Q.outro ? leg("Em quais dias?", sems("ocupados")) : ""), c() { if (Q.outro && !Q.ocupados.length) throw aviso("Marque os dias do outro esporte."); } },
-  { t: "Últimos detalhes", s: "", h: () => leg("Está voltando de uma pausa?", opc("pausa", [["1", "Sim"], ["", "Não"]])) + leg("Qual relógio você usa?", opc("relogio", [["wearos", "Galaxy Watch"], ["apple", "Apple Watch"], ["garmin", "Garmin"], ["coros", "COROS"], ["outro", "Outro"], ["nenhum", "Nenhum"]], "dd")) + `<p class="aviso sub">O plano sai em milhas. Em quilômetros, ainda não está pronto.</p>`, c() { if (!Q.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”."); } }
+  { t: "Últimos detalhes", s: "", h: () => leg("Está voltando de uma pausa?", opc("pausa", [["1", "Sim"], ["", "Não"]])) + leg("Qual relógio você usa?", opc("relogio", [["wearos", "Galaxy Watch"], ["apple", "Apple Watch"], ["garmin", "Garmin"], ["coros", "COROS"], ["outro", "Outro"], ["nenhum", "Nenhum"]], "dd")), c() { if (!Q.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”."); } }
 ];
 async function perguntas() {
   let g = null; try { g = JSON.parse(localStorage.getItem(RESP) || "null"); } catch (e) {}
-  Q = { km: "", meta: "", dia: "", depois: "", nivel: P.nivel || "", rd: "", rt: "", dias: [...P.dias_corrida], minSemana: String(P.min_semana || 45), minFds: String(P.min_fds || 60), onde: P.onde || "", estilo: P.estilo || "", outro: P.outro_treino || "", ocupados: [...(P.dias_ocupados || [])], pausa: "", relogio: P.relogio || "", ...(g && g.dono === dono.id ? g.q : {}) };
+  Q = { un: P.estilo ? P.unidade : "", km: "", meta: "", dia: "", depois: "", nivel: P.nivel || "", rd: "", rt: "", dias: [...P.dias_corrida], minSemana: String(P.min_semana || 45), minFds: String(P.min_fds || 60), onde: P.onde || "", estilo: P.estilo || "", outro: P.outro_treino || "", ocupados: [...(P.dias_ocupados || [])], pausa: "", relogio: P.relogio || "", ...(g && g.dono === dono.id ? g.q : {}) };
   if (Q.dia && Q.dia <= new Date().toISOString().slice(0, 10)) Q.dia = "";
   qi = 0; pronto = null; tela("tPerg"); pinta();
 }
@@ -282,15 +283,15 @@ function pinta(foco = true) {
   else { const p = PERG[qi]; $("qP").innerHTML = PERG.map((x, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join(""); $("qT").textContent = p.t; $("qS").textContent = p.s; $("qC").innerHTML = p.h(); document.querySelectorAll("[data-qi]").forEach(e => { e.value = Q[e.dataset.qi] || ""; if (e.type === "date") { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); e.min = d(21); e.max = d(154); } }); }
   if (foco) { scrollTo(0, 0); $("qT").focus({ preventScroll: true }); }
 }
-$("qC").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const k = b.dataset.q, v = b.dataset.qv; if (Array.isArray(Q[k])) Q[k] = Q[k].includes(+v) ? Q[k].filter(x => x !== +v) : [...Q[k], +v].sort(); else { Q[k] = v; if (k === "km") Q.depois = ""; } pinta(false); const n = document.querySelector(`[data-q="${k}"][data-qv="${v}"]`); if (n) n.focus({ preventScroll: true }); });
+$("qC").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const k = b.dataset.q, v = b.dataset.qv; if (k === "un" && Q.un !== v) Q.rd = Q.rt = ""; if (Array.isArray(Q[k])) Q[k] = Q[k].includes(+v) ? Q[k].filter(x => x !== +v) : [...Q[k], +v].sort(); else { Q[k] = v; if (k === "km") Q.depois = ""; } pinta(false); const n = document.querySelector(`[data-q="${k}"][data-qv="${v}"]`); if (n) n.focus({ preventScroll: true }); });
 $("qC").addEventListener("input", e => { const k = e.target.dataset.qi; if (k) { Q[k] = e.target.value.trim(); $("ePerg").hidden = true; } });
 $("bAntes").onclick = () => { if (ocupado) return; if (pronto) { pronto = null; qi = 0; pinta(); } else if (qi) { qi--; pinta(); } else perfil(); };
 const limpaH = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 $("bSegue").onclick = () => faz($("bSegue"), "ePerg", async () => {
-  if (pronto) { location.href = "plano.html"; return; }
+  if (pronto) { location.href = pagina(); return; }
   PERG[qi].c(); if (qi < PERG.length - 1) { qi++; pinta(); return; }
   try { localStorage.setItem(RESP, JSON.stringify({ dono: dono.id, q: Q })); } catch (e) {}
-  const m = Number(String(Q.rd).replace(",", ".")), pedido = { acao: "montar", unidade: "mi", km: +Q.km, meta: Q.meta ? lerT(Q.meta) : null, dia: Q.dia ? Q.dia.replace(/-/g, "") : null, depois: Q.depois ? +Q.depois : null, nivel: Q.nivel, ref: Q.rd ? { km: Math.abs(m - 3.1) < 0.02 ? 5 : Math.abs(m - 6.2) < 0.03 ? 10 : Math.round(m * KM * 1000) / 1000, s: lerT(Q.rt) } : null, dias: Q.dias, minSemana: +Q.minSemana, minFds: +Q.minFds, onde: Q.onde, estilo: Q.estilo, outro: Q.outro, ocupados: Q.outro ? Q.ocupados : [], pausa: !!Q.pausa, relogio: Q.relogio };
+  const m = Number(String(Q.rd).replace(",", ".")), pedido = { acao: "montar", unidade: Q.un, km: +Q.km, meta: Q.meta ? lerT(Q.meta) : null, dia: Q.dia ? Q.dia.replace(/-/g, "") : null, depois: Q.depois ? +Q.depois : null, nivel: Q.nivel, ref: Q.rd ? { km: Q.un === "km" ? Math.round(m * 1000) / 1000 : Math.abs(m - 3.1) < 0.02 ? 5 : Math.abs(m - 6.2) < 0.03 ? 10 : Math.round(m * KM * 1000) / 1000, s: lerT(Q.rt) } : null, dias: Q.dias, minSemana: +Q.minSemana, minFds: +Q.minFds, onde: Q.onde, estilo: Q.estilo, outro: Q.outro, ocupados: Q.outro ? Q.ocupados : [], pausa: !!Q.pausa, relogio: Q.relogio };
   $("bSegue").textContent = "Montando…";
   let r; try { const { data, error } = await sb.functions.invoke("plano", { body: { pedido, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone } }); r = error ? error.context && error.context.json ? await error.context.json() : { erro: "Sem internet agora. Tente de novo." } : data; } finally { $("bSegue").textContent = "Montar meu plano"; }
   if (!r || r.erro || !r.estado) throw aviso(r && r.erro || "Não deu certo. Tente de novo em um minuto.");
@@ -309,7 +310,7 @@ $("bDesliga").onclick = () => faz($("bDesliga"), "ePerfil", async () => { certo(
 function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
   const d = P.dias_corrida.map(x => DIAS[x - 1]);
-  $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
+  $("aPlano").href = pagina(); $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Quilômetros") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
   $("ok").hidden = true; relogios();
   tela("tPerfil");
   $("lPlan").hidden = true;
@@ -368,7 +369,7 @@ $("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
   perfil(); avisa(q.nome + " conectado. Em alguns segundos os treinos aparecem nele.");
 });
 // Botao de voltar do Android: true quando a tela ja tratou
-window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if (!$("tPerg").hidden) { $("bAntes").click(); return true; } if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = "plano.html"; return true; } return false; };
+window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if (!$("tPerg").hidden) { $("bAntes").click(); return true; } if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = pagina(); return true; } return false; };
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
 $("bRelata").onclick = () => { $("rTxt").value = ""; tela("tRelato"); };

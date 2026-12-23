@@ -10,10 +10,11 @@
   function etapa(l) {
     let m;
     if (m = l.match(/^(\d+)s walking rest$/)) return [{ t: "pausa", s: +m[1] }];
-    if (m = l.match(/^([\d.]+)mi race at (\d+:\d\d)-(\d+:\d\d)\/mi$/)) return [{ t: "prova", d: +m[1], p: [seg(m[2]), seg(m[3])] }];
-    for (const [f, t] of TIPOS) if (m = l.match(new RegExp("^([\\d.]+)(mi|s) " + f + " \\((?:no faster than (\\d+:\\d\\d)/mi|or slower!)\\)$"))) { const o = { t }; o[m[2] === "mi" ? "d" : "s"] = +m[1]; if (m[3]) o.lim = seg(m[3]); return [o]; }
-    if (m = l.match(/^([\d.]+)(mi|s) at (\d+:\d\d)\/mi \((\d+:\d\d)-(\d+:\d\d)\/mi\)(?:, (\d+)s walking rest)?$/)) {
-      const o = { t: "ritmo", a: seg(m[3]), p: [seg(m[4]), seg(m[5])] }; o[m[2] === "mi" ? "d" : "s"] = +m[1];
+    if (m = l.match(/^(.+ conversational pace \(.+\)), (\d+)s walking rest$/)) return etapa(m[1]).concat({ t: "pausa", s: +m[2] });
+    if (m = l.match(/^([\d.]+)(?:mi|km) race at (\d+:\d\d)-(\d+:\d\d)\/(?:mi|km)$/)) return [{ t: "prova", d: +m[1], p: [seg(m[2]), seg(m[3])] }];
+    for (const [f, t] of TIPOS) if (m = l.match(new RegExp("^([\\d.]+)(mi|km|s) " + f + " \\((?:no faster than (\\d+:\\d\\d)/(?:mi|km)|(\\d+:\\d\\d)-(\\d+:\\d\\d)/(?:mi|km)|or slower!)\\)$"))) { const o = { t }; o[m[2] === "s" ? "s" : "d"] = +m[1]; if (m[3]) o.lim = seg(m[3]); if (m[4]) o.p = [seg(m[4]), seg(m[5])]; return [o]; }
+    if (m = l.match(/^([\d.]+)(mi|km|s) at (\d+:\d\d)\/(?:mi|km) \((\d+:\d\d)-(\d+:\d\d)\/(?:mi|km)\)(?:, (\d+)s walking rest)?$/)) {
+      const o = { t: "ritmo", a: seg(m[3]), p: [seg(m[4]), seg(m[5])] }; o[m[2] === "s" ? "s" : "d"] = +m[1];
       return m[6] ? [o, { t: "pausa", s: +m[6] }] : [o];
     }
     throw new Error("Passo desconhecido: " + l);
@@ -25,19 +26,19 @@
       if (m) e.push({ x: +m[1], e: l.slice(1).flatMap(z => { if (!z.startsWith("\u2022 ")) throw new Error("Passo desconhecido: " + z); return etapa(z.slice(2)); }) });
       else l.forEach(z => e.push(...etapa(z)));
     });
-    return { u: "mi", e };
+    return { u: /\d\/km\b|\dkm /.test(txt) ? "km" : "mi", e };
   }
-  function umPasso(o) {
+  function umPasso(o, u) {
     if (o.t === "pausa") return o.s + "s walking rest";
-    if (o.t === "prova") return o.d + "mi race at " + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi";
+    if (o.t === "prova") return o.d + u + " race at " + ms(o.p[0]) + "-" + ms(o.p[1]) + "/" + u;
     const f = TIPOS.find(x => x[1] === o.t);
-    if (f) return (o.d ? o.d + "mi " : o.s + "s ") + f[0] + (o.lim ? " (no faster than " + ms(o.lim) + "/mi)" : " (or slower!)");
-    return (o.d ? o.d + "mi" : o.s + "s") + " at " + ms(o.a) + "/mi (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/mi)";
+    if (f) return (o.d ? o.d + u + " " : o.s + "s ") + f[0] + (o.p ? " (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/" + u + ")" : o.lim ? " (no faster than " + ms(o.lim) + "/" + u + ")" : " (or slower!)");
+    return (o.d ? o.d + u : o.s + "s") + " at " + ms(o.a) + "/" + u + " (" + ms(o.p[0]) + "-" + ms(o.p[1]) + "/" + u + ")";
   }
   const textoPassos = p => p.texto != null ? p.texto : p.e.map(o => {
-    if (!o.x) return umPasso(o);
+    const u = p.u || "mi"; if (!o.x) return umPasso(o, u);
     const l = [];
-    o.e.forEach(z => { if (z.t === "pausa" && l.length) l[l.length - 1] += ", " + umPasso(z); else l.push("\u2022 " + umPasso(z)); });
+    o.e.forEach(z => { if (z.t === "pausa" && l.length) l[l.length - 1] += ", " + umPasso(z, u); else l.push("\u2022 " + umPasso(z, u)); });
     return o.x + " reps of:\n" + l.join("\n");
   }).join("\n\n");
 

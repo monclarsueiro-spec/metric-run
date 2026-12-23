@@ -85,7 +85,7 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 </style></head><body><div class="tst" id="barra" hidden><span id="faixa"></span><button id="real" type="button" hidden>Voltar ao real</button></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=10"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=11"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -803,6 +803,7 @@ function mostra(previa){const d=DaConta.paraApp(ensaio?{...E,...ensaio}:E,hoje()
 async function daConta(){
  const {data:{session},error:er}=await sb.auth.getSession();if(!session){if(er&&!/refresh token|session.*missing/i.test(er.message))throw er;location.replace("./");return null}
  const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em){location.replace("./");return null}
+ if(e.perfil.unidade!==ABR){location.replace(e.perfil.unidade==="km"?"plano_km.html":"plano.html");return null}
  E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);if(E.ponte)confere();return mostra()}
 /* Quem tem planilha: de vez em quando, pergunta se algo mudou direto nela (a revisao de domingo, por exemplo). */
 let conferiu=0;
