@@ -300,7 +300,7 @@ function analise(X){const {t,T,c,w,at,quente,tp,r,D1,fo,falta,uma,leve,como,cont
  /* o que melhorar e o que fazer */
  if(como==="rapido"){if(uma){const teto=uma.lim||uma.a;M.unshift(`Saiu mais r\u00e1pido que o pedido: ${t.ritmo}${PORU}, e era para ser ${uma.lim?mmss(teto)+" ou mais devagar":"entre "+mmss(uma.a)+" e "+mmss(uma.b)}.`);if(!forcou)A.push(facil?`${ondeE}, comece em ${mmss(Math.max(pxLim,uma.lim||uma.b))}${PORU} ou mais devagar. O dia leve descansa as pernas para os treinos fortes.`:`Comece em ${mmss(uma.b)}${PORU} e s\u00f3 acelere na segunda metade.`)}
   else{const v=J.filter(j=>j.p<j.x.a-5).length;M.unshift(`${v===J.length?"Todos os "+v:v+" dos "+J.length} ${qual} sa\u00edram mais r\u00e1pidos que o pedido.`);A.push(`Segure os primeiros ${nome}s no pace mais lento da faixa. Repetir o mesmo pace vale mais que acelerar.`)}}
- if(falta)M.push(`Faltaram ${n(t.planejado-t.feito)} ${ABR} ${kmU()?`dos ${n(t.planejado)} planejados`:`das ${n(t.planejado)} planejadas`}.`);
+ if(falta)M.push(`${t.planejado-t.feito<1.95?"Faltou":"Faltaram"} ${n(t.planejado-t.feito)} ${ABR} ${kmU()?`dos ${n(t.planejado)} planejados`:`das ${n(t.planejado)} planejadas`}.`);
  if(forcou){M.push(`${fo} dos ${Math.round(min)} minutos foram de esfor\u00e7o forte. Em treino leve, a maior parte deve ser confort\u00e1vel.`);
   const alvo=em5(Math.max(r+(kmU()?10:15),pxLim,como==="rapido"?uma.lim||uma.b||0:0));A.unshift(`${ondeE}, comece em ${mmss(alvo)}${PORU} ou mais devagar. Se n\u00e3o conseguir conversar, diminua ou caminhe 1 min.`)}
  if(D1!==null&&D1>8)M.push(`O cora\u00e7\u00e3o subiu ${Math.round(D1)}% em rela\u00e7\u00e3o ao pace na segunda metade.`+(quente?" O calor explica uma parte.":""));
