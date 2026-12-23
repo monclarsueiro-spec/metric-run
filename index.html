@@ -740,7 +740,7 @@ addEventListener("hashchange",()=>location.reload());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
 let depois=null,relogioAviso=0;
 function avisa(t){$("aviso").textContent=t;$("aviso").hidden=false;clearTimeout(relogioAviso);relogioAviso=setTimeout(()=>$("aviso").hidden=true,8000)}
-const salvo=t=>avisa(t+(D.enviado===false?" O rel\u00f3gio recebe em at\u00e9 2 horas.":" Vai correr j\u00e1? Abra o Companion e confira o treino no rel\u00f3gio."))
+const salvo=t=>avisa(t+(D.enviado===false?" O rel\u00f3gio recebe em at\u00e9 30 minutos.":" Vai correr j\u00e1? Abra o Companion e confira o treino no rel\u00f3gio."))
 function atualiza(){buscaClima();if(ocupado)return;ocupado=true;App.buscar()}
 let falhou=null;
 function envia(o,f){ocupado=true;depois=f;App.enviar(JSON.stringify(o))}
