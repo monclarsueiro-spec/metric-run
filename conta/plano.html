@@ -807,8 +807,15 @@ async function daConta(){
  const {data:{session},error:er}=await sb.auth.getSession();if(!session){if(er&&!/refresh token|session.*missing/i.test(er.message))throw er;location.replace("./");return null}
  const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em||!e.treinos.length){location.replace("./");return null}
  if(e.perfil.unidade!==ABR){location.replace(e.perfil.unidade==="km"?"plano_km.html":"plano.html");return null}
- E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);if(E.ponte)confere();return mostra()}
+ E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);if(E.ponte)confere();buscaCorrida();return mostra()}
 /* Quem tem planilha: de vez em quando, pergunta se algo mudou direto nela (a revisao de domingo, por exemplo). */
+/* Abriu o app depois de correr: busca a corrida na hora, sem esperar a volta de meia em meia hora. Enquanto o treino de hoje nao chega, repete a cada minuto, ate 5 vezes. */
+let buscou=0,vezesB=0;
+function buscaCorrida(){const c=E.calendario;if(!c||!c.ligado||c.erro==="chave"||Date.now()-buscou<6e4)return;if(Date.now()-buscou>6e5)vezesB=0;buscou=Date.now();vezesB++;
+ const usado=c.usado_em,falta=()=>{const t=treino(hoje());return !!t&&!t.feito};let n=0;
+ const outra=()=>{if(falta()&&vezesB<5)setTimeout(()=>{if(!document.hidden)buscaCorrida()},65e3)};
+ const olha=async()=>{if(document.hidden)return;const {data}=await sb.rpc("meu_estado");if(data&&data.calendario&&data.calendario.usado_em!==usado){const igual=x=>JSON.stringify([x.corridas,x.treinos]);if(!ocupado&&igual(data)!==igual(E)){E=data;receber(mostra(),true)}else if(!ocupado)E=data;outra();return}if(++n<7)setTimeout(()=>olha().catch(()=>{}),4e3);else outra()};
+ sb.rpc("sincronizar_intervals").then(()=>setTimeout(()=>olha().catch(()=>{}),4e3)).catch(()=>{})}
 let conferiu=0;
 function confere(){if(Date.now()-conferiu<6e5)return;conferiu=Date.now();const antes=JSON.stringify(E);
  sb.functions.invoke("plano",{body:{pedido:{acao:"confere"}}}).then(({data})=>{if(data&&data.estado&&!ocupado&&JSON.stringify(data.estado)!==antes){E=data.estado;receber(mostra(),true)}}).catch(()=>{})}
