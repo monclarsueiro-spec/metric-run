@@ -36,6 +36,7 @@ a{color:var(--verde);font-weight:600}
 .volta{min-height:44px;display:flex;align-items:center;margin:-12px 0 -8px;text-decoration:none}.passos{margin:0;padding-left:22px;display:grid;gap:8px}#cod{font-size:34px;letter-spacing:.18em;text-align:center;min-height:72px}
 .lista{border-bottom:1px solid var(--line)}
 .fim{margin-top:auto;display:grid;gap:10px}
+.anexo{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px}.anexo[hidden]{display:none}.anexo img{width:96px;height:128px;object-fit:cover;object-position:top;border-radius:8px;background:var(--line)}.anexo p{margin:4px 0 6px}.anexo button{color:var(--verde);font:inherit;font-weight:600;background:none;border:0;padding:8px 0;min-height:44px}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
 #gb{min-height:44px;display:flex;justify-content:center}
 .lk{min-height:44px;color:var(--verde);font-weight:600}
@@ -101,6 +102,8 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
 <section id="tRelato" hidden>
   <h1>Relatar um problema</h1>
   <div><label class="r" for="rTxt">O que aconteceu?</label><textarea class="campo" id="rTxt" maxlength="2000" placeholder="Conte o que você tocou e o que apareceu."></textarea></div>
+  <div><button class="bt" id="bFoto" type="button">Anexar print ou foto</button>
+    <div class="anexo" id="anexo" hidden><img id="fotoV" alt="Imagem anexada"><div><b>Imagem anexada</b><p class="sub">Confira se não aparece senha nem chave.</p><button type="button" id="bTira">Tirar</button></div></div></div>
   <p class="erro" id="eRelato" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bEnvia" type="button">Enviar</button><button class="bt" data-volta type="button">Voltar</button></div>
 </section>
@@ -165,6 +168,7 @@ function traduz(e) {
   if (/^(Informe|Por enquanto|Entre na conta)/.test(m)) return m;
   if (/database error|convite_necessario|signups? not allowed/i.test(m)) return "O Metric Run está em teste fechado. Este e-mail ainda não foi convidado.";
   if (/jwt|token|session/i.test(m)) return "Sua entrada venceu. Saia e entre de novo.";
+  if (/limite_do_dia/.test(m)) return "Você já mandou muitos relatos hoje. Tente amanhã.";
   return "Não deu certo. Tente de novo em um minuto.";
 }
 /** Trava os botoes enquanto espera, para nao mandar duas vezes. */
@@ -372,14 +376,34 @@ $("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
 window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if (!$("tPerg").hidden) { $("bAntes").click(); return true; } if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = pagina(); return true; } return false; };
 function avisa(t) { $("ok").textContent = t; $("ok").hidden = false; }
 $("bEdita").onclick = () => sobre();
-$("bRelata").onclick = () => { $("rTxt").value = ""; tela("tRelato"); };
+let foto = null; // print do relato, ja reduzido
+const poeFoto = u => { foto = u; $("anexo").hidden = !u; $("bFoto").hidden = !!u; if (u) $("fotoV").src = u; else $("fotoV").removeAttribute("src"); };
+/** Reduz para o texto do print continuar legivel e o envio ser leve. Refazer a imagem tambem tira dela o local onde a foto foi feita. */
+window.receberFoto = u => {
+  const i = new Image(), ruim = () => erro("eRelato", "Não consegui abrir essa imagem. Tente outra.");
+  if (!u) return ruim(); i.onerror = ruim;
+  i.onload = () => {
+    let e = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), q = 0.82, t; const c = document.createElement("canvas"), x = c.getContext("2d");
+    do { c.width = Math.max(1, Math.round(i.naturalWidth * e)); c.height = Math.max(1, Math.round(i.naturalHeight * e)); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); t = c.toDataURL("image/jpeg", q); if (q > 0.6) q -= 0.1; else e *= 0.8; } while (t.length > 680000 && e > 0.1);
+    if (!/^data:image\/jpeg;base64,./.test(t) || t.length > 680000) return ruim();
+    $("eRelato").hidden = true; poeFoto(t);
+  };
+  i.src = u;
+};
+$("bFoto").onclick = () => {
+  if (window.Ponte && Ponte.foto) return Ponte.foto(false);
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => { if (i.files[0]) receberFoto(URL.createObjectURL(i.files[0])); }; i.click();
+};
+$("rTxt").addEventListener("input", () => { $("eRelato").hidden = true; });
+$("bTira").onclick = () => { poeFoto(null); $("bFoto").focus(); };
+$("bRelata").onclick = () => { $("rTxt").value = ""; poeFoto(null); tela("tRelato"); };
 $("bApaga").onclick = () => tela("tApaga");
 document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => perfil());
 $("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
   const texto = $("rTxt").value.trim();
   if (texto.length < 3) throw aviso("Escreva o que aconteceu.");
-  certo(await sb.from("relatos").insert({ texto, tela: "conta", versao: VERSAO }));
-  perfil(); avisa("Recebido. Obrigado por avisar.");
+  certo(await sb.from("relatos").insert({ texto, tela: "conta", versao: VERSAO, ...(foto ? { foto } : {}) }));
+  poeFoto(null); perfil(); avisa("Recebido. Obrigado por avisar.");
 });
 $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
   const tudo = { baixado_em: new Date().toISOString(), email: dono.email };

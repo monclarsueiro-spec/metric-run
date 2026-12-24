@@ -811,7 +811,7 @@ function mostra(previa){const d=DaConta.paraApp(ensaio?{...E,...ensaio}:E,hoje()
  return previa?JSON.stringify({...d,previa}):x}
 async function daConta(){
  const {data:{session},error:er}=await sb.auth.getSession();if(!session){if(er&&!/refresh token|session.*missing/i.test(er.message))throw er;location.replace("./");return null}
- const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em){location.replace("./");return null}
+ const e=certo(await sb.rpc("meu_estado"));if(!e||!e.perfil.termos_em||!e.treinos.length){location.replace("./");return null}
  if(e.perfil.unidade!==ABR){location.replace(e.perfil.unidade==="km"?"plano_km.html":"plano.html");return null}
  E=e;ensaio=E.planilha?ensaio||leEnsaio():null;if(!E.planilha)guardaEnsaio(null);if(E.ponte)confere();return mostra()}
 /* Quem tem planilha: de vez em quando, pergunta se algo mudou direto nela (a revisao de domingo, por exemplo). */
