@@ -119,6 +119,7 @@ body.esc{background:#0D1412}
   <div class="lista">
     <div id="lRel"></div>
     <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Responda 7 perguntas e o plano fica pronto.</p></span><button class="lk" id="bMonta" type="button" hidden>Montar</button></div>
+    <div class="lin" id="lSaude" hidden><span><b>Como você se sentiu</b><p class="sub" id="pSaude"></p></span><button class="lk" id="bSaude" type="button"></button></div>
     <div class="lin" id="lPlan" hidden><span><b>Planilha</b><p class="sub" id="pPlan"></p></span><button class="lk" id="bDesliga" type="button">Desligar</button></div>
   </div>
   <p class="aviso" id="ok" role="status" hidden></p>
@@ -164,6 +165,24 @@ body.esc{background:#0D1412}
   <p class="sub">A cópia vai só da planilha para a conta. Nada muda na planilha, e você pode desligar no Perfil. Só continue se foi você quem pediu essa ligação.</p>
   <p class="erro" id="eLiga" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bLiga" type="button">Ligar</button><button class="bt" id="bNaoLiga" type="button">Agora não</button></div>
+</section>
+
+<section id="tSaude" hidden>
+  <h1>Guardar como você se sentiu?</h1>
+  <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
+  <div><h2>Para que serve</h2><p class="sub">Para o seu treino levar em conta como você se sente, e não só o relógio. Por enquanto as respostas só ficam guardadas e não mudam nenhum treino.</p></div>
+  <div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode acessar para dar suporte e corrigir erros.</p></div>
+  <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. O app funciona igual sem ela, e dá para desligar e apagar tudo aqui no Perfil. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
+  <p class="erro" id="eSaude" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bSaudeSim" type="button">Autorizar</button><button class="bt" data-volta type="button">Voltar</button></div>
+</section>
+
+<section id="tSaudeNao" hidden>
+  <h1>Desligar as perguntas?</h1>
+  <p>O app para de perguntar como foi cada corrida e apaga as respostas de esforço, conversa, dor e sono que você já deu. Não dá para desfazer.</p>
+  <p class="sub">Seus treinos e suas corridas continuam iguais.</p>
+  <p class="erro" id="eSaudeNao" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" data-volta type="button">Voltar</button><button class="bt x" id="bSaudeNao" type="button">Desligar e apagar respostas</button></div>
 </section>
 
 <section id="tApaga" hidden>
@@ -351,13 +370,32 @@ $("bDesliga").onclick = () => faz($("bDesliga"), "ePerfil", async () => { certo(
 function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
   $("aPlano").href = pagina(); $("oRet").hidden = true; mostraRetrato(guardado()); buscaRetrato();
-  $("ok").hidden = true; relogios();
+  $("ok").hidden = true; relogios(); saude();
   tela("tPerfil");
   $("lPlan").hidden = true;
   sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
   $("bMonta").hidden = true;
   Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
+/** Perguntas depois da corrida: consentimento separado, que da para retirar. Retirar apaga as respostas. */
+function saude() {
+  const l = !!P.saude_consentiu_em;
+  $("pSaude").textContent = l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
+  $("bSaude").textContent = l ? "Desligar" : "Ligar"; $("lSaude").hidden = !("saude_consentiu_em" in P);
+}
+$("bSaude").onclick = () => tela(P.saude_consentiu_em ? "tSaudeNao" : "tSaude");
+$("bSaudeSim").onclick = () => faz($("bSaudeSim"), "eSaude", async () => {
+  const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: "1" };
+  certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); try { localStorage.removeItem("resp-nao"); } catch (e) {}
+  perfil(); avisa("Ligado. As perguntas aparecem depois da próxima corrida.");
+});
+$("bSaudeNao").onclick = () => faz($("bSaudeNao"), "eSaudeNao", async () => {
+  // Apaga primeiro: se falhar no meio, o consentimento continua valendo e da para tentar de novo.
+  for (const t of ["respostas_treino", "respostas_dia"]) certo(await sb.from(t).delete().eq("usuario", P.id));
+  const x = { saude_consentiu_em: null, saude_versao: null }; certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x);
+  try { localStorage.setItem("resp-nao", P.id); } catch (e) {}
+  perfil(); avisa("Desligado. As respostas foram apagadas.");
+});
 /** Relogios ligados a conta. Galaxy Watch e outros com Wear OS usam codigo; os demais, o intervals.icu. */
 const curta = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 function linha(titulo, sub, botao, acao) {
@@ -470,7 +508,7 @@ $("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
 });
 $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
   const tudo = { baixado_em: new Date().toISOString(), email: dono.email };
-  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos", "minhas_provas", "planos_anteriores", "pedidos", "mudancas", "fotos"]) {
+  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos", "minhas_provas", "planos_anteriores", "pedidos", "mudancas", "fotos", "respostas_treino", "respostas_dia", "triagens", "ritmos", "decisoes"]) {
     tudo[t] = [];
     for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : t === "mudancas" ? "quando" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
   }
