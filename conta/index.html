@@ -195,6 +195,7 @@ function tela(id) {
   if (window.Ponte && Ponte.corTopo) Ponte.corTopo(id === "tEntrar" ? "#0D1412" : matchMedia("(prefers-color-scheme:dark)").matches ? "#101412" : "#FFFFFF");
   document.querySelectorAll(".erro").forEach(e => e.hidden = true);
   scrollTo(0, 0);
+  if (window.Ponte && Ponte.pronto) Ponte.pronto(); // o app sabe que esta versao da tela abre
 }
 function erro(id, t) { const e = $(id); e.textContent = t; e.hidden = false; e.scrollIntoView({ block: "nearest" }); }
 function traduz(e) {
