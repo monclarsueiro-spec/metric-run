@@ -62,6 +62,7 @@ body.esc{background:#0D1412}
 .lk{min-height:44px;color:var(--verde);font-weight:600}
 .pr{display:flex;gap:5px}.pr i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pr i.on{background:var(--verde)}
 .ops.v{grid-auto-flow:row;grid-template-columns:1fr}.ops.v .op{text-align:left;padding:12px 16px}.ops.v small{display:block;font-weight:400;font-size:14.5px;opacity:.85}.ops.dd{grid-auto-flow:row;grid-template-columns:1fr 1fr}#tPerg{gap:18px}#qC{display:grid;gap:18px}.sem div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.sem span{color:var(--soft);text-align:right}.pq{margin:0;padding-left:20px;display:grid;gap:8px}
+.pq2{border:0;margin:0;padding:0;display:grid;gap:8px}.pq2 legend{padding:0;margin:0 0 9px;color:inherit}.pq2 b{font-size:16.5px;line-height:1.35}.pq2 .sub{margin-top:2px}.pq2 ul{margin:4px 0 0;padding-left:20px;color:var(--soft);font-size:15px}.nv{background:var(--card);border-radius:16px;padding:18px 16px}.nv b{display:block;font-size:26px;letter-spacing:-.01em;line-height:1.15}.alerta{border:1px solid var(--erro);border-radius:14px;padding:12px 14px;font-size:15px}.cs3 div+div{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.ops.n6{grid-auto-flow:row;grid-template-columns:repeat(6,1fr);gap:6px}
 .aviso{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 </style>
 </head>
@@ -109,6 +110,16 @@ body.esc{background:#0D1412}
   <div id="qC"></div>
   <p class="erro" id="ePerg" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bSegue" type="button">Continuar</button><button class="bt" id="bAntes" type="button">Voltar</button></div>
+</section>
+
+<section id="tBloq" hidden>
+  <h1>Antes de correr, fale com um médico</h1>
+  <p>Pelas suas respostas, o app não monta um plano de corrida agora. Um profissional de saúde precisa avaliar você e dizer se pode correr.</p>
+  <div><h2>O que você marcou</h2><ul class="pq" id="bqL" style="margin-top:8px"></ul></div>
+  <p class="alerta" id="bqE" role="alert" hidden>Se estiver sentindo isso agora, com dor no peito, falta de ar forte ou desmaio, ligue para a emergência: 192 no Brasil, 911 nos Estados Unidos.</p>
+  <div id="bqC" hidden><label class="ck"><input type="checkbox" id="c3"><span>Um profissional de saúde avaliou o que eu marquei e me liberou para correr.</span></label></div>
+  <p class="erro" id="eBloq" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bLib" type="button">Já tenho liberação para correr</button><button class="bt" id="bCorr" type="button">Corrigir respostas</button><button class="bt" id="bDepois" type="button">Voltar depois</button></div>
 </section>
 
 <section id="tPerfil" hidden>
@@ -179,7 +190,7 @@ body.esc{background:#0D1412}
 
 <section id="tSaudeNao" hidden>
   <h1>Desligar as perguntas?</h1>
-  <p>O app para de perguntar como foi cada corrida e apaga as respostas de esforço, conversa, dor e sono que você já deu. Não dá para desfazer.</p>
+  <p>O app para de perguntar como foi cada corrida e apaga as respostas de saúde que você já deu: esforço, conversa, dor, sono e as perguntas de saúde do cadastro. Não dá para desfazer.</p>
   <p class="sub">Seus treinos e suas corridas continuam iguais.</p>
   <p class="erro" id="eSaudeNao" role="alert" hidden></p>
   <div class="fim"><button class="bt p" data-volta type="button">Voltar</button><button class="bt x" id="bSaudeNao" type="button">Desligar e apagar respostas</button></div>
@@ -314,14 +325,75 @@ $("bVolta").onclick = () => perfil();
 const RESP = "metric-run-respostas", SEM = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"], LS = ["S", "T", "Q", "Q", "S", "S", "D"];
 const pagina = () => P && P.unidade === "km" ? "plano_km.html" : "plano.html";
 let Q = null, qi = 0, pronto = null;
+/* motor: inicio, gerado por telas/poe_motor.py */
+/* Triagem de saude do cadastro. Nao da diagnostico: so diz se o plano de corrida pode ser montado e se as zonas de FC valem. Nao fala com banco, tela nem relogio do sistema. */
+(function (G) {
+  const PERGUNTAS = ["sintomas", "doenca", "inativo", "gestacao_pos_parto", "remedio_fc", "lesao_12m", "lesao_ossea"];
+  /** r: as respostas em sim ou nao, mais liberacao_informada. Resposta faltando bloqueia: sem triagem nao ha plano. */
+  function triagem(r, C) {
+    const falta = PERGUNTAS.filter(k => typeof r[k] !== "boolean"), vigoroso = C.triagem.corrida_e_vigorosa, motivos = [];
+    if (r.sintomas === true) motivos.push("sintomas");
+    if (r.doenca === true && (r.inativo !== false || vigoroso)) motivos.push("doenca");
+    if (r.gestacao_pos_parto === true) motivos.push("gestacao_pos_parto");
+    const liberacao = motivos.length > 0 && r.liberacao_informada === true;
+    return { resultado: falta.length || motivos.length && !liberacao ? "bloqueado" : "liberado", motivos, falta, precisa_liberacao: motivos.length > 0, zonas_fc: r.remedio_fc === false, quer_vigoroso: vigoroso, versao: C.triagem.versao };
+  }
+  G.Motor = Object.assign(G.Motor || {}, { triagem });
+  if (typeof module !== "undefined") module.exports = G.Motor;
+})(globalThis);
+/* Nivel de quem corre: vale o criterio mais baixo, nunca a media. O folego de outro esporte nao sobe o nivel. Nao fala com banco, tela nem relogio do sistema. */
+(function (G) {
+  const maisBaixo = (L, N) => L.reduce((a, b) => N.indexOf(b) < N.indexOf(a) ? b : a), faixa = (v, F) => v >= F.avancado ? "avancado" : v >= F.intermediario ? "intermediario" : "iniciante";
+  /** p: { tempo: nunca | parado | menos_3_meses | 3_a_12_meses | 1_a_3_anos | mais_3_anos, corre_5min, corridas_semana, semana_km, maior_km, idade, outro, outro_dias, inativo, lesao_12m, lesao_ossea, novo } */
+  function classifica(p, C) {
+    const K = C.classifica, N = C.niveis, nunca = p.tempo === "nunca" || p.tempo === "parado", retorno = !nunca && !(p.corridas_semana > 0), por = {};
+    if (nunca) por.tempo = "nunca_correu";
+    else {
+      por.tempo = K.tempo[p.tempo] || "iniciante";
+      if (p.corre_5min === false) por.folego = "nunca_correu";
+      if (retorno) por.retorno = "iniciante";
+      else { por.corridas_semana = faixa(p.corridas_semana, K.corridas_semana); por.semana_km = faixa(Number(p.semana_km) || 0, K.semana_km); por.maior_km = faixa(Number(p.maior_km) || 0, K.maior_km); }
+    }
+    let nivel = maisBaixo(Object.values(por), N), teto = false;
+    if (p.novo && N.indexOf(nivel) > N.indexOf(K.teto_cadastro_novo)) { nivel = K.teto_cadastro_novo; teto = true; }
+    const muito = Number(p.outro_dias) >= K.outro_esporte_dias, sem = K.sem_impacto.includes(p.outro), P = K.pontos;
+    const pontos = (p.lesao_12m !== false ? P.lesao_12m : 0) + (p.lesao_ossea !== false ? P.lesao_ossea : 0) + (nunca || K.tempo[p.tempo] === "iniciante" ? P.menos_1_ano : 0) + (muito && sem ? P.sem_impacto : 0) + (p.idade >= P.idade_de ? P.idade : 0);
+    return { nivel, por, decidiu: Object.keys(por).filter(k => por[k] === nivel || teto && N.indexOf(por[k]) >= N.indexOf(nivel)), retorno, teto, eixo_cardio: muito ? "outro_esporte" : p.inativo === false ? "ativo" : "baixo", pontos, via_lenta: pontos >= K.via_lenta_de, semanas_correndo: nunca ? 0 : K.semanas_correndo[p.tempo] || 0 };
+  }
+  G.Motor = Object.assign(G.Motor || {}, { classifica });
+  if (typeof module !== "undefined") module.exports = G.Motor;
+})(globalThis);
+const MC = {"versao": "1.5.0", "niveis": ["nunca_correu", "iniciante", "intermediario", "avancado"], "triagem": {"versao": "1", "vale_dias": 180, "corrida_e_vigorosa": true}, "classifica": {"tempo": {"menos_3_meses": "iniciante", "3_a_12_meses": "iniciante", "1_a_3_anos": "intermediario", "mais_3_anos": "avancado"}, "corridas_semana": {"intermediario": 3, "avancado": 5}, "semana_km": {"intermediario": 15, "avancado": 50.01}, "maior_km": {"intermediario": 8, "avancado": 18}, "teto_cadastro_novo": "intermediario", "outro_esporte_dias": 3, "sem_impacto": ["bike", "natação"], "pontos": {"lesao_12m": 2, "lesao_ossea": 3, "menos_1_ano": 1, "sem_impacto": 1, "idade": 1, "idade_de": 60}, "semanas_correndo": {"menos_3_meses": 0, "3_a_12_meses": 13, "1_a_3_anos": 52, "mais_3_anos": 156}, "via_lenta_de": 2}, "meia": {"maior_km": 10, "semana_km": 20, "dias": 3}};
+/* motor: fim */
+// Saude: fica so na memoria da pagina e na tabela propria, nunca no guardado do aparelho.
+const SV = "2", HZ = ["inativo", "sintomas", "doenca", "gestacao_pos_parto", "remedio_fc", "lesao_12m", "lesao_ossea"]; let H = {}, tri = null, PG = [];
+const simNao = (k, t, s, ns) => `<fieldset class="pq2"><legend><b>${t}</b>${s || ""}</legend><div class="ops">${[[false, "Não"], [true, "Sim"]].concat(ns ? [["ns", ns]] : []).map(([v, x]) => `<button class="op" type="button" data-h="${k}" data-hv="${v}" aria-pressed="${H[k] === v}">${x}</button>`).join("")}</div></fieldset>`;
+const respH = () => Object.fromEntries(HZ.map(k => [k, H[k] === "ns" ? true : H[k]])), LINK_P = `<a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a>`;
+async function guardaTriagem(liberacao) {
+  const h = respH(), T = Motor.triagem({ ...h, liberacao_informada: liberacao }, MC), x = { versao: T.versao, ...h, quer_vigoroso: T.quer_vigoroso, liberacao_informada: liberacao && T.precisa_liberacao, resultado: T.resultado, zonas_fc: T.zonas_fc };
+  certo(await sb.from("triagens").insert(x)); tri = { ...x, criado_em: new Date().toISOString() }; return T;
+}
+const buscaTriagem = async () => { const L = certo(await sb.from("triagens").select("*").order("criado_em", { ascending: false }).limit(1)); tri = L[0] || null; };
+// Vale a triagem de outro dia. A que a pessoa acabou de responder continua a vista, para poder corrigir.
+const triVale = () => !!tri && HZ.every(k => H[k] == null) && tri.resultado === "liberado" && Date.now() - new Date(tri.criado_em) < MC.triagem.vale_dias * 864e5;
+const MARCOU = { sintomas: "Dor no peito, falta de ar fora do normal, tontura forte ou desmaio, ou coração disparado.", doenca: "Doença do coração ou da circulação, diabetes ou doença nos rins.", gestacao_pos_parto: "Gravidez, ou bebê há pouco tempo sem liberação para correr." };
+function bloqueio() {
+  $("bqL").innerHTML = Motor.triagem({ ...respH(), liberacao_informada: false }, MC).motivos.map(k => `<li>${MARCOU[k]}</li>`).join("");
+  $("bqE").hidden = !H.sintomas; $("bqC").hidden = true; $("c3").checked = false; $("eBloq").hidden = true; $("bLib").textContent = "Já tenho liberação para correr"; tela("tBloq"); scrollTo(0, 0);
+}
+// Numeros da corrida em km, seja qual for a unidade da tela
+const numQ = x => { const v = Number(String(x || "").replace(",", ".")); return Number.isFinite(v) ? v : 0; }, emKm = x => numQ(x) * (Q.un === "km" ? 1 : KM), semCorrer = () => Q.tempo === "nunca" || Q.tempo === "parado", mostraU = x => String(Math.round(numQ(x) * 10) / 10).replace(".", ",") + (Q.un === "km" ? " km" : " mi");
+const nivelDe = () => Motor.classifica({ tempo: Q.tempo, corre_5min: semCorrer() ? Q.corre5 === "1" : true, corridas_semana: semCorrer() ? 0 : +Q.freq, semana_km: emKm(Q.semana), maior_km: emKm(Q.maior), idade: new Date().getFullYear() - P.ano_nascimento, outro: Q.outro, outro_dias: Q.outro ? Q.ocupados.length : 0, inativo: tri ? tri.inativo : undefined, lesao_12m: tri ? tri.lesao_12m : undefined, lesao_ossea: tri ? tri.lesao_ossea : undefined, novo: true }, MC);
+const NIVEL = { nunca_correu: ["Nunca corri", ["Começa com caminhada e, aos poucos, entra a corrida.", "Os treinos são por tempo, não por distância.", "Nada de treino forte."]], iniciante: ["Iniciante", ["Quase tudo leve, em ritmo de conversa.", "Treino forte só depois das primeiras semanas, e no máximo um por semana."]], intermediario: ["Intermediário", ["Um treino forte por semana. Um segundo só entra quando o anterior foi bem.", "O longão sobe aos poucos."]] };
+const PORQ = { tempo: () => ({ nunca: "Você ainda não corre.", parado: "Você está sem correr há mais de 1 ano.", menos_3_meses: "Você corre há menos de 3 meses.", "3_a_12_meses": "Você corre há menos de 1 ano." }[Q.tempo] || "Você corre há mais de 1 ano."), folego: () => "Você ainda não corre 5 minutos sem parar.", retorno: () => "Você não correu nas últimas 4 semanas.", corridas_semana: () => +Q.freq === 1 ? "Você corre 1 vez por semana." : `Você corre ${+Q.freq >= 5 ? "5 vezes ou mais" : Q.freq + " vezes"} por semana.`, semana_km: () => `Você corre cerca de ${mostraU(Q.semana)} por semana.`, maior_km: () => `Sua maior corrida do último mês foi de ${mostraU(Q.maior)}.` };
 const relS = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + s % 60).slice(-2); };
 const lerT = t => /^\d{1,2}(:[0-5]\d){1,2}$/.test(t) ? t.split(":").reduce((x, y) => x * 60 + Number(y), 0) : null;
 const opc = (k, L, cls) => `<div class="ops ${cls || ""}" role="group">${L.map(([v, t, s]) => `<button class="op" type="button" data-q="${k}" data-qv="${v}" aria-pressed="${Array.isArray(Q[k]) ? Q[k].includes(+v) : String(Q[k]) === String(v)}"${/^dias|ocup/.test(k) ? ` aria-label="${SEM[v - 1]}"` : ""}>${t}${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>`;
 const sems = k => opc(k, LS.map((l, i) => [i + 1, l])), leg = (t, h) => `<div><p class="sub" style="margin-bottom:6px">${t}</p>${h}</div>`, inp = (k, t, x) => `<div><label class="r" for="q_${k}">${t}</label><input class="campo" id="q_${k}" data-qi="${k}" ${x}></div>`, MINS = [[30, "30"], [45, "45"], [60, "60"], [90, "90"]];
 const MEIA_FECHADA = "O plano de 21 km está sendo refeito para ficar mais seguro. Por enquanto, escolha 10 km. Dá para subir para 21 depois.";
 const PERG = [
-  { t: "Qual é o seu objetivo?", s: "Escolha a distância. Dá para mudar depois.", h: () => leg("Quero ver meus treinos em", opc("un", [["km", "Quilômetros"], ["mi", "Milhas"]])) + leg("Meu objetivo", opc("km", [["5", "5 km"], ["10", "10 km"], ["21.1", "21 km"]])) + (Q.km === "21.1" ? `<p class="sub" role="status">${MEIA_FECHADA}</p>` : "") + inp("meta", "Meta de tempo (se tiver)", `inputmode="text" maxlength="8" placeholder="${{ 5: "25:00", 10: "55:00" }[Q.km] || "2:00:00"}"`) + inp("dia", "Data da prova (se tiver)", `type="date"`) + (Q.km !== "21.1" ? leg("E depois disso?", opc("depois", [["", "Ainda não sei"], Q.km === "5" ? ["10", "Subir para 10 km"] : ["21.1", "Subir para 21 km"]], "dd")) : ""),
-    c() { if (!Q.un) throw aviso("Escolha quilômetros ou milhas."); if (!Q.km) throw aviso("Escolha a distância."); if (Q.km === "21.1") throw aviso(MEIA_FECHADA); if (Q.meta && !lerT(Q.meta)) throw aviso("Escreva a meta assim: 25:00, ou 1:55:00."); } },
+  { t: "Qual é o seu objetivo?", s: "Escolha a distância. Dá para mudar depois.", h: () => leg("Quero ver meus treinos em", opc("un", [["km", "Quilômetros"], ["mi", "Milhas"]])) + leg("Meu objetivo", opc("km", [["5", "5 km"], ["10", "10 km"], ["21.1", "21 km"]])) + (Q.km === "21.1" ? `<p class="sub" role="status">${novoCad() ? "Para os 21 km, é preciso já ter corrido 10 km e ter 3 ou 4 dias por semana." : MEIA_FECHADA}</p>` : "") + inp("meta", "Meta de tempo (se tiver)", `inputmode="text" maxlength="8" placeholder="${{ 5: "25:00", 10: "55:00" }[Q.km] || "2:00:00"}"`) + inp("dia", "Data da prova (se tiver)", `type="date"`) + (Q.km !== "21.1" ? leg("E depois disso?", opc("depois", [["", "Ainda não sei"], Q.km === "5" ? ["10", "Subir para 10 km"] : ["21.1", "Subir para 21 km"]], "dd")) : ""),
+    c() { if (!Q.un) throw aviso("Escolha quilômetros ou milhas."); if (!Q.km) throw aviso("Escolha a distância."); if (Q.km === "21.1" && !novoCad()) throw aviso(MEIA_FECHADA); if (Q.meta && !lerT(Q.meta)) throw aviso("Escreva a meta assim: 25:00, ou 1:55:00."); } },
   { t: "Como você corre hoje?", s: "Serve para calcular o pace de cada treino. A corrida pode ser na esteira.", h: () => opc("nivel", [["iniciante", "Estou começando"], ["intermediario", "Corro toda semana"], ["avancado", "Treino forte"]], "v") + `<div class="dois">${inp("rd", Q.un === "km" ? "Corrida recente (km)" : "Corrida recente (mi)", `inputmode="decimal" maxlength="6" placeholder="${Q.un === "km" ? "5" : "3,1"}"`)}${inp("rt", "Tempo", `inputmode="text" maxlength="8" placeholder="29:40"`)}</div><p class="aviso sub">${Q.un === "km" ? "" : "5 km são 3,1 milhas. "}Use seu melhor tempo do último mês. Se não tiver, deixe em branco: eu começo por uma estimativa.</p>`,
     c() { if (!Q.nivel) throw aviso("Diga como você corre hoje."); if (Q.rd || Q.rt) { const m = Number(String(Q.rd).replace(",", ".")), s = lerT(Q.rt), F = Q.un === "km" ? 1 : KM; if (!s) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30."); if (!(m * F >= 1 && m * F <= 45)) throw aviso("Confira a distância da corrida recente."); if (s / (m * F) < 150 || s / (m * F) > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal."); } } },
   { t: "Quando você pode correr?", s: "Três ou quatro dias funcionam bem para a maioria.", h: () => sems("dias") + leg("Tempo máximo por treino, de segunda a sexta (minutos)", opc("minSemana", MINS)) + leg("No fim de semana (minutos)", opc("minFds", MINS.concat([[120, "120"]]))) + `<p class="aviso sub">O longão fica no dia com mais tempo.</p>`,
@@ -331,32 +403,59 @@ const PERG = [
   { t: "Faz outro esporte?", s: "O dia forte não cai no dia seguinte a ele, sempre que der.", h: () => opc("outro", [["", "Nenhum"], ["academia", "Academia"], ["luta", "Luta"], ["bike", "Bike"], ["natação", "Natação"], ["outro esporte", "Outro"]], "q") + (Q.outro ? leg("Em quais dias?", sems("ocupados")) : ""), c() { if (Q.outro && !Q.ocupados.length) throw aviso("Marque os dias do outro esporte."); } },
   { t: "Últimos detalhes", s: "", h: () => leg("Está voltando de uma pausa?", opc("pausa", [["1", "Sim"], ["", "Não"]])) + leg("Qual relógio você usa?", opc("relogio", [["wearos", "Galaxy Watch"], ["apple", "Apple Watch"], ["garmin", "Garmin"], ["coros", "COROS"], ["outro", "Outro"], ["nenhum", "Nenhum"]], "dd")), c() { if (!Q.relogio) throw aviso("Escolha seu relógio, ou “Nenhum”."); } }
 ];
+// Cadastro novo: saude antes de tudo, e o nivel sai das respostas. Quem ja tinha plano continua com as perguntas de antes.
+const SAUDE = [
+  { t: "Antes, sobre sua saúde", s: "São 7 perguntas de sim ou não.", b: "Autorizar e continuar", v: "Agora não", h: () => `<div class="cs3"><div><h2>Para que serve</h2><p class="sub">Para saber se dá para montar seu plano agora e com que cuidado começar. O app não faz diagnóstico.</p></div><div><h2>O que guardamos</h2><p class="sub">Suas respostas sobre sintomas, doenças, gravidez, remédios e lesões. Depois de cada corrida, também esforço, dor e sono, e aí dá para pular.</p></div><div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode acessar para dar suporte e corrigir erros.</p></div><div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. Sem ela, o app não monta plano. Dá para desligar e apagar tudo no Perfil. ${LINK_P}</p></div></div>`,
+    async c() { const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: SV }; certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); }, some: () => !!P.saude_consentiu_em && P.saude_versao === SV },
+  { t: "Sua saúde", s: "Na dúvida, marque Sim.", h: () => simNao("sintomas", "No último ano, você sentiu algum destes?", `<ul><li>Dor ou pressão no peito</li><li>Falta de ar fora do normal</li><li>Tontura forte ou desmaio</li><li>Coração disparado ou falhando, sem motivo</li></ul>`) + (H.sintomas === true ? `<p class="alerta" role="alert">Se estiver sentindo isso agora, ligue para a emergência: 192 no Brasil, 911 nos Estados Unidos.</p>` : "") + simNao("doenca", "Algum médico já disse que você tem doença do coração ou da circulação, diabetes ou doença nos rins?") + simNao("gestacao_pos_parto", "Está grávida, ou teve bebê há pouco e ainda não foi liberada para correr?"),
+    c() { if (["sintomas", "doenca", "gestacao_pos_parto"].some(k => H[k] == null)) throw aviso("Responda as três perguntas. Na dúvida, marque Sim."); }, some: triVale },
+  { t: "Remédios, lesões e rotina", s: "Serve para acertar como o plano começa.", h: () => simNao("remedio_fc", "Toma remédio que muda os batimentos, como betabloqueador, ou usa marca-passo?", `<p class="sub">Se sim, o app não usa zonas de batimento.</p>`, "Não sei") + simNao("lesao_12m", "No último ano, alguma lesão fez você parar de treinar?") + simNao("lesao_ossea", "Já teve fratura por estresse?", `<p class="sub">É uma fissura no osso por esforço repetido, sem pancada.</p>`) + `<fieldset class="pq2"><legend><b>Nos últimos 3 meses, fez exercício pelo menos 3 dias por semana?</b><p class="sub">Vale caminhada rápida, academia, bike ou corrida.</p></legend><div class="ops">${[[true, "Não"], [false, "Sim"]].map(([v, x]) => `<button class="op" type="button" data-h="inativo" data-hv="${v}" aria-pressed="${H.inativo === v}">${x}</button>`).join("")}</div></fieldset>`,
+    async c() { if (HZ.some(k => H[k] == null)) throw aviso("Responda todas para continuar."); if ((await guardaTriagem(false)).resultado === "bloqueado") { bloqueio(); return false; } }, some: triVale },
+  { t: "Como você corre hoje?", s: "O app usa isso para escolher seu nível. Pode ser na esteira.", h: () => opc("tempo", [["nunca", "Nunca corri"], ["parado", "Parei há mais de 1 ano"], ["menos_3_meses", "Corro há menos de 3 meses"], ["3_a_12_meses", "Corro há 3 a 12 meses"], ["1_a_3_anos", "Corro há 1 a 3 anos"], ["mais_3_anos", "Corro há mais de 3 anos"]], "v") + (!Q.tempo ? "" : semCorrer() ? leg("Consegue caminhar 30 minutos sem parar?", opc("anda30", [["0", "Não"], ["1", "Sim"]])) + leg("Consegue correr 5 minutos sem parar?", opc("corre5", [["0", "Não"], ["1", "Sim"]])) : leg("Quantas corridas por semana, no último mês?", opc("freq", [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5+"]], "n6")) + (+Q.freq > 0 ? `<div class="dois">${inp("semana", Q.un === "km" ? "Km por semana" : "Milhas por semana", `inputmode="decimal" maxlength="6" placeholder="${Q.un === "km" ? "15" : "10"}"`)}${inp("maior", Q.un === "km" ? "Maior corrida (km)" : "Maior corrida (mi)", `inputmode="decimal" maxlength="6" placeholder="${Q.un === "km" ? "7" : "4"}"`)}</div><p class="sub" style="margin-top:-10px">Média e maior corrida do último mês.</p><div class="dois">${inp("rd", Q.un === "km" ? "Corrida forte (km)" : "Corrida forte (mi)", `inputmode="decimal" maxlength="6" placeholder="${Q.un === "km" ? "5" : "3,1"}"`)}${inp("rt", "Tempo", `inputmode="text" maxlength="8" placeholder="29:40"`)}</div><p class="sub" style="margin-top:-10px">Opcional: seu melhor tempo do último mês, para calcular o pace.</p>` : "")),
+    c() { if (!Q.tempo) throw aviso("Escolha uma opção."); if (semCorrer()) { if (!Q.anda30 || !Q.corre5) throw aviso("Responda as duas perguntas."); return; } if (Q.freq === "") throw aviso("Diga quantas corridas por semana."); if (!(+Q.freq > 0)) return; const s = emKm(Q.semana), m = emKm(Q.maior); if (!(s >= 0.5 && s <= 250)) throw aviso("Escreva quanto você corre por semana."); if (!(m >= 0.5 && m <= 100)) throw aviso("Escreva a sua maior corrida do último mês."); confereRef(); } },
+  { t: "Seu nível", s: "", h: () => { const n = nivelDe(), [nome, muda] = NIVEL[n.nivel], sobe = n.nivel === "nunca_correu" && Q.km !== "5"; return `<div class="nv"><b>${nome}</b></div><div><h2>Por quê</h2><ul class="pq" style="margin-top:8px">${n.decidiu.filter(k => PORQ[k]).map(k => `<li>${limpaH(PORQ[k]())}</li>`).join("")}</ul>${n.nivel === "iniciante" && !n.retorno ? `<p class="sub" style="margin-top:8px">Conta a resposta mais baixa, para o corpo ter tempo de acostumar.</p>` : ""}</div><div><h2>Como fica o plano</h2><ul class="pq" style="margin-top:8px">${(n.via_lenta && n.nivel !== "nunca_correu" ? ["Pelas suas respostas, ele sobe mais devagar.", "O treino forte demora mais para entrar."] : muda.concat(n.via_lenta ? ["Pelas suas respostas, ele sobe mais devagar."] : [])).map(x => `<li>${x}</li>`).join("")}</ul></div>${sobe ? `<p class="aviso">Primeiro os 5 km. Quando você chegar lá, o app monta o caminho para ${Q.km === "21.1" ? "os 21" : "os 10"} km.</p>` : ""}`; }, v: "Mudar respostas",
+    c() { const n = nivelDe(); if (Q.km === "21.1" && n.nivel !== "nunca_correu" && !(emKm(Q.maior) >= MC.meia.maior_km && emKm(Q.semana) >= MC.meia.semana_km)) throw aviso(`Para os 21 km, você precisa ter corrido ${mostraU(MC.meia.maior_km / (Q.un === "km" ? 1 : KM))} de uma vez no último mês e ${mostraU(MC.meia.semana_km / (Q.un === "km" ? 1 : KM))} em uma semana. Volte e escolha 10 km.`); Q.nivel = n.nivel; Q.pausa = n.retorno ? "1" : ""; if (n.nivel === "nunca_correu" && Q.km !== "5") { Q.depois = "10"; Q.km = "5"; Q.meta = ""; } if (n.nivel === "nunca_correu") Q.estilo = "misto"; } }
+];
+const confereRef = () => { if (Q.rd || Q.rt) { const m = numQ(Q.rd), s = lerT(Q.rt), F = Q.un === "km" ? 1 : KM; if (!s) throw aviso("Escreva o tempo assim: 29:40, ou 1:02:30."); if (!(m * F >= 1 && m * F <= 45)) throw aviso("Confira a distância da corrida recente."); if (s / (m * F) < 150 || s / (m * F) > 900) throw aviso("Confira a corrida recente: o pace ficou fora do normal."); } };
+const QUANDO4 = { ...PERG[2], s: "De 2 a 4 dias por semana.", h: () => sems("dias") + leg("Tempo máximo por treino, de segunda a sexta (minutos)", opc("minSemana", MINS)) + leg("No fim de semana (minutos)", opc("minFds", MINS.concat([[120, "120"]], Q.km === "21.1" ? [[150, "150"]] : []))) + `<p class="aviso sub">O longão fica no dia com mais tempo.</p>`, c() { if (Q.dias.length < 2) throw aviso("Escolha pelo menos dois dias para correr."); if (Q.dias.length > 4) throw aviso("Escolha no máximo 4 dias."); if (Q.km === "21.1") { if (Q.dias.length < 3) throw aviso("Para os 21 km, escolha 3 ou 4 dias."); if (!Q.dias.some(d => d > 5) || +Q.minFds < 120) throw aviso("Para os 21 km, você precisa de um dia no fim de semana com pelo menos 120 minutos."); } } }, FIM2 = { ...PERG[6], t: "Seu relógio", s: "Os treinos vão para ele.", h: () => opc("relogio", [["wearos", "Galaxy Watch"], ["apple", "Apple Watch"], ["garmin", "Garmin"], ["coros", "COROS"], ["outro", "Outro"], ["nenhum", "Nenhum"]], "dd") };
+const novoCad = () => !P.estilo || !!P.nivel_motivos;
+const paginas = () => novoCad() ? [PERG[0], ...SAUDE, QUANDO4, PERG[3], ...(Q.nivel === "nunca_correu" ? [] : [PERG[4]]), PERG[5], FIM2] : PERG;
+/** Vai para a proxima pagina que se aplica; as de saude somem quando ja foram respondidas. */
+function anda(d) { let i = qi + d; PG = paginas(); while (PG[i] && PG[i].some && PG[i].some()) i += d; if (i < 0) return perfil(); qi = i; pinta(); }
+$("bLib").onclick = () => faz($("bLib"), "eBloq", async () => { if ($("bqC").hidden) { $("bqC").hidden = false; $("bLib").textContent = "Continuar"; return; } if (!$("c3").checked) throw aviso("Marque a confirmação para continuar."); await guardaTriagem(true); PG = paginas(); qi = PG.indexOf(SAUDE[2]); tela("tPerg"); anda(1); });
+$("bCorr").onclick = () => { PG = paginas(); qi = PG.indexOf(SAUDE[1]); tela("tPerg"); pinta(); };
+$("c3").onchange = () => { $("eBloq").hidden = true; };
+$("bDepois").onclick = () => perfil();
 async function perguntas() {
   let g = null; try { g = JSON.parse(localStorage.getItem(RESP) || "null"); } catch (e) {}
-  Q = { un: P.estilo ? P.unidade : "", km: "", meta: "", dia: "", depois: "", nivel: P.nivel || "", rd: "", rt: "", dias: [...P.dias_corrida], minSemana: String(P.min_semana || 45), minFds: String(P.min_fds || 60), onde: P.onde || "", estilo: P.estilo || "", outro: P.outro_treino || "", ocupados: [...(P.dias_ocupados || [])], pausa: "", relogio: P.relogio || "", ...(g && g.dono === dono.id ? g.q : {}) };
+  Q = { un: P.estilo ? P.unidade : "", km: "", meta: "", dia: "", depois: "", nivel: P.nivel || "", rd: "", rt: "", tempo: "", anda30: "", corre5: "", freq: "", semana: "", maior: "", dias: [...P.dias_corrida], minSemana: String(P.min_semana || 45), minFds: String(P.min_fds || 60), onde: P.onde || "", estilo: P.estilo || "", outro: P.outro_treino || "", ocupados: [...(P.dias_ocupados || [])], pausa: "", relogio: P.relogio || "", ...(g && g.dono === dono.id ? g.q : {}) };
   if (Q.dia && Q.dia <= new Date().toISOString().slice(0, 10)) Q.dia = "";
-  qi = 0; pronto = null; tela("tPerg"); pinta();
+  qi = 0; pronto = null; H = {}; tri = null; if (novoCad() && P.saude_consentiu_em) try { await buscaTriagem(); } catch (e) {}
+  PG = paginas(); if (tri && tri.resultado === "bloqueado") { HZ.forEach(k => { H[k] = tri[k]; }); return bloqueio(); }
+  tela("tPerg"); pinta();
 }
 function pinta(foco = true) {
-  $("ePerg").hidden = true; $("bAntes").hidden = false; $("qP").hidden = !!pronto; $("bSegue").textContent = pronto ? "Ver meu plano" : qi === PERG.length - 1 ? "Montar meu plano" : "Continuar"; $("bAntes").textContent = pronto ? "Mudar respostas" : "Voltar";
+  $("ePerg").hidden = true; $("bAntes").hidden = false; $("qP").hidden = !!pronto; $("bSegue").textContent = pronto ? "Ver meu plano" : qi === PG.length - 1 ? "Montar meu plano" : PG[qi].b || "Continuar"; $("bAntes").textContent = pronto ? "Mudar respostas" : PG[qi].v || "Voltar";
   if (pronto) { $("qT").textContent = "Seu plano está pronto"; $("qS").textContent = pronto.sub; $("qC").innerHTML = pronto.html; }
-  else { const p = PERG[qi]; $("qP").innerHTML = PERG.map((x, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join(""); $("qT").textContent = p.t; $("qS").textContent = p.s; $("qC").innerHTML = p.h(); document.querySelectorAll("[data-qi]").forEach(e => { e.value = Q[e.dataset.qi] || ""; if (e.type === "date") { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); e.min = d(21); e.max = d(154); } }); }
+  else { const p = PG[qi]; $("qP").innerHTML = PG.map((x, i) => `<i class="${i <= qi ? "on" : ""}"></i>`).join(""); $("qT").textContent = p.t; $("qS").textContent = p.s; $("qC").innerHTML = p.h(); document.querySelectorAll("[data-qi]").forEach(e => { e.value = Q[e.dataset.qi] || ""; if (e.type === "date") { const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); e.min = d(21); e.max = d(154); } }); }
   if (foco) { scrollTo(0, 0); $("qT").focus({ preventScroll: true }); }
 }
-$("qC").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const k = b.dataset.q, v = b.dataset.qv; if (k === "un" && Q.un !== v) Q.rd = Q.rt = ""; if (Array.isArray(Q[k])) Q[k] = Q[k].includes(+v) ? Q[k].filter(x => x !== +v) : [...Q[k], +v].sort(); else { Q[k] = v; if (k === "km") Q.depois = ""; } pinta(false); const n = document.querySelector(`[data-q="${k}"][data-qv="${v}"]`); if (n) n.focus({ preventScroll: true }); });
+$("qC").addEventListener("click", e => { const h = e.target.closest("[data-h]"); if (h) { const k = h.dataset.h, v = h.dataset.hv; H[k] = v === "ns" ? v : v === "true"; pinta(false); const n = document.querySelector(`[data-h="${k}"][data-hv="${v}"]`); if (n) n.focus({ preventScroll: true }); return; } const b = e.target.closest("[data-q]"); if (!b) return; const k = b.dataset.q, v = b.dataset.qv; if (k === "un" && Q.un !== v) Q.rd = Q.rt = Q.semana = Q.maior = ""; if (Array.isArray(Q[k])) Q[k] = Q[k].includes(+v) ? Q[k].filter(x => x !== +v) : [...Q[k], +v].sort(); else { Q[k] = v; if (k === "km") Q.depois = ""; } pinta(false); const n = document.querySelector(`[data-q="${k}"][data-qv="${v}"]`); if (n) n.focus({ preventScroll: true }); });
 $("qC").addEventListener("input", e => { const k = e.target.dataset.qi; if (k) { Q[k] = e.target.value.trim(); $("ePerg").hidden = true; } });
-$("bAntes").onclick = () => { if (ocupado) return; if (pronto) { pronto = null; qi = 0; pinta(); } else if (qi) { qi--; pinta(); } else perfil(); };
+$("bAntes").onclick = () => { if (ocupado) return; if (pronto) { pronto = null; qi = 0; pinta(); } else if (PG[qi] === SAUDE[0]) { perfil(); avisa("Sem essa autorização, o app não monta o plano. Quando quiser, toque em Montar."); } else if (qi) anda(-1); else perfil(); };
 const limpaH = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 $("bSegue").onclick = () => faz($("bSegue"), "ePerg", async () => {
   if (pronto) { location.href = pagina(); return; }
-  PERG[qi].c(); if (qi < PERG.length - 1) { qi++; pinta(); return; }
+  if (await PG[qi].c() === false) return; if (qi < PG.length - 1) { anda(1); return; }
   try { localStorage.setItem(RESP, JSON.stringify({ dono: dono.id, q: Q })); } catch (e) {}
   const m = Number(String(Q.rd).replace(",", ".")), pedido = { acao: "montar", unidade: Q.un, km: +Q.km, meta: Q.meta ? lerT(Q.meta) : null, dia: Q.dia ? Q.dia.replace(/-/g, "") : null, depois: Q.depois ? +Q.depois : null, nivel: Q.nivel, ref: Q.rd ? { km: Q.un === "km" ? Math.round(m * 1000) / 1000 : Math.abs(m - 3.1) < 0.02 ? 5 : Math.abs(m - 6.2) < 0.03 ? 10 : Math.round(m * KM * 1000) / 1000, s: lerT(Q.rt) } : null, dias: Q.dias, minSemana: +Q.minSemana, minFds: +Q.minFds, onde: Q.onde, estilo: Q.estilo, outro: Q.outro, ocupados: Q.outro ? Q.ocupados : [], pausa: !!Q.pausa, relogio: Q.relogio };
+  if (novoCad()) { const n = nivelDe(), x = { nivel: n.nivel, nivel_motivos: { versao: MC.versao, tempo: Q.tempo, por: n.por, decidiu: n.decidiu, pontos: n.pontos, ...(semCorrer() ? { anda30: Q.anda30 === "1", corre5: Q.corre5 === "1" } : { corridas_semana: +Q.freq }) }, eixo_cardio: n.eixo_cardio, via_lenta: n.via_lenta, semana_habitual_km: !semCorrer() && +Q.freq ? Math.round(emKm(Q.semana) * 100) / 100 : null, maior_30d_km: !semCorrer() && +Q.freq ? Math.round(emKm(Q.maior) * 1000) / 1000 : null }; x.maior_30d_em = x.maior_30d_km ? new Date().toLocaleDateString("en-CA") : null;
+    certo(await sb.from("perfis").update(x).eq("id", P.id)); pedido.nivel = n.nivel; pedido.novo = { tempo: Q.tempo, corre5: Q.corre5 === "1", anda30: Q.anda30 === "1", freq: semCorrer() ? 0 : +Q.freq, semana_km: x.semana_habitual_km, maior_km: x.maior_30d_km }; if (semCorrer()) { pedido.ref = null; pedido.meta = null; } }
   $("bSegue").textContent = "Montando…";
   let r; try { const { data, error } = await sb.functions.invoke("plano", { body: { pedido, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone } }); r = error ? error.context && error.context.json ? await error.context.json() : { erro: "Sem internet agora. Tente de novo." } : data; } finally { $("bSegue").textContent = "Montar meu plano"; }
   if (!r || r.erro || !r.estado) throw aviso(r && r.erro || "Não deu certo. Tente de novo em um minuto.");
   P = r.estado.perfil; const o = r.estado.objetivo, T = r.estado.treinos.filter(t => t.situacao === "a_fazer"), n = Math.max(...T.map(t => t.semana)), W = T.filter(t => t.semana === Math.min(2, n));
-  pronto = { sub: `${o.nome}, em ${o.dia.slice(8, 10)}/${o.dia.slice(5, 7)}/${o.dia.slice(0, 4)}. Meta ${relS(o.tempo_s)}, ${n} semanas.`, html: `<div><h2>Uma semana sua</h2><div class="sem" style="margin-top:8px">${W.map(t => { const d = new Date(t.dia + "T12:00").getDay(); return `<div><b>${limpaH(SEM[(d + 6) % 7].replace(/^./, c => c.toUpperCase()))}</b><span>${limpaH(t.nome)}<br>${t.passos.esteira ? "esteira" : "rua"}</span></div>`; }).join("")}</div></div><div><h2 style="margin-bottom:8px">Por que esse plano</h2><ul class="pq">${(P.porque || []).map(x => `<li>${limpaH(x)}</li>`).join("")}</ul></div>` };
+  pronto = { sub: `${o.nome}, em ${o.dia.slice(8, 10)}/${o.dia.slice(5, 7)}/${o.dia.slice(0, 4)}. ${P.nivel === "nunca_correu" ? "Sem pressa e sem meta de tempo: s" : "Meta " + relS(o.tempo_s) + ", s"}ão ${n} semanas.`, html: `<div><h2>Uma semana sua</h2><div class="sem" style="margin-top:8px">${W.map(t => { const d = new Date(t.dia + "T12:00").getDay(); return `<div><b>${limpaH(SEM[(d + 6) % 7].replace(/^./, c => c.toUpperCase()))}</b><span>${limpaH(t.nome)}<br>${t.passos.esteira ? "esteira" : "rua"}</span></div>`; }).join("")}</div></div><div><h2 style="margin-bottom:8px">Por que esse plano</h2><ul class="pq">${(P.porque || []).map(x => `<li>${limpaH(x)}</li>`).join("")}</ul></div>` };
   pinta();
 });
 $("bMonta").onclick = () => perguntas();
@@ -374,8 +473,9 @@ function perfil() {
   tela("tPerfil");
   $("lPlan").hidden = true;
   sb.rpc("planilha_ligada").then(r => { const q = r.data && r.data[0]; if (!q) return; $("pPlan").textContent = q.ultima ? "Última cópia: " + new Date(q.ultima).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Ligada. Ainda sem cópia."; $("lPlan").hidden = false; });
-  $("bMonta").hidden = true;
-  Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
+  $("bMonta").hidden = true; $("pPlano").textContent = novoCad() ? "Responda algumas perguntas e o plano fica pronto." : "Responda 7 perguntas e o plano fica pronto.";
+  if (novoCad() && P.saude_consentiu_em) buscaTriagem().then(() => { if (tri && tri.resultado === "bloqueado" && $("aPlano").hidden) { $("pPlano").textContent = "Falta um profissional de saúde liberar você para correr."; $("bMonta").textContent = "Continuar"; } }).catch(() => {});
+  Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : tri && tri.resultado === "bloqueado" ? "Continuar" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
 /** Perguntas depois da corrida: consentimento separado, que da para retirar. Retirar apaga as respostas. */
 function saude() {
@@ -391,7 +491,7 @@ $("bSaudeSim").onclick = () => faz($("bSaudeSim"), "eSaude", async () => {
 });
 $("bSaudeNao").onclick = () => faz($("bSaudeNao"), "eSaudeNao", async () => {
   // Apaga primeiro: se falhar no meio, o consentimento continua valendo e da para tentar de novo.
-  for (const t of ["respostas_treino", "respostas_dia"]) certo(await sb.from(t).delete().eq("usuario", P.id));
+  for (const t of ["respostas_treino", "respostas_dia", "triagens"]) certo(await sb.from(t).delete().eq("usuario", P.id));
   const x = { saude_consentiu_em: null, saude_versao: null }; certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x);
   try { localStorage.setItem("resp-nao", P.id); } catch (e) {}
   perfil(); avisa("Desligado. As respostas foram apagadas.");
