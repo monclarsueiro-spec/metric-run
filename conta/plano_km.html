@@ -83,10 +83,16 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 .sug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sug button{padding:9px 2px;text-align:center;border:1px solid var(--line);border-radius:12px;background:none}.sug .on{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.sug small{display:block;font-size:13.5px;color:var(--soft)}.sug b{display:block;font-size:19px;line-height:1.25}
 .ob{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none}.ob span{flex:1}.ob small{display:block;color:var(--soft);font-size:14.5px}.ob em{font-style:normal;font-weight:700;color:var(--verde)}
 .tst{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 18px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}.tst[hidden]{display:none}.tst button{color:var(--verde);font:inherit;font-weight:600;padding:6px 0;background:none;border:0}
+.vdn{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin:10px 0 0}.vdn b{display:block;font-size:25px;line-height:1.15}.vdn b i{font-style:normal;font-size:14px;color:var(--soft)}.vdn span,.vds{color:var(--soft);font-size:14px}
+.vdt{font-size:19px;margin:28px 0 2px}.vdg{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 10px;margin:18px 0 4px}.vdg span{color:var(--soft);font-size:14px}
+.vdr{display:grid;grid-template-columns:22px 46px 1fr 88px;gap:8px;align-items:center;min-height:36px}.vdr>span:first-child{color:var(--soft);font-size:14px}.vdr b{font-size:17px}.vdr em{font-style:normal;font-size:14px;text-align:right;white-space:nowrap}
+.vdk{position:relative;height:16px}.vdk::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--line)}.vdk i{position:absolute;top:0;height:16px;background:var(--verde);opacity:.32;border-radius:4px}.vdk u{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
+.vdr .ok{color:var(--verde)}.vdr .rap{color:var(--longao)}.vdr .len{color:var(--tiro)}.vdk u.ok{background:var(--verde)}.vdk u.rap{background:var(--longao)}.vdk u.len{background:var(--tiro)}.vdx{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin:0 96px 0 84px}
+.vdz{display:flex;gap:2px;height:22px;margin:10px 0 12px}.vdz i{border-radius:3px}.vdl{display:grid;grid-template-columns:12px 1fr auto;gap:4px 10px;align-items:center;font-size:15px}.vdl i{width:12px;height:12px;border-radius:3px}.vdl b{font-weight:600;text-align:right}
 </style></head><body><div class="tst" id="barra" hidden><span id="faixa"></span><button id="real" type="button" hidden>Voltar ao real</button></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=12"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=13"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -353,6 +359,27 @@ function pacesT(t,T,c){const L=lidos(c),P=plano1(T).filter(x=>x.tipo!=="Descansa
 function graficoT(d){const V=d.V.slice(0,24),w=354,h=116,N=V.length,g=N>12?3:N>8?5:9,bw=Math.min(54,(w-(N-1)*g)/N),x0=(w-(N*bw+(N-1)*g))/2,todos=V.flatMap(v=>[v.p,v.a[0],v.a[1]||v.a[0]+25]),lo=Math.min(...todos)-5,hi=Math.max(...todos)+14,y=p=>(p-lo)/(hi-lo)*(h-22),igual=V.every(v=>v.a[0]===V[0].a[0]&&v.a[1]===V[0].a[1]),
   F=(x,l,a)=>`<rect x="${x.toFixed(1)}" y="${y(a[0]).toFixed(1)}" width="${l.toFixed(1)}" height="${((a[1]?y(a[1]):h)-y(a[0])).toFixed(1)}" fill="var(--ink)" opacity=".09"/>`;
  return `<div class="des"><svg class="g" viewBox="0 0 ${w} ${h+18}" role="img" aria-label="${V.map(v=>v.r+": "+mmss(v.p)).join(", ")}">${igual?F(-18,w+36,V[0].a):""}${V.map((v,i)=>{const x=x0+i*(bw+g);return (igual?"":F(x-1.5,bw+3,v.a))+`<rect x="${x.toFixed(1)}" y="${y(v.p).toFixed(1)}" width="${bw.toFixed(1)}" height="${(h-y(v.p)).toFixed(1)}" rx="${Math.min(6,bw/3)}" fill="var(--k)"/>${bw>=33?`<text x="${(x+bw/2).toFixed(1)}" y="${(y(v.p)+18).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">${mmss(v.p)}</text>`:""}${bw>=20?`<text x="${(x+bw/2).toFixed(1)}" y="${h+14}" text-anchor="middle" font-size="${bw>=33?12.5:10.5}" fill="var(--soft)">${v.r}</text>`:""}`}).join("")}</svg><p class="leg">Cada barra \u00e9 ${d.un}. A faixa cinza \u00e9 o pace pedido.</p></div>`}
+/* ---- Ver detalhes ---- */
+let ETP=false;
+function detPace(T,t,c){if(!c||t.naEsteira||c.esteira)return "";const P=plano1(T).filter(x=>x.tipo!=="Descansar"),L=lidos(c),at=atraso(climaDe(c)),G=[],tp=tipo(t.treino)[1];let un,fem=false;
+ if(P.length===1){const x=P[0],pa=parciais(c),V=L.length>1?L.filter(l=>Math.abs(l.mi-1)<.06).map(l=>l.p):pa||(seg(t.ritmo)?[seg(t.ritmo)]:[]);if(!x.a&&!x.lim||!V.length)return "";
+  const so=V.length===1&&!(L.length>1);fem=ABR==="mi";un=fem?"milhas":"km";if(so){un="";fem=false}G.push({x,nome:so?"A corrida toda":fem?"Cada milha":"Cada km",V})}
+ else{un=tp==="Tiro"?"tiros":"trechos";for(let i=0;i<Math.min(L.length,P.length);i++){const x=P[i],l=L[i];if(!x.a||!l.p||/aquecer/i.test(x.tipo)||!(x.m>=100||x.s>=30)||Math.abs((x.m?l.mi*MI/x.m:l.s/x.s)-1)>=.12)continue;
+   const k=[x.tipo,quanto(x),x.a,x.b].join();let g=G.find(g=>g.k===k);if(!g)G.push(g={k,x,V:[]});g.V.push(l.p)}
+  G.forEach(g=>g.nome=(tp==="Fartlek"?g.x.a<=Math.min(...G.map(y=>y.x.a))*1.13?"Forte, ":"Moderado, ":"")+(g.V.length>1?g.V.length+" x ":"")+quanto(g.x))}
+ if(!G.length)return "";let ok=0,rap=0,len=0;
+ const corpo=G.map(({x,nome,V})=>{const a=x.a||x.lim,b=x.a?x.b:Math.max(x.lim+60,...V),r=[...V,a,b],m=Math.max(12,(Math.max(...r)-Math.min(...r))*.2),lo=Math.max(...r)+(x.a?m:0),hi=Math.min(...r)-m,X=p=>Math.max(3,Math.min(97,(lo-p)/(lo-hi)*100)),xb=x.a?X(b):0;
+  return `<div class="vdg"><b>${nome}</b><span>Pedido: ${x.a?`${mmss(x.a)} a ${mmss(x.b)}${PORU}`:`${mmss(x.lim)}${PORU} ou mais devagar`}</span></div>`+V.map((p,i)=>{const z=noPace(p,x,at),k=z<0?"rap":z>0?"len":"ok";z<0?rap++:z>0?len++:ok++;
+   return `<div class="vdr"><span>${V.length>1?i+1:""}</span><b>${mmss(p)}</b><span class="vdk" aria-hidden="true"><i style="left:${xb.toFixed(1)}%;width:${(X(a)-xb).toFixed(1)}%"></i><u class="${k}" style="left:${X(p).toFixed(1)}%"></u></span><em class="${k}">${z<0?Math.round(a-p)+" s r\u00e1pido":z>0?Math.round(p-x.b)+" s lento":"no pace"}</em></div>`}).join("")}).join("");
+ const N=ok+rap+len,o=fem?"a":"o",pl=k=>k>1?"s":"";
+ return `<h3 class="vdt">${N===1?ok?"No pace certo":"Fora do pace":`${ok} de ${N} ${un} no pace`}</h3>${rap||len?N>1?`<div class="vds">${[rap&&`${rap} mais r\u00e1pid${o}${pl(rap)}`,len&&`${len} mais lent${o}${pl(len)}`].filter(Boolean).join(" e ")} que o pedido.</div>`:"":""}${corpo}<div class="vdx" aria-hidden="true"><span>mais lento</span><span>mais r\u00e1pido</span></div>`}
+function htmlDet(o,T,t,c){const v=k=>(o.det.find(d=>d[0]===k)||[])[1]||"",Z=c&&c.zonas&&c.zonas.some(x=>x>0)?c.zonas.map(Number):null,cor=v("Cora\u00e7\u00e3o"),cl=v("Clima").split(". Esse calor"),
+  NZ=["Muito leve","Leve","Moderado","Forte","M\u00e1ximo"],CZ=["background:var(--vl)","background:var(--verde);opacity:.5","background:var(--verde)","background:var(--estrela)","background:var(--tiro)"],sub=(cor.match(/Subiu [^.]*/)||[/est\u00e1vel/.test(cor)?"Est\u00e1vel do come\u00e7o ao fim":""])[0],fo=Z?Math.round(Z[3]+Z[4]):0,
+  num=(a,b)=>a?`<div><b>${a}</b><span>${b}</span></div>`:"",est=v("Tempo na esteira");
+ return `<div class="vdn">${num(n(t.feito),ABR==="mi"?"milhas":"km")}${num(esc(t.tempo),"tempo")}${num(esc(t.ritmo||""),"pace m\u00e9dio")}${num(esc(t.fc||""),"cora\u00e7\u00e3o, m\u00e9dia")}${num(esc(t.cad||""),"passos por min")}${num(t.esforco?`${esc(t.esforco)} <i>de 10</i>`:"","esfor\u00e7o")}</div>${est?`<p class="vds">Na esteira: ${esc(est)}. A dist\u00e2ncia \u00e9 estimada pelo rel\u00f3gio.</p>`:""}${detPace(T,t,c)}
+ ${Z||sub?`<h3 class="vdt">Cora\u00e7\u00e3o</h3><div class="vds">${[fo?`${fo} min em esfor\u00e7o forte ou m\u00e1ximo`:"",sub].filter(Boolean).map(x=>esc(x)+".").join(" ")}</div>`:""}${Z?`<div class="vdz" aria-hidden="true">${Z.map((m,i)=>m>0?`<i style="flex:${m};${CZ[i]}"></i>`:"").join("")}</div><div class="vdl">${Z.map((m,i)=>m>0?`<i style="${CZ[i]}"></i><span>${NZ[i]}</span><b>${Math.round(m)} min</b>`:"").reverse().join("")}</div>`:""}
+ ${cl[0]?`<h3 class="vdt">Clima</h3><div>${esc(cl[0])}${/\.$/.test(cl[0])?"":"."}</div>${cl[1]?`<div class="vds">Esse calor${esc(cl[1])}.</div>`:""}`:""}
+ <button class="lk" style="margin-top:20px;padding:12px 0;min-height:44px" data-f="etapas" aria-expanded="${ETP}">${ETP?"Esconder as etapas":"Ver todas as etapas"}</button>${ETP?`<div style="margin:8px 0 18px">${htmlTrechos(T,t,c)}</div><p><b>O que estava planejado</b></p>${etapasT(T,t)}`:""}`}
 /* ---- passo a passo, uma linha por parte ---- */
 /* Trecho por trecho. Corrida continua: uma linha por km ou milha, com barra no pace. Treino com etapas: cada etapa ao lado do que foi pedido, e os descansos num botao. */
 let DSC=false;
@@ -400,7 +427,7 @@ function pTreinos(){
   $("tela").innerHTML=recado()+`<div class="g3"><div><b class="bc">${esc(t.tempo)}</b><span>tempo</span></div><div><b class="bc">${esc(t.ritmo)}</b><span>pace m\u00e9dio</span></div>${t.fc?`<div><b class="bc">${esc(t.fc)}</b><span>batimentos</span></div>`:""}</div>
   ${htmlLeo(o)}
   <button class="bt cor" data-f="compartilhar">${ico("compartilhar")}Compartilhar treino</button>
-  <details id="det" style="margin:0" ${DET?"open":""}><summary>Ver detalhes</summary>${o.det.map(([a,b])=>`<p><b>${a}</b><br>${esc(b)}</p>`).join("")}<div style="margin:18px 0">${htmlTrechos(T,t,c)}</div><p><b>O que estava planejado</b></p>${etapasT(T,t)}${climaDe(c)&&!climaDe(c).medido?`<p class="sub" style="font-size:12px">Clima: Open-Meteo</p>`:""}</details>
+  <details id="det" style="margin:0" ${DET?"open":""}><summary>Ver detalhes</summary>${htmlDet(o,T,t,c)}${climaDe(c)&&!climaDe(c).medido?`<p class="sub" style="font-size:12px">Clima: Open-Meteo</p>`:""}</details>
   ${px?`<p class="sub" style="margin:0">${esc(px)}</p>`:""}`+voz()+relogio();return}
  const passou=t.dia<hoje(),lg=longe(t);
  topo(k[0],heroi(titulo(t),passou?"N\u00e3o chegou corrida":resumoT(t,T),t.esteira?`Na esteira, uns ${min} min`:`${km}, uns ${min} min`,k[1],""));faixa();
@@ -882,6 +909,7 @@ document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(
  else if(d.badge)pBadge(d.badge);else if(d.f==="niveis")pNiveis();else if(d.f==="proxBadge"){fecha();festa()}
  else if(d.f==="mandaBadge"){if(artB)App.compartilhar(artB);else avisa("Preparando a imagem. Toque de novo.")}
  else if(d.f==="fecha"){fecha();festa()}else if(d.f==="voz")App.permitirVoz();else if(d.f==="atualiza"){atualiza();pinta()}else if(d.f==="mover"){novo=null;mover()}
+ else if(d.f==="etapas"){ETP=!ETP;pinta()}
  else if(d.f==="pausas"){DSC=!DSC;pinta()}
  else if(d.f==="lugar"){const v=treino(sel).esteira;envia({acao:"lugar",dia:sel,onde:v?"rua":"esteira"},()=>avisa(v?"Treino de rua. Abra o app no rel\u00f3gio para ele pegar.":"Treino na esteira, por tempo e velocidade. Abra o app no rel\u00f3gio para ele pegar."));pinta()}
  else if(d.f==="trocar"){M={i:0};trocar()}
