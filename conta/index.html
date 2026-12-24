@@ -39,6 +39,24 @@ a{color:var(--verde);font-weight:600}
 .anexo{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px}.anexo[hidden]{display:none}.anexo img{width:96px;height:128px;object-fit:cover;object-position:top;border-radius:8px;background:var(--line)}.anexo p{margin:4px 0 6px}.anexo button{color:var(--verde);font:inherit;font-weight:600;background:none;border:0;padding:8px 0;min-height:44px}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
 #gb{min-height:44px;display:flex;justify-content:center}
+/* ---- entrada: tela cheia, igual no claro e no escuro ---- */
+body.esc{background:#0D1412}
+#tEntrar{max-width:none;padding:0;gap:0;position:relative;overflow:hidden;color:#fff;background:#0D1412}
+.cena{position:absolute;inset:0;background-size:cover;background-position:50% 20%;}
+.veu{position:absolute;inset:0;background:linear-gradient(#0D1412 0,rgba(13,20,18,.35) 90px,rgba(13,20,18,0) 170px),linear-gradient(rgba(13,20,18,0) 34%,rgba(13,20,18,.72) 58%,#0D1412 78%)}
+.col{position:relative;flex:1;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.mk{display:flex;align-items:center;gap:7px;font-weight:700;font-size:17px;margin:0}.mk svg{width:28px;height:28px;margin-top:-3px;fill:none;stroke:#5CFFA0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk circle{fill:#5CFFA0;stroke:none}
+.palco{flex:1;display:grid;min-height:0;}.sl{grid-area:1/1;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}.sl.on{visibility:visible;opacity:1;transition:opacity .45s .1s}
+.car{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px 0;min-height:0}.sl.on .cx{animation:sobe .6s .05s cubic-bezier(.2,.7,.2,1) both}.sl.on .cx+.cx{animation-delay:.18s}@keyframes sobe{from{transform:translateY(18px)}}
+.cx{background:#fff;color:#18211D;border-radius:22px;padding:16px 18px;box-shadow:0 18px 44px rgba(0,0,0,.34)}.cx .s{color:#5F6965;font-size:14px}.cx b{display:block}.cx .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #E3E7E5}.cx .li span{flex:1}.cx .li b{font-size:16px}.cx .li em{font-style:normal;font-weight:700;text-align:right}.cx .li em .s{display:block;font-weight:400}
+.cx .dia{width:44px;text-align:center;flex:none;font-size:13px;color:#5F6965;line-height:1.15}.cx .dia b{font-size:19px;color:#18211D}.cx .ck2{width:24px;height:24px;border-radius:50%;background:#067A55;color:#fff;display:grid;place-items:center;flex:none}.ck2 svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cx .tt{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:14px}.cx .tt b{font-size:22px;letter-spacing:-.02em;line-height:1.15}.cx .tt div+div{text-align:right;white-space:nowrap}
+.sem7{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #E3E7E5;margin-top:10px;padding-top:12px}.sem7 span{display:grid;justify-items:center;gap:6px;font-size:13px;color:#5F6965}.sem7 i{width:28px;height:28px;border-radius:50%;background:#EDF0EE;display:grid;place-items:center}.sem7 .f{color:#18211D;font-weight:700}.sem7 .f i{background:#067A55}.sem7 svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pil{align-self:flex-end;display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:18px;font-weight:600;font-size:15px}.leo{width:46px;height:46px;flex:none}
+.sl h1,.sl h2{font-size:clamp(32px,9.6vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}.sl>p{font-size:17px;line-height:1.38;color:#C9D3CE;margin:10px 0 20px;min-height:2.76em;text-wrap:pretty}
+#tEntrar .erro{color:#FFB4A8;margin:0 0 12px}#tEntrar .pv{text-align:center;font-size:16px;color:#C9D3CE;margin:0 0 12px}.pv b{color:#fff}#tEntrar .pe{text-align:center;font-size:14.5px;color:#C9D3CE;margin-top:14px}#tEntrar .pe a{color:#fff}#tEntrar .bt.p{background:#fff;border-color:#fff;color:#18211D}
+@media(max-height:700px){.cx{padding:12px 16px;border-radius:18px}.cx .li{padding:7px 0}.cx .tt{padding-bottom:10px}.car{padding:10px 0}.sl h1,.sl h2{font-size:30px}.sl>p{font-size:16px;margin:6px 0 12px}.so-alto{display:none!important}}@media(max-height:600px){.sem7{display:none}.car>svg,.cx>svg{max-height:84px}.cx b{font-size:18px}.sl h1,.sl h2{font-size:26px}.sl>p{font-size:15px}.mk{display:none}}
+@media(prefers-reduced-motion:reduce){.sl.on .cx{animation:none}.cena,.sl,.sl.on{transition:none}}
 .lk{min-height:44px;color:var(--verde);font-weight:600}
 .pr{display:flex;gap:5px}.pr i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pr i.on{background:var(--verde)}
 .ops.v{grid-auto-flow:row;grid-template-columns:1fr}.ops.v .op{text-align:left;padding:12px 16px}.ops.v small{display:block;font-weight:400;font-size:14.5px;opacity:.85}.ops.dd{grid-auto-flow:row;grid-template-columns:1fr 1fr}#tPerg{gap:18px}#qC{display:grid;gap:18px}.sem div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.sem span{color:var(--soft);text-align:right}.pq{margin:0;padding-left:20px;display:grid;gap:8px}
@@ -49,10 +67,22 @@ textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inhe
 <section id="tCarrega" aria-live="polite"><div class="marca"><p>Abrindo sua conta…</p></div></section>
 
 <section id="tEntrar" hidden>
-  <div class="marca"><h1>Metric Run</h1><p>Seu plano de corrida, direto no relógio.</p></div>
-  <p class="erro" id="eEntrar" role="alert" hidden></p>
-  <div id="gb"></div>
-  <p class="sub" style="text-align:center">Primeira vez? A conta é criada na hora.<br><a href="privacidade.html">Privacidade e termos</a></p>
+  <div class="cena" style="background-image:url(entrada1.webp)"></div><div class="veu"></div>
+  <div class="col">
+    <div class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.2" cy="4.3" r="2.1"/><path d="M8.700 10.400l3.100-2.700 3.600 1.700 2.200 2.900 3.200-.9M14.700 9.900l-2.700 4.700 4 2.300-1.300 4.600M1.800 17.200h2.500l1.700-4.200 2.300 6.800 1.900-2.600h1.700"/></svg>Metric Run</div>
+    <div class="palco">
+      <div class="sl on"><div class="car" aria-hidden="true">
+        <div class="cx"><div class="tt" style="padding-bottom:4px"><div><span class="s">Dia da prova</span><b>Faltam 3 semanas</b></div></div>
+          <svg viewBox="0 0 306 132" style="display:block;width:100%"><path d="M16.0 112.0L21.2 111.5L26.5 110.9L31.8 110.3L37.0 109.6L42.2 108.9L47.5 108.0L52.8 107.1L58.0 106.0L63.2 104.8L68.5 103.6L73.8 102.2L79.0 100.6L84.2 99.0L89.5 97.2L94.8 95.2L100.0 93.1L105.2 90.9L110.5 88.5L115.8 86.0L121.0 83.4L126.2 80.7L131.5 77.9L136.8 75.0L142.0 72.1L147.2 69.2L152.5 66.2L157.8 63.3L163.0 60.4L168.2 57.5L173.5 54.8L173.5 124L16 124Z" fill="#067A55" opacity=".1"/><path d="M173.5 54.8L178.8 52.1L184.0 49.6L189.2 47.2L194.5 44.9L199.8 42.7L205.0 40.7L210.2 38.9L215.5 37.2L220.8 35.6L226.0 34.1L231.2 32.8L236.5 31.6L241.8 30.5L247.0 29.5L252.2 28.6L257.5 27.8L262.8 27.1L268.0 26.4" fill="none" stroke="#B9C2BE" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"/><path d="M16.0 112.0L21.2 111.5L26.5 110.9L31.8 110.3L37.0 109.6L42.2 108.9L47.5 108.0L52.8 107.1L58.0 106.0L63.2 104.8L68.5 103.6L73.8 102.2L79.0 100.6L84.2 99.0L89.5 97.2L94.8 95.2L100.0 93.1L105.2 90.9L110.5 88.5L115.8 86.0L121.0 83.4L126.2 80.7L131.5 77.9L136.8 75.0L142.0 72.1L147.2 69.2L152.5 66.2L157.8 63.3L163.0 60.4L168.2 57.5L173.5 54.8" fill="none" stroke="#067A55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47.5" cy="108.0" r="5.5" fill="#067A55" stroke="#067A55" stroke-width="2.500"/><circle cx="79.0" cy="100.6" r="5.5" fill="#067A55" stroke="#067A55" stroke-width="2.500"/><circle cx="110.5" cy="88.5" r="5.5" fill="#067A55" stroke="#067A55" stroke-width="2.500"/><circle cx="142.0" cy="72.1" r="5.5" fill="#067A55" stroke="#067A55" stroke-width="2.500"/><circle cx="205.0" cy="40.7" r="5" fill="#fff" stroke="#B9C2BE" stroke-width="2.500"/><circle cx="236.5" cy="31.6" r="5" fill="#fff" stroke="#B9C2BE" stroke-width="2.500"/><circle cx="173.5" cy="54.8" r="15" fill="#067A55" opacity=".18"/><circle cx="173.5" cy="54.8" r="8.500" fill="#067A55" stroke="#fff" stroke-width="3"/><text x="159.5" y="38.8" text-anchor="end" font-size="14" font-weight="700" fill="#18211D">Você está aqui</text><path d="M268.0 29.4V5.4h22l-6 7.500 6 7.500h-22" fill="#067A55" stroke="#067A55" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><text x="16" y="96" font-size="13" fill="#5F6965">Início</text></svg>
+          <div class="sem7"><span class="f"><i><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>S</span><span class=""><i></i>T</span><span class="f"><i><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>Q</span><span class=""><i></i>Q</span><span class=""><i></i>S</span><span class="f"><i><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>S</span><span class=""><i></i>D</span></div></div>
+        <div class="cx pil so-alto"><i class="ck2"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>Semana 5 completa</div></div>
+        <h1>Chegue pronto na sua prova.</h1><p>Um plano feito para o seu objetivo, os seus dias e o seu ritmo.</p></div>
+    </div>
+    <p class="erro" id="eEntrar" role="alert" hidden></p>
+    <p class="pv">Primeira vez? <b>Crie sua conta aqui.</b></p>
+    <div id="gb"></div>
+    <p class="pe"><a href="privacidade.html">Privacidade e termos</a></p>
+  </div>
 </section>
 
 <section id="tSobre" hidden>
@@ -158,6 +188,8 @@ $("dias").innerHTML = ["S", "T", "Q", "Q", "S", "S", "D"].map((l, i) => `<button
 
 function tela(id) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
+  document.body.classList.toggle("esc", id === "tEntrar");
+  if (window.Ponte && Ponte.corTopo) Ponte.corTopo(id === "tEntrar" ? "#0D1412" : matchMedia("(prefers-color-scheme:dark)").matches ? "#101412" : "#FFFFFF");
   document.querySelectorAll(".erro").forEach(e => e.hidden = true);
   scrollTo(0, 0);
 }
@@ -201,7 +233,7 @@ async function ligaGoogle() {
     try { certo(await sb.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: cru })); entrouAgora = true; await abre(); }
     catch (e) { await ligaGoogle(); erro("eEntrar", traduz(e)); }
   } });
-  google.accounts.id.renderButton(g, { theme: matchMedia("(prefers-color-scheme:dark)").matches ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pt-BR", width: Math.min(400, innerWidth - 40) });
+  google.accounts.id.renderButton(g, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pt-BR", width: Math.min(400, innerWidth - 40) });
 }
 
 // ---------- Abrir
