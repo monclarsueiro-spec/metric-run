@@ -31,7 +31,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend,label.r{padding:0;margin
 .ck{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font-size:15px}.ck input{width:22px;height:22px;margin:0;accent-color:var(--verde)}
 a{color:var(--verde);font-weight:600}
 .erro{color:var(--erro);font-weight:600}
-.quem{display:flex;align-items:center;gap:14px}.quem i{width:52px;height:52px;border-radius:50%;background:var(--verde);color:var(--bg);display:grid;place-items:center;font:700 23px/1 inherit;font-style:normal;flex:none}.quem b{display:block;font-size:19px}
+.quem{display:flex;align-items:center;gap:16px}.quem b{font-size:24px;letter-spacing:-.01em;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+.ret{position:relative;width:76px;height:76px;border-radius:50%;flex:none;padding:0;background:var(--verde);color:var(--bg);font-weight:700;font-size:32px;display:grid;place-items:center}.ret img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}.ret:disabled{opacity:.55}
+.ret i{position:absolute;right:-3px;bottom:-3px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--bg);display:grid;place-items:center}.ret i svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lin{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.lin span{flex:1;min-width:0}.lin b{display:block}.lin em{font-style:normal;color:var(--soft);font-weight:600;font-size:15px}
 .volta{min-height:44px;display:flex;align-items:center;margin:-12px 0 -8px;text-decoration:none}.passos{margin:0;padding-left:22px;display:grid;gap:8px}#cod{font-size:34px;letter-spacing:.18em;text-align:center;min-height:72px}
 .lista{border-bottom:1px solid var(--line)}
@@ -112,7 +114,8 @@ body.esc{background:#0D1412}
 <section id="tPerfil" hidden>
   <a id="aPlano" class="volta" href="plano.html" hidden>Voltar aos treinos</a>
   <h1>Perfil</h1>
-  <div class="quem"><i id="ini" aria-hidden="true"></i><div><b id="pNome"></b><p class="sub" id="pRes"></p></div></div>
+  <div class="quem"><button class="ret" id="bRet" type="button" aria-label="Colocar foto"><span id="ini" aria-hidden="true"></span><img id="retV" alt="" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.500h3.500L9 6h6l1.500 2.500H20V18.500H4z"/><circle cx="12" cy="13" r="3"/></svg></i></button><b id="pNome"></b></div>
+  <div class="dois" id="oRet" hidden><button class="bt" id="bOutra" type="button">Trocar foto</button><button class="bt" id="bSemFoto" type="button">Remover</button></div>
   <div class="lista">
     <div id="lRel"></div>
     <div class="lin"><span><b>Plano de treino</b><p class="sub" id="pPlano">Responda 7 perguntas e o plano fica pronto.</p></span><button class="lk" id="bMonta" type="button" hidden>Montar</button></div>
@@ -178,7 +181,7 @@ const BASE = "https://jwbugrxmkiibnqfqvemc.supabase.co", CHAVE = "sb_publishable
 const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercontent.com", TERMOS = "2026-12-23", VERSAO = "conta 2" + (window.Ponte ? ", app " + Ponte.versao() : "");
 const $ = id => document.getElementById(id), KM = 1.609344;
 const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
+const RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
 // Link que a propria planilha cria: #ligar=<impressao digital da chave dela>
 let CODIGO = (location.hash.match(/^#ligar=([0-9a-f]{64})$/) || [])[1] || "";
 const esquece = () => { CODIGO = ""; history.replaceState(null, "", location.pathname); };
@@ -209,7 +212,7 @@ async function faz(botao, onde, tarefa) {
   try { await tarefa(); } catch (e) { erro(onde, e.aviso || traduz(e)); }
   ocupado = false; botao.disabled = false;
 }
-const sai = async () => { try { localStorage.removeItem("conta-plano"); } catch (e) {} await sb.auth.signOut({ scope: "local" }); };
+const sai = async () => { try { localStorage.removeItem("conta-plano"); localStorage.removeItem("conta-foto"); } catch (e) {} await sb.auth.signOut({ scope: "local" }); };
 const certo = r => { if (r.error) throw r.error; return r.data; };
 const aviso = t => Object.assign(new Error(t), { aviso: t });
 
@@ -345,8 +348,7 @@ $("bDesliga").onclick = () => faz($("bDesliga"), "ePerfil", async () => { certo(
 // ---------- Perfil
 function perfil() {
   $("ini").textContent = (P.nome || "?").trim().charAt(0).toUpperCase(); $("pNome").textContent = P.nome;
-  const d = P.dias_corrida.map(x => DIAS[x - 1]);
-  $("aPlano").href = pagina(); $("pRes").textContent = (P.unidade === "mi" ? "Milhas" : "Km") + ". Corre " + (d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : d[0] || "sem dia definido") + ".";
+  $("aPlano").href = pagina(); $("oRet").hidden = true; mostraRetrato(guardado()); buscaRetrato();
   $("ok").hidden = true; relogios();
   tela("tPerfil");
   $("lPlan").hidden = true;
@@ -411,7 +413,7 @@ $("bEdita").onclick = () => sobre();
 let foto = null; // print do relato, ja reduzido
 const poeFoto = u => { foto = u; $("anexo").hidden = !u; $("bFoto").hidden = !!u; if (u) $("fotoV").src = u; else $("fotoV").removeAttribute("src"); };
 /** Reduz para o texto do print continuar legivel e o envio ser leve. Refazer a imagem tambem tira dela o local onde a foto foi feita. */
-window.receberFoto = u => {
+const recebePrint = u => {
   const i = new Image(), ruim = () => erro("eRelato", "Não consegui abrir essa imagem. Tente outra.");
   if (!u) return ruim(); i.onerror = ruim;
   i.onload = () => {
@@ -422,10 +424,37 @@ window.receberFoto = u => {
   };
   i.src = u;
 };
-$("bFoto").onclick = () => {
-  if (window.Ponte && Ponte.foto) return Ponte.foto(false);
-  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => { if (i.files[0]) receberFoto(URL.createObjectURL(i.files[0])); }; i.click();
+/** A galeria devolve a imagem em receberFoto; "quem" diz se era o print do relato ou a foto do Perfil. */
+let quemPediu = recebePrint;
+window.receberFoto = u => quemPediu(u);
+const galeria = quem => {
+  quemPediu = quem; if (window.Ponte && Ponte.foto) return Ponte.foto(false);
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = () => { if (i.files[0]) quem(URL.createObjectURL(i.files[0])); }; i.click();
 };
+$("bFoto").onclick = () => galeria(recebePrint);
+
+// ---------- Foto do Perfil: quadrada, pequena, guardada na conta. Uma copia fica no aparelho para aparecer na hora
+const guardado = () => { try { const g = JSON.parse(localStorage.getItem("conta-foto") || "null"); return g && g.dono === P.id ? g.foto : ""; } catch (e) { return ""; } };
+function mostraRetrato(u) {
+  $("retV").hidden = !u; if (u) $("retV").src = u; else $("retV").removeAttribute("src"); $("bRet").setAttribute("aria-label", u ? "Mudar a foto" : "Colocar foto");
+  try { u ? localStorage.setItem("conta-foto", JSON.stringify({ dono: P.id, foto: u })) : localStorage.removeItem("conta-foto"); } catch (e) {}
+}
+const buscaRetrato = () => { const q = P.id; sb.from("fotos").select("foto").maybeSingle().then(({ data, error }) => { if (!error && P && P.id === q && !ocupado) mostraRetrato(data ? data.foto : ""); }); };
+const recebeRetrato = u => {
+  const i = new Image(), ruim = () => erro("ePerfil", "Não consegui abrir essa imagem. Tente outra.");
+  if (!u) return ruim(); i.onerror = ruim;
+  i.onload = () => { // corta um quadrado; em foto em pe, mais para cima, onde costuma estar o rosto
+    const w = i.naturalWidth, h = i.naturalHeight, l = Math.min(w, h), c = document.createElement("canvas"), x = c.getContext("2d"); if (!l) return ruim();
+    c.width = c.height = 384; x.fillStyle = "#fff"; x.fillRect(0, 0, 384, 384); x.imageSmoothingQuality = "high"; x.drawImage(i, (w - l) / 2, (h - l) * (h > w ? 0.3 : 0.5), l, l, 0, 0, 384, 384);
+    let q = 0.86, t; do { t = c.toDataURL("image/jpeg", q); q -= 0.12; } while (t.length > 118000 && q > 0.1);
+    if (!/^data:image\/jpeg;base64,./.test(t) || t.length > 118000) return ruim();
+    faz($("bRet"), "ePerfil", async () => { certo(await sb.from("fotos").upsert({ foto: t })); mostraRetrato(t); $("oRet").hidden = true; avisa("Foto salva."); });
+  };
+  i.src = u;
+};
+$("bRet").onclick = () => { if ($("retV").hidden) return galeria(recebeRetrato); $("oRet").hidden = !$("oRet").hidden; };
+$("bOutra").onclick = () => galeria(recebeRetrato);
+$("bSemFoto").onclick = () => faz($("bSemFoto"), "ePerfil", async () => { certo(await sb.from("fotos").delete().eq("usuario", P.id)); mostraRetrato(""); $("oRet").hidden = true; avisa("Foto removida."); });
 $("rTxt").addEventListener("input", () => { $("eRelato").hidden = true; });
 $("bTira").onclick = () => { poeFoto(null); $("bFoto").focus(); };
 $("bRelata").onclick = () => { $("rTxt").value = ""; poeFoto(null); tela("tRelato"); };
@@ -439,7 +468,7 @@ $("bEnvia").onclick = () => faz($("bEnvia"), "eRelato", async () => {
 });
 $("bBaixa").onclick = () => faz($("bBaixa"), "ePerfil", async () => {
   const tudo = { baixado_em: new Date().toISOString(), email: dono.email };
-  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos", "minhas_provas", "planos_anteriores", "pedidos", "mudancas"]) {
+  for (const t of ["perfis", "objetivos", "marcas", "treinos", "corridas", "revisoes", "relatos", "minhas_provas", "planos_anteriores", "pedidos", "mudancas", "fotos"]) {
     tudo[t] = [];
     for (let i = 0; ; i += 1000) { const l = certo(await sb.from(t).select("*").order(t === "perfis" ? "id" : t === "mudancas" ? "quando" : "criado_em").range(i, i + 999)); tudo[t].push(...l); if (l.length < 1000) break; }
   }
