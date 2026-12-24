@@ -145,7 +145,7 @@ function passos(txt){const R=[];let g=null,cerca=false,abre=false;const fim=()=>
   const x={m:0,s:0,tipo:"Correr"},q=+m[1]; m[2]==="mi"?x.m=q*MI:m[2]==="km"?x.m=q*1000:m[2]==="m"?x.m=q:m[2]==="s"?x.s=q:x.s=q*60;
   let c=l,d=null;m=l.match(/[,.]\s*(\d+)\s?(s|mins?)\s+(?:[a-z]+\s+)?rest\b/);if(m){d={m:0,s:+m[1]*(m[2][0]==="m"?60:1),tipo:"Descansar"};c=l.slice(0,m.index)}
   const w=c.toLowerCase();x.tipo=w.includes("warm up")?"Aquecer":w.includes("cool down")?"Desaquecer":/\brest\b/.test(w)?"Descansar":/easy|conversational/.test(w)?"Correr leve":"Correr";
-  const P=t=>seg(t);if((m=c.match(/no faster than (\d+:\d\d)/)))x.lim=P(m[1]);else if((m=c.match(/(\d+:\d\d)\s?-\s?(\d+:\d\d)\//))){x.a=P(m[1]);x.b=P(m[2])}else if((m=c.match(/at (\d+:\d\d)\//))){x.a=P(m[1])-10;x.b=P(m[1])+10}
+  const P=t=>Math.round(seg(t)/5)*5;if((m=c.match(/no faster than (\d+:\d\d)/)))x.lim=P(m[1]);else if((m=c.match(/(\d+:\d\d)\s?-\s?(\d+:\d\d)\//))){x.a=P(m[1]);x.b=P(m[2])}else if((m=c.match(/at (\d+:\d\d)\//))){x.a=P(m[1])-10;x.b=P(m[1])+10}
   const alvo=g?g.p:R; if(g){alvo.push(x);if(d)alvo.push(d)}else{R.push({v:1,p:d?[x,d]:[x]})}});
  fim();return R}
 const medio=x=>x.a?(x.a+x.b)/2:x.lim||400;
