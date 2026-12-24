@@ -335,7 +335,7 @@ const mexe=t=>t&&!ehProva(t)&&!longe(t)&&!feito(t)&&t.dia>=hoje()&&!/^prova/i.te
 
 /* Enquanto o servidor da pessoa nao manda a lista de provas, vale a que vem junto com a pagina (so para consultar) */
 function pinta(){if(D&&!D.provas&&window.PROVAS){D.provas=PROVAS.filter(p=>p.dia>=hoje());D.fora=1}
- $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],...(D&&D.provas?[["provas","Provas"]]:[]),["evolucao","Evolu\u00e7\u00e3o"],["perfil","Perfil"]].map(([k,t])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${ico(k)}${t}</button>`).join("");
+ $("nav").innerHTML=[["treinos","Treinos"],["plano","Plano"],["evolucao","Evolu\u00e7\u00e3o"],...(D&&D.provas?[["provas","Provas"]]:[]),["perfil","Perfil"]].map(([k,t])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${ico(k)}${t}</button>`).join("");
  if(!D){topo("#07503A",`<h1 class="bc" style="font-size:44px;margin:12px 0 4px">Metric Run</h1>`);$("dias").hidden=true;$("tela").innerHTML=`<div class="card">${erroRede?`<h2>N\u00e3o consegui carregar</h2><p class="sub">Confira a internet do celular. Os treinos ficam salvos depois da primeira vez.</p><button class="bt p" data-f="atualiza">Tentar de novo</button>`:"Carregando seus treinos..."}</div>`;return}
  $("dias").hidden=aba!=="treinos";$("tela").className="t-"+aba; ({treinos:pTreinos,plano:pPlano,provas:pProvas,evolucao:pEvolucao,compartilhar:pCompartilhar})[aba]();if(window.Ponte&&Ponte.pronto)Ponte.pronto()}
 /* ---- topo: a cor e o objeto em 3D dizem qual e o treino ---- */
