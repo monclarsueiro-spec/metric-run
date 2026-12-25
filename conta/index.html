@@ -14,6 +14,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
+.sTx:not([hidden]){display:contents}
 section{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
 h1{font-size:27px;line-height:1.15;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0}p{margin:0}
 .sub{color:var(--soft);font-size:15px}
@@ -179,13 +180,23 @@ body.esc{background:#0D1412}
 </section>
 
 <section id="tSaude" hidden>
+  <div id="sNovo" class="sTx">
+  <h1>Usar suas respostas para avaliar o treino?</h1>
+  <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
+  <div><h2>Para que serve</h2><p class="sub">Para avaliar cada treino com as suas respostas e os dados do relógio, inclusive batimentos. Por enquanto é um teste: o app calcula o ajuste que faria e guarda, sem mostrar aqui e sem mudar nenhum treino. Antes de começar a mudar, vamos pedir sua autorização de novo.</p></div>
+  <div><h2>O que o app não faz</h2><p class="sub">Diagnóstico. Se a dor for forte ou não passar, procure um profissional de saúde.</p></div>
+  <div><h2>Quem vê</h2><p class="sub">Você vê suas respostas. Quem administra o Metric Run pode ver as respostas e os ajustes calculados, para revisar o teste, dar suporte e corrigir erros.</p></div>
+  <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. O app funciona igual sem ela. Você pode desligar no Perfil quando quiser, e as respostas e os ajustes calculados são apagados. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
+  </div>
+  <div id="sVelho" class="sTx">
   <h1>Guardar como você se sentiu?</h1>
   <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
   <div><h2>Para que serve</h2><p class="sub">Para o seu treino levar em conta como você se sente, e não só o relógio. Por enquanto as respostas só ficam guardadas e não mudam nenhum treino.</p></div>
   <div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode acessar para dar suporte e corrigir erros.</p></div>
   <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. O app funciona igual sem ela, e dá para desligar e apagar tudo aqui no Perfil. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
+  </div>
   <p class="erro" id="eSaude" role="alert" hidden></p>
-  <div class="fim"><button class="bt p" id="bSaudeSim" type="button">Autorizar</button><button class="bt" data-volta type="button">Voltar</button></div>
+  <div class="fim"><button class="bt p" id="bSaudeSim" type="button">Autorizar</button><button class="bt" data-volta type="button">Voltar</button><button class="bt x" id="bSaudeSai" type="button" hidden>Desligar e apagar respostas</button></div>
 </section>
 
 <section id="tSaudeNao" hidden>
@@ -363,7 +374,7 @@ let Q = null, qi = 0, pronto = null;
   G.Motor = Object.assign(G.Motor || {}, { classifica });
   if (typeof module !== "undefined") module.exports = G.Motor;
 })(globalThis);
-const MC = {"versao": "1.5.0", "niveis": ["nunca_correu", "iniciante", "intermediario", "avancado"], "triagem": {"versao": "1", "vale_dias": 180, "corrida_e_vigorosa": true}, "classifica": {"tempo": {"menos_3_meses": "iniciante", "3_a_12_meses": "iniciante", "1_a_3_anos": "intermediario", "mais_3_anos": "avancado"}, "corridas_semana": {"intermediario": 3, "avancado": 5}, "semana_km": {"intermediario": 15, "avancado": 50.01}, "maior_km": {"intermediario": 8, "avancado": 18}, "teto_cadastro_novo": "intermediario", "outro_esporte_dias": 3, "sem_impacto": ["bike", "natação"], "pontos": {"lesao_12m": 2, "lesao_ossea": 3, "menos_1_ano": 1, "sem_impacto": 1, "idade": 1, "idade_de": 60}, "semanas_correndo": {"menos_3_meses": 0, "3_a_12_meses": 13, "1_a_3_anos": 52, "mais_3_anos": 156}, "via_lenta_de": 2}, "meia": {"maior_km": 10, "semana_km": 20, "dias": 3}};
+const MC = {"versao": "1.6.0", "niveis": ["nunca_correu", "iniciante", "intermediario", "avancado"], "triagem": {"versao": "1", "vale_dias": 180, "corrida_e_vigorosa": true}, "classifica": {"tempo": {"menos_3_meses": "iniciante", "3_a_12_meses": "iniciante", "1_a_3_anos": "intermediario", "mais_3_anos": "avancado"}, "corridas_semana": {"intermediario": 3, "avancado": 5}, "semana_km": {"intermediario": 15, "avancado": 50.01}, "maior_km": {"intermediario": 8, "avancado": 18}, "teto_cadastro_novo": "intermediario", "outro_esporte_dias": 3, "sem_impacto": ["bike", "natação"], "pontos": {"lesao_12m": 2, "lesao_ossea": 3, "menos_1_ano": 1, "sem_impacto": 1, "idade": 1, "idade_de": 60}, "semanas_correndo": {"menos_3_meses": 0, "3_a_12_meses": 13, "1_a_3_anos": 52, "mais_3_anos": 156}, "via_lenta_de": 2}, "meia": {"maior_km": 10, "semana_km": 20, "dias": 3}};
 /* motor: fim */
 // Saude: fica so na memoria da pagina e na tabela propria, nunca no guardado do aparelho.
 const SV = "2", HZ = ["inativo", "sintomas", "doenca", "gestacao_pos_parto", "remedio_fc", "lesao_12m", "lesao_ossea"]; let H = {}, tri = null, PG = [];
@@ -478,14 +489,17 @@ function perfil() {
   Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : tri && tri.resultado === "bloqueado" ? "Continuar" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
 /** Perguntas depois da corrida: consentimento separado, que da para retirar. Retirar apaga as respostas. */
+// Quem ja usava o app esta no registro em silencio e precisa aceitar o texto 3. O cadastro novo fica fora dele e continua com o texto de antes.
+const noTeste = () => !novoCad(), faltaTexto = () => !!P.saude_consentiu_em && noTeste() && !(+P.saude_versao >= 3);
 function saude() {
-  const l = !!P.saude_consentiu_em;
-  $("pSaude").textContent = l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
-  $("bSaude").textContent = l ? "Desligar" : "Ligar"; $("lSaude").hidden = !("saude_consentiu_em" in P);
+  const l = !!P.saude_consentiu_em, f = faltaTexto();
+  $("sNovo").hidden = !noTeste(); $("sVelho").hidden = noTeste(); $("bSaudeSai").hidden = !f;
+  $("pSaude").textContent = f ? "O texto da autorização mudou. Leia e autorize de novo para o app continuar usando suas respostas." : l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
+  $("bSaude").textContent = f ? "Ler" : l ? "Desligar" : "Ligar"; $("lSaude").hidden = !("saude_consentiu_em" in P);
 }
-$("bSaude").onclick = () => tela(P.saude_consentiu_em ? "tSaudeNao" : "tSaude");
+$("bSaude").onclick = () => tela(P.saude_consentiu_em && !faltaTexto() ? "tSaudeNao" : "tSaude"); $("bSaudeSai").onclick = () => tela("tSaudeNao");
 $("bSaudeSim").onclick = () => faz($("bSaudeSim"), "eSaude", async () => {
-  const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: "1" };
+  const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: noTeste() ? "3" : "1" };
   certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); try { localStorage.removeItem("resp-nao"); } catch (e) {}
   perfil(); avisa("Ligado. As perguntas aparecem depois da próxima corrida.");
 });
