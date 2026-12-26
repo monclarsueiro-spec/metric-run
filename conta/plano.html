@@ -76,6 +76,7 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 .op small{display:block;font-size:12px;opacity:.8}
 .conta{display:flex;justify-content:space-between;align-items:center}.conta div{display:flex;align-items:center;gap:6px}.conta button{width:48px;height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:22px}.conta b{min-width:78px;text-align:center}
 .aviso{position:fixed;left:16px;right:16px;bottom:82px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;z-index:9}
+.tam{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;margin:0 2px}.tam label{grid-column:1/-1;font-weight:600}.tam i{font-style:normal;font-weight:700;color:var(--soft);line-height:1}.tam input{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--verde)}
 .previa{display:block;margin:0 auto;border-radius:16px;max-width:100%}
 .fundos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fundos button{padding:0;aspect-ratio:1;border-radius:12px;overflow:hidden;border:3px solid transparent}.fundos button.on{border-color:var(--verde)}.fundos canvas{display:block;width:100%;height:100%}
 [hidden]{display:none!important}
@@ -910,7 +911,9 @@ function pSubiu(v){preparaBadge({n:"N\u00edvel "+(v.i+1)+": "+v.n,t:`${v.de} ${A
  folha(`<div class="gb"><div class="sub">Voc\u00ea subiu de n\u00edvel</div>${insignia(v,190)}<h2>${v.n}!</h2><p>Voc\u00ea passou de ${v.de} ${ABR} somados.</p><p class="sub">N\u00edvel ${v.i+1} de ${NIVEIS.length}</p></div><div class="coach" style="justify-content:center;margin:0">${AVATAR}<div>De treino em treino, voc\u00ea chega longe.</div></div><button class="bt p" data-f="mandaBadge">${ico("compartilhar")}Compartilhar</button><button class="bt" data-f="proxBadge">Fechar</button>`)}
 
 /* ---- imagem para compartilhar ---- */
-let F={stories:true,fundo:"pista",foto:null,run:null,ver:{nome:1,tempo:1,ritmo:1,fc:1,cad:0,logo:1,selo:1,nivel:0},de:"treinos"};
+/* Tamanho dos numeros na imagem, de 40 a 100. Fica guardado neste celular. */
+const leTam=()=>{try{const v=+localStorage.getItem("imagem-tam");return v>=40&&v<=100?v:60}catch(e){return 60}};
+let F={tam:leTam(),stories:true,fundo:"pista",foto:null,run:null,ver:{nome:1,tempo:1,ritmo:1,fc:1,cad:0,logo:1,selo:1,nivel:0},de:"treinos"};
 /* Cenas em 3D, de fundos.js: so carregam quando a pessoa vai compartilhar */
 const CENAS={},CORF={pista:"#A8331C",manha:"#E97A5C",noite:"#0A1420",verde:"#067A55"},FUNDOS={};let pedidoF=null;
 function cobre(x,i,w,h){if(!i||!i.naturalWidth){x.fillStyle="#067A55";x.fillRect(0,0,w,h);return}const e=Math.max(w/i.naturalWidth,h/i.naturalHeight),a=i.naturalWidth*e,b=i.naturalHeight*e;x.drawImage(i,(w-a)/2,(h-b)*(h>w?.5:.62),a,b)}
@@ -922,17 +925,24 @@ function dados(){const c=F.run;return[["tempo",c.tempo,"tempo"],["ritmo",c.ritmo
 function desenha(cv){const w=1080,h=F.stories?1920:1080,x=cv.getContext("2d"),m=72;cv.width=w;cv.height=h;
  if(F.foto){const e=Math.max(w/F.foto.width,h/F.foto.height),a=F.foto.width*e,b=F.foto.height*e;x.drawImage(F.foto,(w-a)/2,(h-b)/2,a,b)}else FUNDOS[F.fundo](x,w,h);
  const base=F.stories?h-300:h-m, topo=F.stories?230:m; /* Stories: longe dos botoes do Instagram */
- let g=x.createLinearGradient(0,base-560,0,base+40);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.72)");x.fillStyle=g;x.fillRect(0,base-560,w,h);
- g=x.createLinearGradient(0,0,0,topo+200);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,w,topo+200);
+/* e: tamanho escolhido; q: o do topo, que muda menos; k: 0 = texto junto no canto, 1 = de lado a lado. Letra pequena tem um minimo, para dar para ler */
+ const e=F.tam/100,k=Math.max(0,Math.min(1,(e-.6)/.4)),mix=(a,b)=>a+(b-a)*k,q=.55+.45*e,num=220*e,val=Math.max(42,70*e),cap=Math.max(28,34*e),pil=Math.max(30,46*e),
+  L=dados().filter(i=>F.ver[i[0]]),yv=base+6-cap*1.47,risco=yv-val*.72-40*e,y=L.length?risco-42*e:base,yp=y-num*.72-Math.max(24,50*e),alto=base-(F.ver.nome?yp-pil*1.74:y-num*.72)+90*e;
+ let g=x.createLinearGradient(0,base-alto,0,base+40);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(0,0,0,${mix(.58,.72)})`);x.fillStyle=g;x.fillRect(0,base-alto,w,alto+40);
+ g=x.createLinearGradient(0,base+40,0,h);g.addColorStop(0,`rgba(0,0,0,${mix(.58,.72)})`);g.addColorStop(1,`rgba(0,0,0,${mix(.12,.72)})`);x.fillStyle=g;x.fillRect(0,base+40,w,h);
+ g=x.createLinearGradient(0,0,0,topo+200*q);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,w,topo+200*q);
  const T=(t,X,Y,s,p,o,al)=>{x.font=`${p} ${s}px Roboto,"Noto Sans",sans-serif`;x.fillStyle=`rgba(255,255,255,${o||1})`;x.textAlign=al||"left";x.textBaseline="alphabetic";x.fillText(t,X,Y)};
  const c=F.run,d=dt(c.dia),data=`${DS[d.getDay()]}, ${d.getDate()} de ${["janeiro","fevereiro","mar\u00e7o","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][d.getMonth()]}`;
- if(F.ver.logo){const l=figura("logo");if(l)x.drawImage(l,m-14,topo-46,136,136);else simbolo(x,m,topo-30,1);T("Metric Run",m+136,topo+42,48,"italic 700");T(data,w-m,topo+40,36,500,.92,"right")}else T(data,m,topo+40,38,500,.95);
- const L=dados().filter(k=>F.ver[k[0]]),y=base-(L.length?176:0);
- if(F.ver.nome){const k=tipo(c.treino);let s=46;x.font=`700 ${s}px Roboto,"Noto Sans",sans-serif`;while(x.measureText(c.treino).width>w-2*m-80&&s>28){s-=2;x.font=`700 ${s}px Roboto,"Noto Sans",sans-serif`}const lw=x.measureText(c.treino).width,Y=y-232;x.fillStyle={"--verde":"#0B9A6B","--tiro":"#D9480F","--longao":"#2F6FDE","--fartlek":"#B97A00","--prova":"#7A3FD0","--regen":"#0B7690","--ritmo":"#BF1F5A"}[k[2]]||"#0B9A6B";x.beginPath();x.roundRect(m,Y-56,lw+60,80,40);x.fill();T(c.treino,m+30,Y+(s>40?0:-3),s,700)}
- T(n(c.mi),m-8,y,220,800);const lw=x.measureText(n(c.mi)).width;T("milhas",m+lw+22,y,54,600,.95);
- let ey=y+30;[F.ver.selo&&seloDoDia(c.dia),F.ver.nivel&&nivelNo(c.dia)].filter(Boolean).forEach(k=>{const i=figura(k);if(!i)return;x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=30;x.shadowOffsetY=16;x.drawImage(i,w-m-250,ey-262,262,262);x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetY=0;ey-=272});
- if(L.length){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(m,base-134,w-2*m,3)}
- const col=(w-2*m)/Math.max(3,L.length);L.forEach((k,i)=>{T(k[1],m+i*col,base-44,70,700);T(k[2],m+i*col,base+6,34,500,.9)})}
+ if(F.ver.logo){const l=figura("logo");if(l)x.drawImage(l,m-14*q,topo-46*q,136*q,136*q);else simbolo(x,m,topo-30*q,q);T("Metric Run",m+136*q,topo+42*q,48*q,"italic 700");T(data,w-m,topo+40*q,36*q,500,.92,"right")}else T(data,m,topo+40*q,38*q,500,.95);
+ if(F.ver.nome){const cor=tipo(c.treino)[2],f=()=>{x.font=`700 ${s}px Roboto,"Noto Sans",sans-serif`;return x.measureText(c.treino).width};let s=pil;while(f()>w-2*m-80&&s>28)s-=2;const lw=f(),a=pil*1.74,b=pil*.65;x.fillStyle={"--verde":"#0B9A6B","--tiro":"#D9480F","--longao":"#2F6FDE","--fartlek":"#B97A00","--prova":"#7A3FD0","--regen":"#0B7690","--ritmo":"#BF1F5A"}[cor]||"#0B9A6B";x.beginPath();x.roundRect(m,yp-a,lw+2*b,a,a/2);x.fill();T(c.treino,m+b,yp-a/2+s*.36,s,700)}
+ if(k<1){x.shadowColor=`rgba(0,0,0,${.6*(1-k)})`;x.shadowBlur=14}
+ T(n(c.mi),m-8*e,y,num,800);const lw=x.measureText(n(c.mi)).width;T("milhas",m+lw+22*e,y,Math.max(34,54*e),600,.95);
+ /* cada numero ocupa so a largura dele; no maior tamanho, as colunas vao de lado a lado */
+ const lar=L.map(i=>{x.font=`700 ${val}px Roboto,"Noto Sans",sans-serif`;const a=x.measureText(i[1]).width;x.font=`500 ${cap}px Roboto,"Noto Sans",sans-serif`;return Math.max(a,x.measureText(i[2]).width)}),vao=44,junto=lar.reduce((a,b)=>a+b+vao,-vao),col=(w-2*m)/Math.max(3,L.length),larg=mix(Math.min(junto,w-2*m),w-2*m),
+  cabe=lar.every((a,j)=>a+20<col||j===L.length-1),sobra=cabe?0:(w-2*m-junto)/(L.length-1); /* 2:00:21 e mais tres numeros: divide a sobra, para um nao encostar no outro */
+ if(L.length){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(m,risco,larg,3);let X=0;L.forEach((i,j)=>{const xi=m+mix(X,cabe?j*col:X+j*sobra);T(i[1],xi,yv,val,700);T(i[2],xi,base+6,cap,500,.9);X+=lar[j]+vao})}
+ x.shadowColor="transparent";x.shadowBlur=0;
+ const sl=262*Math.max(.55,e);let ey=m+larg>w-m-sl-16?y+30*e:base+6;[F.ver.selo&&seloDoDia(c.dia),F.ver.nivel&&nivelNo(c.dia)].filter(Boolean).forEach(i=>{i=figura(i);if(!i)return;x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=30;x.shadowOffsetY=16;x.drawImage(i,w-m-sl+12*e,ey-sl,sl,sl);x.shadowColor="transparent";x.shadowBlur=0;x.shadowOffsetY=0;ey-=sl+10})}
 /* O badge ganho nesse dia e o nivel a que a pessoa ja tinha chegado */
 const seloDoDia=dia=>{const N=conquistas().N,b=["meta","minuto","v103","v53","v1k3","v1m3","v102","v52","v1k2","v1m2","k21","plano9","s8","v101","v51","v1k1","v1m1","k15","k10","k5","c1","s4","ponto5","final3","firme2"].find(i=>(N[i]||[]).includes(dia));return b?chaveB(LB.find(x=>x.id===b)):""};
 const nivelNo=dia=>"n"+nivelDe(D.treinos.filter(t=>feito(t)&&t.dia<=dia).reduce((a,t)=>a+t.feito,0)).i;
@@ -942,10 +952,12 @@ function pCompartilhar(){const o=(k,t)=>`<button class="op ${F.ver[k]?"on":""}" 
  topo(VD,`<h1 class="bc" style="font-size:28px;margin:0">Compartilhar</h1>`);
  $("tela").innerHTML=`<canvas id="arte" class="previa" style="${F.stories?"height:52vh":"width:100%"}" role="img" aria-label="Pr\u00e9via da imagem"></canvas>
  <div class="ops"><button class="op ${F.stories?"on":""}" data-stories="1">Stories</button><button class="op ${F.stories?"":"on"}" data-stories="0">Feed</button></div>
+ <div class="tam"><label for="tam">Tamanho dos n\u00fameros</label><i style="font-size:14px" aria-hidden="true">A</i><input id="tam" type="range" min="40" max="100" step="5" value="${F.tam}"><i style="font-size:24px" aria-hidden="true">A</i></div>
  <button class="bt p" data-f="mandaImagem">${ico("compartilhar")}Compartilhar</button>${F.de==="evolucao"&&avisoFit(F.run)?`<div class="card"><h3>Arquivo da corrida</h3>${avisoFit(F.run)}</div>`:""}
  <div class="card"><h3>Foto</h3><div class="acoes" style="margin-bottom:12px"><button class="bt" data-foto="camera">${ico("camera")}Tirar foto</button><button class="bt" data-foto="galeria">${ico("galeria")}Da galeria</button></div><div class="fundos">${Object.keys(FUNDOS).map(k=>`<button class="${!F.foto&&F.fundo===k?"on":""}" data-fundo="${k}" aria-label="Fundo ${k}"><canvas width="160" height="160"></canvas></button>`).join("")}</div></div>
  <div class="card"><h3>O que mostrar</h3><div class="ops">${o("logo","S\u00edmbolo do app")}${o("nome","Nome do treino")}${seloDoDia(F.run.dia)?o("selo","Distintivo do dia"):""}${o("nivel","Meu n\u00edvel")}${dados().map(d=>o(d[0],N[d[0]])).join("")}</div></div>
  <button class="bt" data-f="saiImagem">Voltar</button>`;
+ $("tam").oninput=e=>{F.tam=+e.target.value;try{localStorage.setItem("imagem-tam",F.tam)}catch(e){}desenha($("arte"))};
  pintaArte();carregaFundos(()=>{})}
 function abreImagem(run,de){F.run=run;F.de=de;F.foto=null;aba="compartilhar";pinta();scrollTo(0,0)}
 const saiImagem=()=>{aba=F.de;F.foto=null;pinta();scrollTo(0,0)};
