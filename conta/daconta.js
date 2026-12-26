@@ -80,12 +80,12 @@
     const treinos = b.treinos.map(t => {
       const c = doTreino[t.id];
       return { dia: junta(t.dia), semana: t.semana, fase: t.fase || "", treino: t.nome, planejado: c2(d(t.km)), feito: c ? c2(d(c.km)) : 0, tempo: c ? ms(c.duracao_s) : "", ritmo: c ? pace(c) : "", fc: c && c.fc_media ? String(c.fc_media) : "", cad: c && c.cadencia ? String(c.cadencia) : "",
-        esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", ...(c && c.esteira ? { naEsteira: true } : {}), passos: textoPassos(t.passos), ...(t.passos.esteira ? { esteira: true } : {}) };
+        esforco: t.esforco ? String(t.esforco) : "", sinais: c ? sinais(c) : "", ...(c && c.esteira ? { naEsteira: true } : {}), ...(c && c.melhores && c.melhores.estimada ? { estimada: c.melhores.estimada } : {}), passos: textoPassos(t.passos), ...(t.passos.esteira ? { esteira: true } : {}) };
     }).sort((x, y) => x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : 0);
     // "planilha" e "cadastro" sao corridas informadas a mao: contam no treino, mas nao tem trechos para o historico
-    const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-400).map(c => {
+    const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals" || c.origem === "garmin").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-400).map(c => {
       const q = noFuso(c.comecou_em, c.fuso);
-      return { dia: q.dia, ...(c.origem === "relogio" ? { em: Date.parse(c.comecou_em) } : {}), treino: c.nome, ...(c.esteira ? { esteira: true } : {}), mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "", ...(c.melhores && c.melhores.pausas ? { pausas: c.melhores.pausas } : {}), ...(c.melhores && c.melhores.partes ? { partes: c.melhores.partes } : {}),
+      return { dia: q.dia, ...(c.origem === "relogio" ? { em: Date.parse(c.comecou_em) } : {}), treino: c.nome, ...(c.esteira ? { esteira: true } : {}), ...(c.origem === "garmin" ? { garmin: true } : {}), mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "", ...(c.melhores && c.melhores.pausas ? { pausas: c.melhores.pausas } : {}), ...(c.melhores && c.melhores.partes ? { partes: c.melhores.partes } : {}),
         zonas: c.zonas_min || null,
         trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km != null ? d(x.km).toFixed(2) + " " + u + " em " + ms(x.s) + ", " + (d(x.km) > 0.02 ? ms(x.s / d(x.km)) + "/" + u : "-") : "descanso " + ms(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
     });

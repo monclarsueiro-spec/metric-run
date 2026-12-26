@@ -155,8 +155,9 @@ body.esc{background:#0D1412}
 </section>
 
 <section id="tRelogio" hidden>
-  <h1>Conectar o relógio</h1>
-  <ol class="passos"><li>Abra o Metric Run no relógio.</li><li>Vai aparecer um código de 6 números.</li><li>Digite o código aqui.</li></ol>
+  <h1 id="relT">Conectar o relógio</h1>
+  <ol class="passos"><li>Abra o Metric Run no relógio.</li><li>Vai aparecer um código de 6 números. Ele vale 10 minutos.</li><li>Digite o código aqui.</li></ol>
+  <p class="sub" id="relAp" hidden>O app do Apple Watch está em teste, só para quem recebeu o convite. Sem ele, use a ligação pelo intervals.icu.</p>
   <div><label class="r" for="cod">Código do relógio</label><input class="campo" id="cod" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></div>
   <p class="erro" id="eRelogio" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bConecta" type="button">Conectar</button><button class="bt" data-volta type="button">Voltar</button></div>
@@ -169,6 +170,22 @@ body.esc{background:#0D1412}
   <div><label class="r" for="chave">API Key do intervals.icu</label><input class="campo" id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="110"><p class="sub" style="margin-top:6px">Ela dá acesso à sua conta do intervals.icu. Cole só aqui e não mande para ninguém.</p></div>
   <p class="erro" id="eCal" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bCal" type="button">Conectar</button><button class="bt" data-volta type="button">Voltar</button></div>
+</section>
+
+<section id="tGarmin" hidden>
+  <h1>Garmin</h1>
+  <div class="aviso" id="gEstado" role="status"><b id="gTit"></b><p class="sub" id="gSub"></p><ul id="gLista" class="sub" style="margin:8px 0 0;padding-left:20px" hidden></ul></div>
+  <div id="gLiga" hidden>
+    <ol class="passos"><li>Você entra na sua conta da Garmin e autoriza o Metric Run.</li><li>Os treinos das próximas 3 semanas vão para o calendário do Garmin Connect.</li><li>Sincronize o relógio e comece pelo treino do dia. A corrida volta sozinha para cá.</li></ol>
+    <label class="ck" style="margin-top:16px"><input type="checkbox" id="gAceito"><span>Autorizo o Metric Run a enviar meus treinos para o Garmin Connect e a receber minhas corridas: data, distância, pace, trajeto e batimentos. Posso desconectar quando quiser.</span></label>
+    <p class="sub" style="margin:10px 0 0">A Garmin trata os seus dados pelas regras dela: <a href="https://www.garmin.com/pt-BR/privacy/connect/policy/" target="_blank" rel="noopener">privacidade do Garmin Connect</a>. As nossas: <a href="privacidade.html" target="_blank" rel="noopener">privacidade do Metric Run</a>.</p>
+  </div>
+  <div id="gSai" hidden>
+    <p>Os treinos que ainda não foram feitos saem do Garmin Connect. Suas corridas continuam aqui.</p>
+    <label class="ck" style="margin-top:12px"><input type="checkbox" id="gApaga"><span>Apagar também as corridas que vieram da Garmin. Não dá para desfazer.</span></label>
+  </div>
+  <p class="erro" id="eGarmin" role="alert" hidden></p>
+  <div class="fim"><button class="bt p" id="bG1" type="button"></button><button class="bt x" id="bG2" type="button" hidden>Desconectar</button><button class="bt" id="bG3" type="button">Voltar</button></div>
 </section>
 
 <section id="tLiga" hidden>
@@ -225,6 +242,8 @@ const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, au
 const RELOGIOS = { garmin: "Garmin", apple: "Apple Watch", wearos: "Galaxy Watch", coros: "COROS", suunto: "Suunto", huawei: "Huawei", amazfit: "Amazfit", outro: "Outra marca", nenhum: "Sem relógio" };
 // Link que a propria planilha cria: #ligar=<impressao digital da chave dela>
 let CODIGO = (location.hash.match(/^#ligar=([0-9a-f]{64})$/) || [])[1] || "";
+// Volta da Garmin: #garmin=<codigo da ida>, ou o que deu errado la
+let GVOLTA = (location.hash.match(/^#garmin=([0-9a-f]{64}|negou|venceu|erro)$/) || [])[1] || ""; if (GVOLTA) history.replaceState(null, "", location.pathname);
 const esquece = () => { CODIGO = ""; history.replaceState(null, "", location.pathname); };
 let P = null, dono = null, f = {}, ocupado = false, entrouAgora = false;
 
@@ -291,6 +310,7 @@ async function abre() {
   if (!P) { await sai(); return abre(); } // conta apagada em outro aparelho
   if (!P.termos_em) return sobre();
   if (CODIGO) return tela("tLiga");
+  if (GVOLTA) return voltouDaGarmin();
   if (entrouAgora) { entrouAgora = false; const n = await sb.from("treinos").select("id", { count: "exact", head: true }); if (n.count) { location.href = pagina(); return; } }
   perfil();
 }
@@ -518,20 +538,22 @@ function linha(titulo, sub, botao, acao) {
   return l;
 }
 function relogios() {
-  const L = $("lRel"), abre = () => { $("cod").value = ""; tela("tRelogio"); $("cod").focus(); };
+  const L = $("lRel"), ap = P.relogio === "apple", abre = () => { $("cod").value = ""; $("relT").textContent = "Conectar o " + (["apple", "wearos"].includes(P.relogio) ? RELOGIOS[P.relogio] : "relógio"); $("relAp").hidden = !ap; tela("tRelogio"); $("cod").focus(); };
+  const noApp = lista => { if (ap && !lista.length) L.append(linha("App no Apple Watch", "Em teste, só para quem recebeu o convite.", "Digitar código", abre)); };
   const mostra = lista => {
     L.textContent = "";
     lista.forEach(q => L.append(linha(q.nome, q.usado_em ? "Conectado. Último uso: " + curta(q.usado_em) : "Conectado.", "Desconectar", k => { if (k.dataset.certeza) return faz(k, "ePerfil", async () => { certo(await sb.rpc("desconectar_relogio", { qual: q.id })); relogios(); avisa("Relógio desconectado."); }); k.dataset.certeza = 1; k.textContent = "Toque de novo"; })));
     if (!lista.length) L.append(P.relogio === "wearos" ? linha("Relógio", "Galaxy Watch, ainda sem conexão.", "Conectar", abre) : linha("Relógio", (RELOGIOS[P.relogio] || "Não informado") + (peloCal() ? ", ainda sem conexão." : ". Sem conexão por enquanto."), peloCal() ? "Conectar" : "", calendario));
   };
-  mostra([]); Promise.all([sb.rpc("meus_relogios"), sb.rpc("meu_intervals")]).then(([q, k]) => {
-    if (q.data) mostra(q.data); const c = k.data; if (!c || !c.ligado && !c.erro) return; if (!(q.data || []).length) L.textContent = "";
-    const nome = peloCal() ? RELOGIOS[P.relogio] : "intervals.icu"; if (c.erro === "chave") return L.append(linha(nome, "Desconectado: o intervals.icu recusou a chave.", "Conectar", calendario));
+  mostra([]); Promise.all([sb.rpc("meus_relogios"), sb.rpc("meu_intervals"), sb.rpc("meu_garmin")]).then(([q, k, g]) => {
+    const lista = q.data || []; if (g && g.data && (P.relogio === "garmin" || g.data.ligado || g.data.saindo)) { if (lista.length) mostra(lista); else L.textContent = ""; return linhaGarmin(L, g.data, k.data); } if (q.data) mostra(lista); const c = k.data; calLigado = !!c && !!c.ligado; if (!c || !c.ligado && !c.erro) return noApp(lista); if (!lista.length) L.textContent = "";
+    const nome = peloCal() && !(ap && lista.length) ? RELOGIOS[P.relogio] : "intervals.icu"; if (c.erro === "chave") { L.append(linha(nome, "Desconectado: o intervals.icu recusou a chave.", "Conectar", calendario)); return noApp(lista); }
     L.append(linha(nome, c.erro ? "O intervals.icu não respondeu. O app tenta de novo sozinho." : "Conectado. Última conferência: " + curta(c.usado_em), "Desconectar", b => { if (b.dataset.certeza) return faz(b, "ePerfil", async () => { certo(await sb.rpc("desligar_intervals")); relogios(); avisa("Desconectado. Os treinos saem do relógio em alguns minutos, e suas corridas continuam aqui."); }); b.dataset.certeza = 1; b.textContent = "Toque de novo"; }));
-    sb.rpc("sincronizar_intervals");
+    noApp(lista); sb.rpc("sincronizar_intervals");
   });
 }
 // ---------- Apple Watch, Garmin e COROS, pelo calendario do intervals.icu
+let calLigado = false;
 const peloCal = () => ["apple", "garmin", "coros", "suunto"].includes(P.relogio);
 function calendario() {
   const n = RELOGIOS[P.relogio] || "relógio", fora = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
@@ -541,6 +563,50 @@ function calendario() {
     : `<li>No site, abra Settings, conecte o ${n} e marque a opção de enviar os treinos planejados.</li>`)
     + `<li>No site, abra Settings e desça até Developer Settings. Mostre a API Key e copie.</li><li>Cole a chave aqui embaixo.</li>`;
   tela("tCal");
+}
+// ---------- Garmin direto: uma opcao a mais, para quem disse que usa Garmin. As outras ligacoes continuam iguais
+const G_TERMO = "2026-12-25", dia2 = d => d.slice(8, 10) + "/" + d.slice(5, 7), quantos = (n, um, mais) => n + " " + (n === 1 ? um : mais);
+/** Um estado de cada vez: [nome, titulo, explicacao, botao principal]. */
+function estadoGarmin(g) {
+  if (g.saindo) return ["saindo", "Desconectando", "Tirando os treinos do Garmin Connect. Leva um minuto.", ""];
+  if (!g.ligado) return ["fora", "Sem conexão", "Os treinos vão para o relógio e as corridas voltam sozinhas.", "Continuar na Garmin"];
+  if (!g.liberado) return ["pausa", "Pausado", "O teste com a Garmin foi pausado para a sua conta. Você pode desconectar.", ""];
+  if (g.erro === "acesso") return ["falha", "A Garmin pediu para entrar de novo", "Os treinos que já estão no relógio continuam lá.", "Conectar de novo"];
+  if (g.erro === "permissao") return ["falha", "Falta uma permissão", "No Garmin Connect, abra os aplicativos conectados, escolha Metric Run e ligue treinos e atividades.", "Tentar novamente"];
+  if (g.erro === "sem_traducao") return ["espera", "Conectado", "O envio dos treinos ainda não está pronto. Você não precisa fazer nada.", ""];
+  if (g.erro === "limite" || g.erro === "fora_do_ar") return ["falha", "Não deu para sincronizar", (g.erro === "limite" ? "A Garmin pediu para esperar um pouco." : "A Garmin não respondeu.") + (g.tentar_em ? " O app tenta sozinho às " + new Date(g.tentar_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "." : ""), "Tentar novamente"];
+  if (g.sincronizando) return ["indo", "Sincronizando", g.faltam ? "Enviando " + quantos(g.faltam, "treino", "treinos") + "." : "Conferindo seus treinos e corridas.", ""];
+  if (g.problemas.length) return ["falha", quantos(g.problemas.length, "treino não foi", "treinos não foram") + " para a Garmin", "Os outros estão no calendário. Nada mudou no seu plano.", "Tentar novamente"];
+  return ["certo", "Sincronizado", (g.treinos ? quantos(g.treinos, "treino no calendário", "treinos no calendário") : "Nenhum treino para enviar agora") + (g.corridas ? " e " + quantos(g.corridas, "corrida recebida", "corridas recebidas") : "") + "." + (g.usado_em ? " Última conferência: " + curta(g.usado_em) + "." : ""), ""];
+}
+function linhaGarmin(L, g, icu) {
+  const [, tit, sub] = estadoGarmin(g); L.append(linha("Garmin", g.ligado || g.saindo ? tit + "." : sub, g.ligado || g.saindo ? "Ver" : "Conectar", () => telaGarmin(g)));
+  if (icu && icu.ligado) L.append(linha("intervals.icu", "Conectado. Desconecte antes de ligar a Garmin, para o treino não ir duas vezes.", "Desconectar", b => { if (b.dataset.certeza) return faz(b, "ePerfil", async () => { certo(await sb.rpc("desligar_intervals")); relogios(); avisa("Desconectado do intervals.icu."); }); b.dataset.certeza = 1; b.textContent = "Toque de novo"; }));
+}
+let gVez = 0, gSaindo = false;
+function telaGarmin(g, seguindo) {
+  const [nome, tit, sub, botao] = estadoGarmin(g), sai = gSaindo && g.ligado; if (!seguindo) { tela("tGarmin"); gVez = 0; $("gAceito").checked = $("gApaga").checked = false; }
+  $("gEstado").dataset.e = nome; $("gTit").textContent = sai ? "Desconectar a Garmin?" : tit; $("gSub").textContent = sai ? "" : sub; $("gLiga").hidden = nome !== "fora" || sai; $("gSai").hidden = !sai;
+  $("gLista").hidden = sai || nome !== "falha" || !g.problemas.length; $("gLista").replaceChildren(...g.problemas.map(p => { const li = document.createElement("li"); li.textContent = dia2(p.dia) + ", " + p.nome + (p.que === "duvida" ? ": a Garmin não confirmou se recebeu. Confira o calendário dela antes de tentar." : ": a Garmin não aceitou."); return li; }));
+  const b = $("bG1"), pede = async (acao, dados) => { const { data, error } = await sb.functions.invoke("garmin", { body: { acao, ...dados } }), r = error ? error.context && error.context.json ? await error.context.json().catch(() => ({})) : { erro: "rede" } : data; if (r.erro) throw aviso(ERRO_GARMIN[r.erro] || ERRO_GARMIN.fora_do_ar); return r; };
+  b.hidden = !botao && !sai; b.textContent = sai ? "Desconectar" : botao; b.className = sai ? "bt x" : "bt p"; $("bG2").hidden = !g.ligado || sai; $("bG3").textContent = sai ? "Cancelar" : "Voltar";
+  b.onclick = () => faz(b, "eGarmin", async () => {
+    if (sai) { certo(await sb.rpc("desligar_garmin", { apagar: $("gApaga").checked })); gSaindo = false; return segueGarmin(); }
+    if (nome === "falha" && g.erro !== "acesso") { if (!certo(await sb.rpc("tentar_garmin"))) throw aviso("Espere uns segundos e tente de novo."); return segueGarmin(); }
+    if (nome === "fora" && !$("gAceito").checked) throw aviso("Marque a autorização para continuar.");
+    const r = await pede("conectar", { consentiu: G_TERMO }); location.href = r.url;
+  });
+  $("bG2").onclick = () => { gSaindo = true; telaGarmin(g, true); }; $("bG3").onclick = () => { if (gSaindo) { gSaindo = false; return telaGarmin(g, true); } perfil(); };
+  if ((nome === "indo" || nome === "saindo") && gVez++ < 60) setTimeout(() => { if (!$("tGarmin").hidden && !gSaindo) segueGarmin(); }, nome === "indo" || nome === "saindo" ? 2500 : 0);
+}
+async function segueGarmin() { const { data } = await sb.rpc("meu_garmin"); if ($("tGarmin").hidden) return; if (data) telaGarmin(data, true); else perfil(); }
+const ERRO_GARMIN = { intervals_ligado: "Desconecte o intervals.icu no Perfil antes. Com os dois ligados, o treino iria duas vezes.", muitas_tentativas: "Foram muitas tentativas. Espere uma hora.", nao_liberado: "A ligação com a Garmin ainda está em teste.", sem_consentimento: "Marque a autorização para continuar.", venceu: "O tempo para autorizar acabou, ou você voltou com outra conta aberta. Comece de novo.", negou: "Você não autorizou na Garmin. Nada mudou.", recusou: "A Garmin não aceitou a autorização. Comece de novo.",
+  garmin_de_outra_conta: "Essa conta da Garmin já está ligada a outra conta do Metric Run.", desligado: "A ligação com a Garmin está desligada agora.", erro: "Não deu certo na Garmin. Tente de novo.", rede: "Sem internet agora. Tente de novo.", fora_do_ar: "A Garmin não respondeu. Tente de novo em um minuto." };
+async function voltouDaGarmin() {
+  const v = GVOLTA; GVOLTA = ""; const { data } = await sb.rpc("meu_garmin"); if (!data) return perfil(); let ruim = ERRO_GARMIN[v];
+  if (!ruim) { telaGarmin({ ...data, ligado: true, erro: null, sincronizando: true, problemas: [], faltam: 0 }); $("gTit").textContent = "Conectando"; $("gSub").textContent = "Confirmando com a Garmin."; gVez = 99; $("bG2").hidden = true;
+    const { data: r, error } = await sb.functions.invoke("garmin", { body: { acao: "concluir", estado: v } }), x = error ? error.context && error.context.json ? await error.context.json().catch(() => ({ erro: "fora_do_ar" })) : { erro: "rede" } : r; if (x.erro) ruim = ERRO_GARMIN[x.erro] || ERRO_GARMIN.fora_do_ar; }
+  const { data: agora } = await sb.rpc("meu_garmin"); telaGarmin(agora || data); if (ruim) erro("eGarmin", ruim);
 }
 $("bCal").onclick = () => faz($("bCal"), "eCal", async () => {
   const q = certo(await sb.rpc("ligar_intervals", { chave: $("chave").value }));
@@ -557,8 +623,11 @@ $("cod").oninput = () => { const n = $("cod").value.replace(/\D/g, "").slice(0, 
 $("bConecta").onclick = () => faz($("bConecta"), "eRelogio", async () => {
   const codigo = $("cod").value.replace(/\D/g, ""); if (codigo.length !== 6) throw aviso("O código tem 6 números.");
   const q = certo(await sb.rpc("conectar_relogio", { codigo }));
-  if (q.erro) throw aviso({ codigo_errado: "Esse código não vale. Confira o número que está no relógio agora.", muitas_tentativas: "Foram muitas tentativas. Espere uma hora.", muitos_relogios: "Você já tem 5 relógios. Desconecte um antes." }[q.erro] || "Não deu certo. Tente de novo.");
-  perfil(); avisa(q.nome + " conectado. Em alguns segundos os treinos aparecem nele.");
+  if (q.erro) {
+    $("cod").select(); const n = q.restam, resta = n === undefined ? "" : n > 1 ? ` Restam ${n} tentativas.` : n === 1 ? " Resta 1 tentativa." : " Era a última tentativa. Espere 1 hora para tentar de novo.", m = q.minutos || 60;
+    throw aviso({ codigo_errado: "Código errado. Confira os 6 números na tela do relógio." + resta, codigo_vencido: "Esse código venceu. Abra o Metric Run no relógio e digite o código novo." + resta, muitas_tentativas: `Foram 10 tentativas. Por segurança, espere ${m === 1 ? "1 minuto" : m >= 60 ? "1 hora" : m + " minutos"} e tente de novo.`, muitos_relogios: "Você já tem 5 relógios. Desconecte um antes." }[q.erro] || "Não deu certo. Tente de novo.");
+  }
+  const tambem = P.relogio === "apple" && calLigado; perfil(); avisa(q.nome + " conectado. Os treinos aparecem nele em alguns segundos." + (tambem ? " A ligação pelo intervals.icu continua, e cada corrida entra uma vez só." : ""));
 });
 // Botao de voltar do Android: true quando a tela ja tratou
 window.voltar = () => { if (!P || !P.termos_em || $("tEntrar").hidden === false) return false; if (!$("tPerg").hidden) { $("bAntes").click(); return true; } if ($("tPerfil").hidden) { perfil(); return true; } if (!$("aPlano").hidden) { location.href = pagina(); return true; } return false; };
