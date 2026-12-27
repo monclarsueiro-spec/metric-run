@@ -23,8 +23,9 @@ h1{font-size:24px;line-height:1.15;margin:0;letter-spacing:-.01em}h2{font-size:2
 .sub{color:var(--soft);font-size:14px}
 .falta{text-align:right;white-space:nowrap}.falta b{display:block;font-size:24px;line-height:1.1;color:var(--verde)}
 .dias{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 0;scrollbar-width:none}.dias::-webkit-scrollbar{display:none}
-.sm{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 14px}
-.dia{height:62px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;color:var(--soft);padding:0}
+.sm{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 10px}
+.sc{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 8px 6px;white-space:nowrap}.sc b{font-size:16px}.sc span{color:var(--soft);font-size:14px}.dia em{font-style:normal;font-size:11.5px;line-height:14px;height:16px;white-space:nowrap}@media(max-width:350px){.dia em{font-size:10px;letter-spacing:-.02em}}
+.dia{height:78px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;color:var(--soft);padding:0}
 .dia b{font-size:17px;color:var(--ink);line-height:1.2}.dia svg{width:15px;height:15px;margin-top:2px}
 .dia.vazio b{color:var(--soft);font-weight:500}.dia.hoje{box-shadow:inset 0 0 0 1px var(--vl)}
 .dia.sel{background:var(--ink);color:var(--bg);box-shadow:none}.dia.sel b{color:var(--bg);font-weight:700}
@@ -491,8 +492,12 @@ function etapasT(T,t){if(porTempo(t))return etapasC(T);const tiro=tipo(t.treino)
   else h+=`<div class="rp2"><span>Repetir ${g.v} vezes, sem parar</span>${at.map(x=>lin(x,solo(x),leva(x))).join("")}</div>`});
  return h}
 /* ---- semana no topo: desliza para as outras ---- */
+const periodo=a=>{const b=mais(a,6),m=d=>dt(d).toLocaleDateString("pt-BR",{month:"long"}),q=d=>+d.slice(6);return a.slice(4,6)===b.slice(4,6)?`${q(a)} a ${q(b)} de ${m(a)}`:`${q(a)} ${m(a).slice(0,3)} a ${q(b)} ${m(b).slice(0,3)}`},
+ /* a mesma conta da aba Plano: o que ja correu e o que estava pedido */
+ somaS=a=>{const L=D.treinos.filter(t=>segunda(t.dia)===a),p=L.reduce((q,t)=>q+t.planejado,0),f=L.reduce((q,t)=>q+(t.feito||0),0);return !L.length?"Sem corrida":a<=segunda(hoje())?`${n(f,1)} de ${n(p,1)} ${ABR}`:`${n(p,1)} ${ABR}`},
+ tamD=t=>feito(t)?n(t.feito,1)+" "+ABR:porTempo(t)?Math.round(dura(passos(t.passos))/60)+" min":n(t.planejado,1)+" "+ABR;
 function faixa(){const a=segunda(D.treinos[0].dia),u=D.treinos.map(t=>t.dia).concat(D.prova.dia).sort().pop();let h="",k=0,alvo=0;
- for(let s0=a;s0<=u;s0=mais(s0,7),k++){h+='<div class="sm">';for(let i=0;i<7;i++){const d=mais(s0,i),t=treino(d);if(d===sel)alvo=k;h+=`<button class="dia ${t?"":"vazio"} ${d===hoje()?"hoje":""} ${d===sel?"sel":""}" data-dia="${d}" aria-label="${curto(d)}${t?", "+esc(t.treino)+(feito(t)?", feito":""):", sem corrida"}">${DS[dt(d).getDay()]}<b>${+d.slice(6)}</b>${t?`<svg viewBox="0 0 24 24">${feito(t)?`<path d="M5 12.500l4.500 4.500l9.500-10.500" stroke-width="3"/>`:IC[tipo(t.treino)[1]]||IC.Rodagem}</svg>`:`<svg viewBox="0 0 24 24"></svg>`}</button>`}h+="</div>"}
+ for(let s0=a;s0<=u;s0=mais(s0,7),k++){h+=`<div class="sm"><div class="sc"><b>${periodo(s0)}</b><span>${somaS(s0)}</span></div>`;for(let i=0;i<7;i++){const d=mais(s0,i),t=treino(d);if(d===sel)alvo=k;h+=`<button class="dia ${t?"":"vazio"} ${d===hoje()?"hoje":""} ${d===sel?"sel":""}" data-dia="${d}" aria-label="${curto(d)}${t?", "+esc(t.treino)+", "+tamD(t)+(feito(t)?", feito":""):", sem corrida"}">${DS[dt(d).getDay()]}<b>${+d.slice(6)}</b>${t?`<svg viewBox="0 0 24 24">${feito(t)?`<path d="M5 12.500l4.500 4.500l9.500-10.500" stroke-width="3"/>`:IC[tipo(t.treino)[1]]||IC.Rodagem}</svg>`:`<svg viewBox="0 0 24 24"></svg>`}<em>${t?tamD(t):""}</em></button>`}h+="</div>"}
  $("dias").innerHTML=h;$("dias").scrollLeft=alvo*$("dias").clientWidth}
 /* ---- arquivo FIT da corrida, que veio do relogio por Bluetooth e esta so neste celular ---- */
 const podeFit=c=>!!(c&&c.em&&window.Fit&&window.Ponte&&Ponte.temCorrida&&Ponte.temCorrida(String(c.em))),
