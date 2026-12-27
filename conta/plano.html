@@ -475,15 +475,20 @@ function htmlTrechos(T,t,c){if(!c)return "";const P=plano1(T),E=P.filter(x=>x.ti
  return `<h3>Trecho por trecho</h3><div class="gt ti h"><span></span><span>Pace</span><span></span><span>Cora\u00e7\u00e3o</span></div>${linhas}${temD?`<button class="lk" style="padding:12px 0;min-height:44px" data-f="pausas" aria-pressed="${DSC}">${DSC?"Esconder descansos":"Mostrar descansos"}</button>`:""}`}
 function etapasT(T,t){if(porTempo(t))return etapasC(T);const tiro=tipo(t.treino)[1]==="Tiro",A=x=>Math.round(16+22*Math.max(0,Math.min(1,1-(medio(x)-(ABR==="km"?300:465))/(ABR==="km"?150:225)))),
   nome={Moderado:"moderado",Forte:"forte","Long\u00e3o":"leve",Regenerativo:"bem leve","Correr leve":"leve",Ritmo:"no pace da meta",Teste:"valendo",Correr:""},
-  mph=p=>(3600/p).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}),frio=((D.paces||{}).leve||(plano1(T).find(x=>x.lim)||{}).lim||0)+(ABR==="km"?20:30),dir=x0=>{const x=x0.tipo==="Desaquecer"&&!x0.a&&!x0.lim&&frio>60?{...x0,lim:frio}:x0;return t.esteira&&(x.a||x.lim)?(x.a?[mph(x.b)+" a "+mph(x.a)+" mph","pace "+mmss(x.a)+" a "+mmss(x.b)]:["at\u00e9 "+mph(x.lim)+" mph","pace "+mmss(x.lim)+" ou mais"]):x.a?[mmss(x.a)+" a "+mmss(x.b),""]:x.lim?[mmss(x.lim),"ou mais devagar"]:x.tipo==="Desaquecer"?["leve",""]:["",""]},
+  mph=p=>(3600/p).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}),frio=((D.paces||{}).leve||(plano1(T).find(x=>x.lim)||{}).lim||0)+(ABR==="km"?20:30),comPace=x=>x.tipo==="Desaquecer"&&!x.a&&!x.lim&&frio>60?{...x,lim:frio}:x,
+  relo=s=>s<600?mmss(Math.round(s)):s<3570?Math.round(s/60)+" min":Math.floor(Math.round(s/60)/60)+"h"+String(Math.round(s/60)%60).padStart(2,"0"),
+  /* quanto tempo a etapa leva no pace pedido; etapa que ja e por tempo nao precisa */
+  leva=x0=>{const x=comPace(x0);if(!x.m||!x.a&&!x.lim)return "";const k=x.m/MI,a=relo(k*(x.a||x.lim)),b=x.a?relo(k*x.b):"";return x.a?a===b?a:a.replace(/ min$/,b.endsWith(" min")?"":" min")+" a "+b:a+" ou mais"},
+  vel=x=>x.a?mph(x.b)+" a "+mph(x.a)+" mph":"at\u00e9 "+mph(x.lim)+" mph",
+  dir=x0=>{const x=comPace(x0);return t.esteira&&(x.a||x.lim)?(x.a?[mph(x.b)+" a "+mph(x.a)+" mph","pace "+mmss(x.a)+" a "+mmss(x.b)]:["at\u00e9 "+mph(x.lim)+" mph","pace "+mmss(x.lim)+" ou mais"]):x.a?[mmss(x.a)+" a "+mmss(x.b),vel(x)]:x.lim?[mmss(x.lim),"ou mais devagar</small><small>"+vel(x)]:x.tipo==="Desaquecer"?["leve",""]:["",""]},
   lin=(x,ti,sub)=>{const d=dir(x);return `<div class="et"><i style="height:${A(x)}px;opacity:${/aquecer/i.test(x.tipo)?.5:1}"></i><div><b>${ti}</b>${sub?`<small>${sub}</small>`:""}</div><div class="d">${d[0]}${d[1]?`<small>${d[1]}</small>`:""}</div></div>`},
   anda=x=>`<div class="et"><i style="height:12px;opacity:.25"></i><div><b style="font-weight:500">Caminhar ${quanto(x)}</b></div><div class="d"></div></div>`,
   solo=x=>/aquecer/i.test(x.tipo)?`${x.tipo==="Desaquecer"?"Trote final":x.tipo} ${quanto(x)}`:`${quanto(x)} ${nome[x.tipo]??x.tipo.toLowerCase()}`.trim();
  let h="";T.forEach((g,i)=>{const at=g.p.filter(x=>x.tipo!=="Descansar"),de=g.p.find(x=>x.tipo==="Descansar");
   if(!at.length)return;
-  if(g.v===1){const dep=de||(T[i+1]&&T[i+1].v===1&&T[i+1].p.every(x=>x.tipo==="Descansar")?T[i+1].p[0]:null);at.forEach(x=>h+=lin(x,solo(x),""));if(dep)h+=anda(dep)}
-  else if(at.length===1)h+=lin(at[0],tiro?`${g.v} tiros de ${quanto(at[0])}`:`${g.v} x ${quanto(at[0])} ${nome[at[0].tipo]||""}`,de?`${quanto(de)} caminhando entre eles`:"");
-  else h+=`<div class="rp2"><span>Repetir ${g.v} vezes, sem parar</span>${at.map(x=>lin(x,solo(x),"")).join("")}</div>`});
+  if(g.v===1){const dep=de||(T[i+1]&&T[i+1].v===1&&T[i+1].p.every(x=>x.tipo==="Descansar")?T[i+1].p[0]:null);at.forEach(x=>h+=lin(x,solo(x),leva(x)));if(dep)h+=anda(dep)}
+  else if(at.length===1)h+=lin(at[0],tiro?`${g.v} tiros de ${quanto(at[0])}`:`${g.v} x ${quanto(at[0])} ${nome[at[0].tipo]||""}`,[leva(at[0])&&leva(at[0])+" cada um",de&&`${quanto(de)} caminhando entre eles`].filter(Boolean).join("</small><small>"));
+  else h+=`<div class="rp2"><span>Repetir ${g.v} vezes, sem parar</span>${at.map(x=>lin(x,solo(x),leva(x))).join("")}</div>`});
  return h}
 /* ---- semana no topo: desliza para as outras ---- */
 function faixa(){const a=segunda(D.treinos[0].dia),u=D.treinos.map(t=>t.dia).concat(D.prova.dia).sort().pop();let h="",k=0,alvo=0;
