@@ -480,8 +480,7 @@ function etapasT(T,t){if(porTempo(t))return etapasC(T);const tiro=tipo(t.treino)
   relo=s=>s<600?mmss(Math.round(s)):s<3570?Math.round(s/60)+" min":Math.floor(Math.round(s/60)/60)+"h"+String(Math.round(s/60)%60).padStart(2,"0"),
   /* quanto tempo a etapa leva no pace pedido; etapa que ja e por tempo nao precisa */
   leva=x0=>{const x=comPace(x0);if(!x.m||!x.a&&!x.lim)return "";const k=x.m/MI,a=relo(k*(x.a||x.lim)),b=x.a?relo(k*x.b):"";return x.a?a===b?a:a.replace(/ min$/,b.endsWith(" min")?"":" min")+" a "+b:a+" ou mais"},
-  vel=x=>x.a?mph(x.b)+" a "+mph(x.a)+" km/h":"at\u00e9 "+mph(x.lim)+" km/h",
-  dir=x0=>{const x=comPace(x0);return t.esteira&&(x.a||x.lim)?(x.a?[mph(x.b)+" a "+mph(x.a)+" km/h","pace "+mmss(x.a)+" a "+mmss(x.b)]:["at\u00e9 "+mph(x.lim)+" km/h","pace "+mmss(x.lim)+" ou mais"]):x.a?[mmss(x.a)+" a "+mmss(x.b),vel(x)]:x.lim?[mmss(x.lim),"ou mais devagar</small><small>"+vel(x)]:x.tipo==="Desaquecer"?["leve",""]:["",""]},
+  dir=x0=>{const x=comPace(x0);return t.esteira&&(x.a||x.lim)?(x.a?[mph(x.b)+" a "+mph(x.a)+" km/h","pace "+mmss(x.a)+" a "+mmss(x.b)]:["at\u00e9 "+mph(x.lim)+" km/h","pace "+mmss(x.lim)+" ou mais"]):x.a?[mmss(x.a)+" a "+mmss(x.b),""]:x.lim?[mmss(x.lim),"ou mais devagar"]:x.tipo==="Desaquecer"?["leve",""]:["",""]},
   lin=(x,ti,sub)=>{const d=dir(x);return `<div class="et"><i style="height:${A(x)}px;opacity:${/aquecer/i.test(x.tipo)?.5:1}"></i><div><b>${ti}</b>${sub?`<small>${sub}</small>`:""}</div><div class="d">${d[0]}${d[1]?`<small>${d[1]}</small>`:""}</div></div>`},
   anda=x=>`<div class="et"><i style="height:12px;opacity:.25"></i><div><b style="font-weight:500">Caminhar ${quanto(x)}</b></div><div class="d"></div></div>`,
   solo=x=>/aquecer/i.test(x.tipo)?`${x.tipo==="Desaquecer"?"Trote final":x.tipo} ${quanto(x)}`:`${quanto(x)} ${nome[x.tipo]??x.tipo.toLowerCase()}`.trim();
