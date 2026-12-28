@@ -24,6 +24,7 @@ h1{font-size:24px;line-height:1.15;margin:0;letter-spacing:-.01em}h2{font-size:2
 .falta{text-align:right;white-space:nowrap}.falta b{display:block;font-size:24px;line-height:1.1;color:var(--verde)}
 .dias{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 0;scrollbar-width:none}.dias::-webkit-scrollbar{display:none}
 .sm{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 10px}
+.ptc{display:grid;gap:14px}.ptc>*{margin:0!important}.ptc .bt{width:100%}.pt3{display:grid;grid-template-columns:1fr auto auto;column-gap:18px;row-gap:10px;align-items:baseline;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}.pt3 small{color:var(--soft);font-size:14px}.pt3 b,.pt3 i{font-style:normal;text-align:right;white-space:nowrap}@media(max-width:350px){.pt3{column-gap:10px;font-size:14px}}
 .sc{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 8px 6px;white-space:nowrap}.sc b{font-size:16px}.sc span{color:var(--soft);font-size:14px}.dia em{font-style:normal;font-size:11.5px;line-height:14px;height:16px;white-space:nowrap}@media(max-width:350px){.dia em{font-size:10px;letter-spacing:-.02em}}
 .dia{height:78px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;color:var(--soft);padding:0}
 .dia b{font-size:17px;color:var(--ink);line-height:1.2}.dia svg{width:15px;height:15px;margin-top:2px}
@@ -97,7 +98,7 @@ svg .t{fill:currentColor;fill-opacity:.17;stroke:none}svg .c{fill:currentColor;s
 </style></head><body><div class="tst" id="barra" hidden><span id="faixa"></span><button id="real" type="button" hidden>Voltar ao real</button></div>
 <div id="cor"><div id="dias" class="dias"></div><header id="topo"></header></div><main id="tela"></main>
 <nav id="nav"></nav><div id="folha"></div><div id="aviso" class="aviso" role="status" hidden></div>
-<script src="supabase.js"></script><script src="daconta.js?v=15"></script>
+<script src="supabase.js"></script><script src="daconta.js?v=16"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -508,15 +509,23 @@ function mandaFit(strava){const solta=aba==="compartilhar",t=treino(sel),c=solta
  try{const x=Ponte.tcx(String(c.em)),T=solta?c.treino:nomeT(t),nome=Fit.arquivo(c.dia,T),b=Fit.base64(Fit.deTcx(x,T));e=strava?Ponte.strava(nome,b):Ponte.compartilharFit(nome,b)}
  catch(x){e="N\u00e3o consegui montar o arquivo desta corrida."}
  if(e)avisa(e)}
+/* Depois do teste: mostra o que muda e a pessoa escolhe. Nada muda sozinho */
+function cTeste(){if(!E||!E.marcas||D.fora||!window.DaConta||!DaConta.doTeste)return "";const f=DaConta.doTeste(E.marcas,ABR==="km"?1:1.609344,hoje());if(!f||sel!==f.dia&&sel!==hoje())return "";
+ const usado=E.treinos.some(t=>t.passos&&t.passos.teste&&t.passos.teste.dia===f.dia),vem=D.treinos.filter(t=>t.dia>f.dia&&t.dia>=hoje()&&!feito(t)&&!/^(prova|teste|caminhada)/i.test(t.treino)&&!ehProva(t)),tempo=mmss(f.s),tit=`Seu teste: ${kmt(f.km>4?5:3)} em ${tempo}`;
+ if(usado)return `<div class="card ptc"><h3>Paces acertados pelo teste</h3><p class="sub" style="margin:0">${kmt(f.km>4?5:3)} em ${tempo}. Os pr\u00f3ximos treinos j\u00e1 est\u00e3o no pace novo.</p><button class="bt" data-f="voltaTeste" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Desfazer"}</button></div>`;
+ if(f.igual)return sel===f.dia?`<div class="card ptc"><h3>${tit}</h3><p style="margin:0">Seus paces j\u00e1 est\u00e3o certos. Nada muda no plano.</p></div>`:"";
+ try{if(localStorage.getItem("teste-nao")===f.dia)return ""}catch(e){}if(!vem.length)return "";
+ const P=vem.map(t=>({t,p:plano1(passos(t.passos))})),l=P.map(x=>x.p.find(q=>q.lim)).find(Boolean),g=P.filter(x=>/^(tiro|tempo|fartlek)/i.test(x.t.treino)).map(x=>({n:tipo(x.t.treino)[1]==="Ritmo"?"Tempo run":tipo(x.t.treino)[1],q:x.p.filter(q=>q.a).sort((a,b)=>a.a-b.a)[0]})).find(x=>x.q),z=q=>Math.round(q*f.fator),L=[l&&["Leve, no m\u00e1ximo",mmss(l.lim),mmss(Math.round(l.lim*f.fator/5)*5)],g&&[g.n,mmss(g.q.a)+" a "+mmss(g.q.b),mmss(z(g.q.a))+" a "+mmss(z(g.q.b))]].filter(Boolean);
+ return `<div class="card ptc"><h3>${tit}</h3><p style="margin:0">Voc\u00ea correu ${f.fator<1?"melhor":"mais devagar"} do que o plano esperava. Seus treinos podem ficar ${f.fator<1?"mais r\u00e1pidos":"mais f\u00e1ceis"}.</p><div class="pt3"><small></small><small>Agora</small><small>Novo</small>${L.map(x=>`<span>${x[0]}</span><i>${x[1]}</i><b>${x[2]}</b>`).join("")}</div>${Math.abs(f.cru-f.fator)>.002?`<p class="sub" style="margin:0">A mudan\u00e7a de uma vez tem limite. O pr\u00f3ximo teste ajusta o resto.</p>`:""}<div class="acoes"><button class="bt p" data-f="usaTeste" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Usar pace novo"}</button><button class="bt" data-f="naoTeste">Manter</button></div><p class="sub" style="margin:0">Sua meta n\u00e3o muda. D\u00e1 para desfazer depois.</p></div>`}
 function pTreinos(){
  if(!sel){const p=D.treinos.find(t=>t.dia>=hoje()&&!feito(t));sel=treino(hoje())?hoje():p?p.dia:D.prova.dia}
  const t=treino(sel);
- if(!t){const j=JJ.includes(dt(sel).getDay()),p=D.treinos.find(x=>x.dia>sel);topo(j?"#4B2A8C":VD,heroi(j?Mai(OT()):"Descanso","Sem corrida",`${["Domingo","Segunda","Ter\u00e7a","Quarta","Quinta","Sexta","S\u00e1bado"][dt(sel).getDay()]}, ${curto(sel)}`,j?"faixa":"descanso"));faixa();$("tela").innerHTML=recado()+voz()+relogio()+(p?`<div><h3>Pr\u00f3ximo treino</h3>${linhaT(p)}</div>`:"")+(j?"":`<p class="sub" style="margin:0">Descansar tamb\u00e9m \u00e9 treino. \u00c9 quando o corpo fica mais forte.</p>`);return}
+ if(!t){const j=JJ.includes(dt(sel).getDay()),p=D.treinos.find(x=>x.dia>sel);topo(j?"#4B2A8C":VD,heroi(j?Mai(OT()):"Descanso","Sem corrida",`${["Domingo","Segunda","Ter\u00e7a","Quarta","Quinta","Sexta","S\u00e1bado"][dt(sel).getDay()]}, ${curto(sel)}`,j?"faixa":"descanso"));faixa();$("tela").innerHTML=cTeste()+recado()+voz()+relogio()+(p?`<div><h3>Pr\u00f3ximo treino</h3>${linhaT(p)}</div>`:"")+(j?"":`<p class="sub" style="margin:0">Descansar tamb\u00e9m \u00e9 treino. \u00c9 quando o corpo fica mais forte.</p>`);return}
  const T=passos(t.passos),c=feito(t)?corrida(t):null,k=corT(t),min=Math.round(dura(T)/60),km=n(t.planejado)+" "+(ABR==="km"?"km":"km");
  if(feito(t)){const o=leoDepois(t,T,c),g=pacesT(t,T,c),px=depoisDele(t);
   topo(k[0],`<div class="tit"><div><h1 class="bc" style="font-size:40px">${n(t.feito)}<span> ${ABR}</span></h1><p>${SELOS[o.selo]}<span>${esc(nomeT(t))}</span>${t.estimada?`<span>${t.estimada<95?`${t.estimada}% da dist\u00e2ncia estimada`:"Dist\u00e2ncia estimada"} pelos passos, sem GPS</span>`:""}</p></div></div>${g?graficoT(g):""}`);faixa();
   o.det.push(...[t.cad&&["Cad\u00eancia",t.cad+" passos por minuto"],t.esforco&&["Esfor\u00e7o",t.esforco+" de 10, estimado pelo cora\u00e7\u00e3o"]].filter(Boolean));
-  $("tela").innerHTML=recado()+`<div class="g3"><div><b class="bc">${esc(t.tempo)}</b><span>tempo</span></div><div><b class="bc">${esc(t.ritmo)}</b><span>pace m\u00e9dio</span></div>${t.fc?`<div><b class="bc">${esc(t.fc)}</b><span>batimentos</span></div>`:""}</div>
+  $("tela").innerHTML=cTeste()+recado()+`<div class="g3"><div><b class="bc">${esc(t.tempo)}</b><span>tempo</span></div><div><b class="bc">${esc(t.ritmo)}</b><span>pace m\u00e9dio</span></div>${t.fc?`<div><b class="bc">${esc(t.fc)}</b><span>batimentos</span></div>`:""}</div>
   ${cartaoResp(t)}
   ${htmlLeo(o)}
   ${c&&c.garmin?`<p class="sub" style="margin:0">Dados da corrida: Garmin</p>`:""}${avisoFit(c)}<button class="bt ${podeFit(c)?"":"cor"}" data-f="compartilhar">${ico("compartilhar")}Compartilhar treino</button>
@@ -524,9 +533,9 @@ function pTreinos(){
   ${px?`<p class="sub" style="margin:0">${esc(px)}</p>`:""}`+voz()+relogio();return}
  const passou=t.dia<hoje(),lg=longe(t);
  topo(k[0],heroi(titulo(t),passou?"N\u00e3o chegou corrida":resumoT(t,T),porTempo(t)?tempoT(t,T):t.esteira?`Na esteira, uns ${min} min`:`${km}, uns ${min} min`,k[1],""));faixa();
- if(lg){$("tela").innerHTML=recado()+`<div><h3>Ainda pode mudar</h3><p class="sub" style="margin:0">O passo a passo aparece em ${curto(mais(segunda(t.dia),-7))}, uma semana antes. At\u00e9 l\u00e1, o treino pode ser ajustado conforme voc\u00ea correr.</p></div>`+voz()+relogio();return}
+ if(lg){$("tela").innerHTML=cTeste()+recado()+`<div><h3>Ainda pode mudar</h3><p class="sub" style="margin:0">O passo a passo aparece em ${curto(mais(segunda(t.dia),-7))}, uma semana antes. At\u00e9 l\u00e1, o treino pode ser ajustado conforme voc\u00ea correr.</p></div>`+voz()+relogio();return}
  const d=leoAntes(t)[1];
- $("tela").innerHTML=recado()+`<div class="dz">${AVATAR}<div><span class="sub">Leo, treinador virtual</span><p>${esc(d.charAt(0).toUpperCase()+d.slice(1))}</p></div></div>
+ $("tela").innerHTML=cTeste()+recado()+`<div class="dz">${AVATAR}<div><span class="sub">Leo, treinador virtual</span><p>${esc(d.charAt(0).toUpperCase()+d.slice(1))}</p></div></div>
  <div><div class="cz" style="align-items:baseline;margin-bottom:8px"><h3 style="margin:0">Passo a passo</h3>${!t.esteira&&plano1(T).some(x=>x.a||x.lim)?`<span class="sub">pace por ${ABR==="km"?"km":"milha"}</span>`:""}</div>${etapasT(T,t)}${t.esteira?`<p class="sub" style="margin:12px 0 0">Use 1% de inclina\u00e7\u00e3o, para ficar parecido com a rua.</p>`:""}</div>`+(t.esteira?"":htmlHoras(t))
  +(ehProva(t)&&t.dia>=hoje()?`${D.metasProva?`<button class="ob" data-f="metaP" style="margin-bottom:10px"><span><b>${metaP(t)?"Meta: "+mmss(metaP(t)):"Sem meta de tempo"}</b><small>${metaP(t)?"pace de "+mmss(metaP(t)/milhasDe(kmP(t)))+PORU:"O pace \u00e9 o que voc\u00ea faria hoje."}</small></span><em>${metaP(t)?"Mudar":"Escolher"}</em></button>`:""}<button class="bt" style="width:100%" data-f="tiraProva" ${ocupado?"disabled":""}>${ocupado?"Salvando...":"Tirar a prova do plano"}</button>`:"")
  +(mexe(t)?`${D.lugares&&!/^teste/i.test(t.treino)?`<button class="bt" style="width:100%;margin-bottom:10px" data-f="lugar" ${ocupado?"disabled":""}>${ocupado?"Salvando...":t.esteira?"Vou na rua":"Vou na esteira"}</button>`:""}<div class="acoes"${porTempo(t)?' style="grid-template-columns:1fr"':""}><button class="bt" data-f="mover">${ico("mover")}Mudar o dia</button>${porTempo(t)?"":`<button class="bt" data-f="trocar">Trocar treino</button>`}</div>`.replace(">Trocar treino<",()=>">"+ico("trocar")+"Trocar treino<"):"")+voz()+relogio()}
@@ -773,7 +782,13 @@ function menosMais(t,mais1){let nome=t.treino,p=t.passos,m=p.match(/(\d+) reps o
  else{const v=+(nome.match(/(\d+) min$/)||[])[1],pro=/progressivo/.test(nome),z=pro?v/3:v,w=mais1?Math.ceil(z*1.2):Math.floor(z*.75);if(!v||w<(pro?3:4)||w===z)return null;let q=0;p=p.replace(/(^|\n)(\d+)s /g,(x,y,s)=>+s===z*60?(q++,y+w*60+"s "):x);if(q!==(pro?3:1))return null;nome=nome.replace(/\d+ min$/,(pro?3*w:w)+" min")}
  return{t:nome,p,m:arr(plano1(passos(p)).reduce((a,x)=>a+(x.tipo==="Descansar"?0:x.m/MI||x.s/(x.a||x.lim*1.05||450)),0))}}
 /** No maximo 4 opcoes, cada uma dizendo o que muda. A pessoa nao monta treino: escolhe entre leve, curto, parecido, longo ou puxado. */
-function opcoes(){const g=original(),O=outrosTreinos();return g?[{r:"Voltar ao treino do plano",o:g},...O.filter(x=>x.o.t!==g.t)]:O}
+/* 5 km se couber perto da maior corrida do plano ate aqui; senao 3 km. Longe de prova e de outro teste */
+function testeOp(){const t=treino(sel),L=limites();if(!t||!["Tiro","Ritmo","Fartlek"].includes(tipo(t.treino)[1])||/^(prova|teste)/i.test(t.treino)||D.fora||!E||!E.marcas)return null;const Pc=D.paces||DaConta.pacesDe(E.marcas,ABR==="km"?1:1.609344);if(!Pc)return null;
+ const perto=(x,n)=>Math.abs(dt(x.dia)-dt(sel))<=n*864e5;if(D.treinos.some(x=>/^teste de/i.test(x.treino)&&perto(x,21)||(/^prova/i.test(x.treino)||ehProva(x))&&perto(x,10))||[-1,1].some(i=>/^(long|tiro|tempo|ritmo|fartlek)/i.test((treino(mais(sel,i))||{}).treino||"")))return null;
+ const km=ABR==="km",F=km?1:1.609344,maior=Math.max(...D.treinos.filter(x=>x.dia<=sel&&perto(x,30)).map(x=>feito(x)?x.feito:x.dia>=hoje()?x.planejado:0)),faz=(k,a,b)=>{const d=Math.round(k/F*100)/100,q=Pc.tiroLongo,lim=`(no faster than ${mmss(Pc.leve)}/${ABR})`;return{t:`Teste de ${k} km`,m:Math.round((d+a+b)*100)/100,p:`${a}${ABR} warm up at a conversational pace ${lim}\n\n60s walking rest\n\n${d}${ABR} at ${mmss(q)}/${ABR} (${mmss(q-(km?10:16))}-${mmss(q+(km?15:24))}/${ABR})\n\n${b}${ABR} cool down at a conversational pace ${lim}`}};
+ return [faz(5,km?1.5:.75,km?1:.75),faz(3,km?1:.75,km?.5:.4)].find(x=>x.m<=Math.max(maior*1.1,maior+.5/F)+.001)||null}
+function opcoes(){const O=opcoes0(),x=testeOp();return x?[...O,{r:"Para acertar o pace",o:x}]:O}
+function opcoes0(){const g=original(),O=outrosTreinos();return g?[{r:"Voltar ao treino do plano",o:g},...O.filter(x=>x.o.t!==g.t)]:O}
 function outrosTreinos(){const t=treino(sel),k=tipo(t.treino)[1],d=t.planejado,L=limites(),O=[],poe=(r,o)=>{if(o&&o.t!==t.treino&&!O.some(x=>x.o.t===o.t))O.push({r,o})},ok=x=>x<=L.teto+.001,FT=/^(tiro|tempo|ritmo|fartlek|long)/i,
   colado=[-1,1].some(i=>{const x=treino(mais(sel,i));return x&&FT.test(x.treino)}),anda=/caminhada/.test(t.treino)&&t.passos.match(/^(\d+) reps of:/);
  if(anda){const q=+anda[1],f=n=>({t:t.treino.replace(/\d+ min$/,Math.round(dura(passos(t.passos))/60/q*n)+" min"),m:arr(d*n/q),p:t.passos.replace(/^\d+/,n)});if(q>2)poe("Mais curto",f(q-1));poe("Mais longo",f(q+1));return O}
@@ -1045,6 +1060,7 @@ document.addEventListener("click",e=>{const gs=e.target.closest("[data-sp]");if(
  else if(d.meta||d.mm||d.ms){if(d.ms&&CM.tela===pObj){OB.i=sugere(CM).findIndex(x=>x[1]===+d.ms);restoObj()}else mexeMeta(d)}
  else if(d.om){OB.modo=d.om;pObj()}else if(d.ok){OB.km=+d.ok;pObj()}else if(d.f==="objetivo"){OB=null;pObj(d.de)}
  else if(d.f==="irProvas"){fecha();PL=null;aba="provas";pinta();scrollTo(0,0)}else if(d.f==="verObj")queroAlvo()
+ else if(d.f==="usaTeste"){envia({acao:"paceTeste"},()=>avisa("Paces mudados. Abra o app no rel\u00f3gio para ele pegar."));pinta()}else if(d.f==="voltaTeste"){envia({acao:"voltaTeste"},()=>avisa("Os paces voltaram ao que eram."));pinta()}else if(d.f==="naoTeste"){const f=DaConta.doTeste(E.marcas,1,hoje());try{localStorage.setItem("teste-nao",f.dia)}catch(e){}pinta()}
  else if(d.f==="meta"){Mt=seg(D.prova.meta);pMeta()}
  else if(d.f==="salvaMeta"){envia({acao:"meta",meta:Mt},()=>{fecha();avisa("Meta mudada. Abra o app no rel\u00f3gio para ele pegar os treinos no pace novo.")});pMeta()}
  else if(d.marca)pMarcas(d.marca);else if(d.prova){PP=null;pProva(+d.prova)}else if(d.dp){DP=+d.dp;pProva(PP)}else if(d.fp){FP=+d.fp;pinta()}else if(d.np)b.classList.toggle("on")

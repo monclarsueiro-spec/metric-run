@@ -49,8 +49,16 @@
 
   /** Previsao de hoje na distancia, pela media dos tres ultimos esforcos fortes. */
   function previsao(marcas, km) {
-    const f = marcas.filter(m => m.tipo === "forte").sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km))), na = s => Math.round(s * Math.pow(km / 10, 1.06));
+    const F0 = marcas.filter(m => m.tipo === "forte"), R0 = F0.filter(m => !/^Estimativa/.test(m.nome)); // estimativa so vale enquanto nao ha corrida de verdade
+    const f = (R0.length ? R0 : F0).sort((x, y) => x.dia < y.dia ? 1 : -1).slice(0, 3).map(m => em10(m.tempo_s, Number(m.km))), na = s => Math.round(s * Math.pow(km / 10, 1.06));
     return f.length ? { prev: na(f.reduce((x, y) => x + y, 0) / f.length), melhor: na(Math.min(...f)), pior: na(Math.max(...f)) } : null;
+  }
+  const TESTE = /^teste de (3|5) km$/i;
+  /** O que a ultima corrida de teste muda nos paces. Um teste muda no maximo 5% para mais rapido e 8% para mais devagar. */
+  function doTeste(marcas, F, hoje) {
+    const d = x => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6)) / 864e5, L = marcas.filter(m => m.tipo === "forte" && m.dia).map(m => Object.assign({}, m, { dia: junta(m.dia) })), t = L.filter(m => TESTE.test(m.nome) && m.dia <= hoje && d(hoje) - d(m.dia) <= 21).sort((a, b) => a.dia < b.dia ? 1 : -1)[0]; if (!t) return null;
+    const antes = L.filter(m => m.dia < t.dia); if (!antes.length) return null; const a = pacesDe(antes, F), b = pacesDe([t], F), cru = b.tiroLongo / a.tiroLongo, fator = Math.round(Math.min(1.08, Math.max(0.95, cru)) * 1000) / 1000;
+    return { dia: t.dia, nome: t.nome, km: Number(t.km), s: t.tempo_s, fator, cru, igual: Math.abs(fator - 1) < 0.01 };
   }
   /** Paces de treino pela condicao de hoje (formula de Daniels e Gilbert, a mesma do montador), em segundos por unidade. */
   function pacesDe(marcas, F) {
@@ -96,6 +104,6 @@
     const r = b.revisao, tl = b.tela || {}, w = b.relogio, k = b.calendario, quando = iso => { const x = new Date(iso), n = k => ("0" + k).slice(-2); return n(x.getDate()) + "/" + n(x.getMonth() + 1) + " \u00e0s " + n(x.getHours()) + ":" + n(x.getMinutes()); };
     return { lugar: b.perfil.lugar ? b.perfil.lugar.map(Number) : null, recordes, provas: tl.provas ? tl.provas.filter(p => p.dia >= hoje) : provas(b, hoje), revisao: r ? { dia: junta(r.criado_em), semana: r.semana, recado: r.desfeita_em ? "Voc\u00ea desfez as mudan\u00e7as. Os treinos est\u00e3o como antes." : r.texto, desfaz: daParaDesfazerRevisao(b, r, hoje), muda: (r.mudancas || []).filter(m => m.de && m.para && m.tipo !== "pace" && junta(m.dia) >= hoje).map(m => ({ dia: junta(m.dia), de: m.de.nome, para: m.para.nome })) } : null, revisa: !!b.revisa, regiao: b.perfil.regiao_provas || "", livre: true, ...(b.perfil.estilo && !b.ponte && !b.planilha ? { lugares: true, porque: b.perfil.porque || [], paces: pacesDe(b.marcas, F) } : {}), fcMax: Number(b.perfil.fc_max) || null, fcRef: Number(b.perfil.fc_max) || (b.perfil.ano_nascimento ? Math.round(208 - 0.7 * (Number(String(hoje).slice(0, 4)) - b.perfil.ano_nascimento)) : 190), volta: tl.volta ? (tl.volta.dia >= hoje ? tl.volta : null) : v ? { nome: v.alvo.nome.split(",")[0], dia: v.alvo.dia } : null, pedido: tl.pedido ? (tl.pedido.dia > hoje ? tl.pedido : null) : pd ? { nome: pd.nome, dia: junta(pd.dia), km: Number(pd.km) } : null, ...(tl.metasProva ? { metasProva: tl.metasProva } : !b.ponte && !b.planilha ? { metasProva: Object.fromEntries(b.treinos.filter(t => t.passos && t.passos.meta).map(t => [junta(t.dia), t.passos.meta])) } : {}), alvos: tl.alvos || (b.alvos || []).map(a => ({ dia: junta(a.dia), meta: ms(a.tempo_s) })), treinos, corridas, prova, ocupados: (b.perfil.dias_ocupados || []).map(x => x % 7), outro: b.perfil.outro_treino || "", relogio: k && k.ligado ? { igual: k.erro !== "chave", quando: k.leu_em ? quando(k.leu_em) : "", auto: true } : w && w.quando ? { igual: !!w.igual, quando: quando(w.quando) } : { igual: true, quando: "" } };
   }
-  G.DaConta = { lerPassos, textoPassos, paraApp, previsao, pacesDe, provas, daParaDesfazer, MI, seg, ms };
+  G.DaConta = { lerPassos, textoPassos, paraApp, previsao, pacesDe, doTeste, provas, daParaDesfazer, MI, seg, ms };
   if (typeof module !== "undefined") module.exports = G.DaConta;
 })(typeof window !== "undefined" ? window : globalThis);
