@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Metric Run, excluir conta</title>
+<link rel="icon" href="../icone.png">
+<style>
+:root{--bg:#FFFFFF;--card:#F5F6F5;--ink:#18211D;--soft:#5F6965;--line:#E3E7E5;--verde:#067A55;--erro:#B42318;--foco:#1D5FBF}
+@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1A1F1C;--ink:#E9EDEB;--soft:#9BA5A0;--line:#2A312E;--verde:#2FCB8C;--erro:#FF8A7A;--foco:#7DB2FF}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,Roboto,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+.marca{font-weight:700;margin:0 0 14px;color:var(--verde)}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px}h2{font-size:18px;line-height:1.3;margin:32px 0 8px}
+p,ul,ol{margin:0 0 10px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.sub{color:var(--soft);font-size:15px}a{color:var(--verde);font-weight:600}
+.caixa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:20px}.caixa h2{margin-top:0}.caixa>:last-child{margin-bottom:0}
+.quem{overflow-wrap:anywhere;margin-bottom:14px}.quem b{display:block;font-size:19px}
+#gb{min-height:44px;display:flex;justify-content:center;margin-top:16px}
+button,input{font:inherit;color:inherit}
+.bt{display:block;width:100%;min-height:50px;border-radius:14px;padding:8px 14px;margin-top:10px;font-weight:600;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.bt.x{background:var(--erro);border-color:var(--erro);color:var(--bg)}.bt:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.ck{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;margin:14px 0 6px}.ck input{width:22px;height:22px;margin:0;accent-color:var(--erro)}
+.erro{color:var(--erro);font-weight:600;margin-top:12px}h2:focus{outline:none}
+</style>
+</head>
+<body>
+<main>
+<p class="marca">Metric Run</p>
+<h1>Excluir sua conta</h1>
+<p>Você pode excluir sua conta do Metric Run e os seus dados por aqui, sem abrir nem instalar o app.</p>
+
+<div class="caixa" id="cEntrar">
+  <h2>Como excluir</h2>
+  <ol><li>Entre com a conta Google que você usa no Metric Run.</li><li>Confira se o e-mail é o da conta que você quer excluir.</li><li>Marque que entendeu e toque em “Excluir minha conta”.</li></ol>
+  <p class="sub">A exclusão é feita na hora.</p>
+  <div id="gb"></div>
+  <p class="erro" id="eEntrar" role="alert" hidden></p>
+</div>
+
+<div class="caixa" id="cConfirma" hidden>
+  <h2 id="tConfirma" tabindex="-1">Excluir esta conta?</h2>
+  <p class="quem"><b id="nome"></b><span id="email"></span></p>
+  <p>Seu perfil, seus treinos e suas corridas somem do Metric Run na hora. Não dá para desfazer.</p>
+  <p class="sub">Antes, se quiser, <a href="./">abra seu Perfil</a> para baixar uma cópia dos dados e desconectar o intervals.icu.</p>
+  <label class="ck"><input type="checkbox" id="sei"><span>Entendi que não dá para recuperar a conta.</span></label>
+  <button class="bt x" id="bExclui" type="button" disabled>Excluir minha conta</button>
+  <button class="bt" id="bTroca" type="button">Não é esta conta</button>
+  <p class="erro" id="eConfirma" role="alert" hidden></p>
+</div>
+
+<div class="caixa" id="cFeito" hidden>
+  <h2 id="tFeito" tabindex="-1">Conta excluída</h2>
+  <p>Seus dados saíram do Metric Run. Se o app ainda estiver no celular ou no relógio, desinstale para apagar o que ficou guardado no aparelho.</p>
+</div>
+
+<h2 id="email-pedido">Não consegue entrar?</h2>
+<p>Peça por e-mail, de preferência pelo mesmo endereço da conta: <a href="mailto:metricrunapp@gmail.com?subject=Excluir%20minha%20conta%20do%20Metric%20Run&amp;body=Quero%20excluir%20minha%20conta%20do%20Metric%20Run%20e%20os%20meus%20dados.%0A%0AE-mail%20da%20conta%3A%20">metricrunapp@gmail.com</a>. A conta é excluída em até 15 dias, e você recebe a confirmação. Nunca mande sua senha.</p>
+
+<h2>O que é apagado</h2>
+<ul>
+<li>Seu login, nome, e-mail, foto e os dados do seu perfil.</li>
+<li>Suas corridas, com batimentos, pace e distância.</li>
+<li>Seus treinos, objetivos, provas e mudanças no plano.</li>
+<li>Suas respostas de saúde, esforço, dor e sono.</li>
+<li>Os problemas que você relatou no app, com as imagens.</li>
+<li>As ligações com relógios e com o intervals.icu.</li>
+</ul>
+
+<h2>O que pode ficar</h2>
+<ul>
+<li><b>Cópias de segurança:</b> somem em até 30 dias.</li>
+<li><b>E-mails:</b> quando você relata um problema, quem cuida do app recebe um e-mail com seu nome, o texto e a imagem. Para apagar também esse e-mail, escreva para o endereço acima.</li>
+<li><b>Convite:</b> durante o teste fechado, seu e-mail continua na lista de convidados, para você poder voltar. Para sair da lista, escreva para o endereço acima.</li>
+<li><b>Outros serviços:</b> o que já foi para o intervals.icu, o Garmin Connect ou o Strava fica na sua conta de lá. Se você usa o intervals.icu, desconecte no Perfil antes de excluir, para tirar de lá os próximos treinos.</li>
+</ul>
+
+<h2>Quer apagar só uma parte?</h2>
+<p>Dá para apagar só as respostas de saúde e continuar com a conta. <a href="./">Abra seu Perfil</a> e desligue as perguntas.</p>
+<p class="sub">Mais detalhes em <a href="privacidade.html">Privacidade e termos</a>.</p>
+</main>
+
+<script src="supabase.js"></script>
+<script>
+// Pagina da web para excluir a conta sem o app (a Play Store pede). Usa a mesma funcao do banco que o botao do Perfil: excluir_minha_conta.
+// Endereco e chaves publicas, iguais aos do index.html.
+const BASE = "https://jwbugrxmkiibnqfqvemc.supabase.co", CHAVE = "sb_publishable_XJf2SyIhxPJNGLYKM96Geg_vvLmOpS4";
+const GOOGLE = "25316780665-sfvh0knc0jjecj3bf2b33eq53o0qpjbq.apps.googleusercontent.com";
+const $ = id => document.getElementById(id), CAIXAS = ["cEntrar", "cConfirma", "cFeito"];
+const sb = supabase.createClient(BASE, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+let ocupado = false;
+
+const mostra = id => CAIXAS.forEach(c => $(c).hidden = c !== id);
+const erro = (id, t) => { $(id).textContent = t; $(id).hidden = false; };
+const certo = r => { if (r.error) throw r.error; return r.data; };
+function traduz(e) {
+  const m = String(e && e.message || e);
+  if (/fetch|network|load failed/i.test(m)) return "Sem internet agora. Tente de novo.";
+  if (/database error|convite_necessario|signups? not allowed/i.test(m)) return "Não achei uma conta do Metric Run com este e-mail. Confira se é a conta Google certa.";
+  if (/jwt|token|session|Entre na conta/i.test(m)) return "Sua entrada venceu. Toque em “Não é esta conta” e entre de novo.";
+  return "Não deu certo. Tente de novo em um minuto ou peça por e-mail, aqui embaixo.";
+}
+/** Tira deste navegador a entrada e o que o app guardou da pessoa. So chaves do Metric Run: outras paginas dividem este endereco. */
+async function limpa() {
+  try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+  try { for (const k of Object.keys(localStorage)) if (/^(conta-|resp-|trocas-|metric-run-|sb-jwbugrxmkiibnqfqvemc-)/.test(k) || ["revisao", "teste-nao", "provas-em"].includes(k)) localStorage.removeItem(k); } catch (e) {}
+}
+
+async function ligaGoogle() {
+  $("gb").textContent = "";
+  const hexa = b => [...b].map(x => x.toString(16).padStart(2, "0")).join(""), cru = hexa(crypto.getRandomValues(new Uint8Array(24)));
+  const feito = hexa(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cru))));
+  if (!window.google) await new Promise(f => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = s.onerror = f; document.head.append(s); });
+  if (!window.google) return erro("eEntrar", "O botão do Google não abriu. Recarregue a página ou peça por e-mail, aqui embaixo.");
+  google.accounts.id.initialize({ client_id: GOOGLE, nonce: feito, callback: async r => {
+    $("eEntrar").hidden = true;
+    try { certo(await sb.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: cru })); await abre(); }
+    catch (e) { await ligaGoogle(); erro("eEntrar", traduz(e)); }
+  } });
+  google.accounts.id.renderButton($("gb"), { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pt-BR", width: Math.min(400, innerWidth - 76) });
+}
+
+async function abre() {
+  const { data } = await sb.auth.getSession(), dono = data.session && data.session.user;
+  if (!dono) { mostra("cEntrar"); return ligaGoogle(); }
+  let p; try { p = certo(await sb.from("perfis").select("nome").eq("id", dono.id).maybeSingle()); }
+  catch (e) { mostra("cEntrar"); await ligaGoogle(); return erro("eEntrar", traduz(e)); }
+  if (!p) { await limpa(); mostra("cEntrar"); await ligaGoogle(); return erro("eEntrar", "Esta conta já não existe mais no Metric Run."); }
+  $("nome").textContent = p.nome || ""; $("nome").hidden = !p.nome; $("email").textContent = dono.email || "";
+  $("sei").checked = false; $("bExclui").disabled = true; $("eConfirma").hidden = true;
+  mostra("cConfirma"); $("tConfirma").focus({ preventScroll: true }); $("cConfirma").scrollIntoView({ block: "nearest" });
+}
+
+$("sei").onchange = () => { $("bExclui").disabled = ocupado || !$("sei").checked; };
+$("bTroca").onclick = async () => { if (ocupado) return; await limpa(); $("eEntrar").hidden = true; await abre(); };
+$("bExclui").onclick = async () => {
+  if (ocupado || !$("sei").checked) return;
+  ocupado = true; $("bExclui").disabled = $("bTroca").disabled = true; $("bExclui").textContent = "Excluindo…"; $("eConfirma").hidden = true;
+  try { certo(await sb.rpc("excluir_minha_conta")); await limpa(); mostra("cFeito"); $("tFeito").focus(); }
+  catch (e) { erro("eConfirma", traduz(e)); }
+  ocupado = false; $("bTroca").disabled = false; $("bExclui").disabled = !$("sei").checked; $("bExclui").textContent = "Excluir minha conta";
+};
+abre();
+</script>
+</body>
+</html>
