@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../icone.png">
 <style>
 :root{--bg:#FFFFFF;--card:#F5F6F5;--ink:#18211D;--soft:#5F6965;--line:#E3E7E5;--verde:#067A55;--erro:#B42318;--foco:#1D5FBF}
-@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1A1F1C;--ink:#E9EDEB;--soft:#9BA5A0;--line:#2A312E;--verde:#2FCB8C;--erro:#FF8A7A;--foco:#7DB2FF}}
+@media(prefers-color-scheme:dark){:root{--bg:#000000;--card:#141414;--ink:#F2F2F2;--soft:#A3A3A3;--line:#2A2A2A;--verde:#2FCB8C;--erro:#FF8A7A;--foco:#7DB2FF}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
@@ -43,10 +43,10 @@ a{color:var(--verde);font-weight:600}
 textarea.campo{min-height:120px;font-weight:400;resize:vertical;font-family:inherit;font-size:16px;color:inherit}
 #gb{min-height:44px;display:flex;justify-content:center}
 /* ---- entrada: tela cheia, igual no claro e no escuro ---- */
-body.esc{background:#0D1412}
-#tEntrar{max-width:none;padding:0;gap:0;position:relative;overflow:hidden;color:#fff;background:#0D1412}
+body.esc{background:#000000}
+#tEntrar{max-width:none;padding:0;gap:0;position:relative;overflow:hidden;color:#fff;background:#000000}
 .cena{position:absolute;inset:0;background-size:cover;background-position:50% 20%;}
-.veu{position:absolute;inset:0;background:linear-gradient(#0D1412 0,rgba(13,20,18,.35) 90px,rgba(13,20,18,0) 170px),linear-gradient(rgba(13,20,18,0) 34%,rgba(13,20,18,.72) 58%,#0D1412 78%)}
+.veu{position:absolute;inset:0;background:linear-gradient(#000000 0,rgba(0,0,0,.35) 90px,rgba(0,0,0,0) 170px),linear-gradient(rgba(0,0,0,0) 34%,rgba(0,0,0,.72) 58%,#000000 78%)}
 .col{position:relative;flex:1;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 .mk{display:flex;align-items:center;gap:7px;font-weight:700;font-size:17px;margin:0}.mk svg{width:28px;height:28px;margin-top:-3px;fill:none;stroke:#5CFFA0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk circle{fill:#5CFFA0;stroke:none}
 .palco{flex:1;display:grid;min-height:0;}.sl{grid-area:1/1;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}.sl.on{visibility:visible;opacity:1;transition:opacity .45s .1s}
@@ -252,7 +252,7 @@ $("dias").innerHTML = ["S", "T", "Q", "Q", "S", "S", "D"].map((l, i) => `<button
 function tela(id) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
   document.body.classList.toggle("esc", id === "tEntrar");
-  if (window.Ponte && Ponte.corTopo) Ponte.corTopo(id === "tEntrar" ? "#0D1412" : matchMedia("(prefers-color-scheme:dark)").matches ? "#101412" : "#FFFFFF");
+  if (window.Ponte && Ponte.corTopo) Ponte.corTopo(id === "tEntrar" ? "#000000" : matchMedia("(prefers-color-scheme:dark)").matches ? "#000000" : "#FFFFFF");
   document.querySelectorAll(".erro").forEach(e => e.hidden = true);
   scrollTo(0, 0);
   if (window.Ponte && Ponte.pronto) Ponte.pronto(); // o app sabe que esta versao da tela abre
