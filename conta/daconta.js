@@ -94,7 +94,7 @@
     const corridas = b.corridas.filter(c => c.origem === "relogio" || c.origem === "intervals" || c.origem === "garmin").sort((x, y) => x.comecou_em < y.comecou_em ? -1 : 1).slice(-400).map(c => {
       const q = noFuso(c.comecou_em, c.fuso);
       return { dia: q.dia, ...(c.origem === "relogio" ? { em: Date.parse(c.comecou_em) } : {}), treino: c.nome, ...(c.esteira ? { esteira: true } : {}), ...(c.origem === "garmin" ? { garmin: true } : {}), mi: c2(d(c.km)), tempo: ms(c.duracao_s), ritmo: pace(c), fc: c.fc_media ? String(c.fc_media) : "", hora: q.hora, clima: textoClima(c.clima), melhores: c.melhores && c.melhores.texto || "", ...(c.melhores && c.melhores.pausas ? { pausas: c.melhores.pausas } : {}), ...(c.melhores && c.melhores.partes ? { partes: c.melhores.partes } : {}),
-        zonas: c.zonas_min || null,
+        zonas: c.zonas_min || null, ...(c.subida_m != null ? { sobe: Number(c.subida_m) } : {}), ...(c.melhores && c.melhores.sub ? { sub: c.melhores.sub } : {}),
         trechos: c.trechos.map((x, i) => (i + 1) + ") " + (x.km != null ? d(x.km).toFixed(2) + " " + u + " em " + ms(x.s) + ", " + (d(x.km) > 0.02 ? ms(x.s / d(x.km)) + "/" + u : "-") : "descanso " + ms(x.s)) + (x.ppm ? ", " + x.ppm + " ppm" : "") + (x.fc ? ", FC " + x.fc : "")).join("\n") };
     });
     const o = b.objetivo, q = o && previsao(b.marcas, Number(o.km)), dif = q && o.tempo_s ? q.prev - o.tempo_s : 0, v = daParaDesfazer(b.anterior, hoje), pd = b.pedido && junta(b.pedido.dia) > hoje ? b.pedido : null;
