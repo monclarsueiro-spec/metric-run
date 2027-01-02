@@ -689,7 +689,7 @@ const FORA="https://monclarsueiro-spec.github.io/metric-run/conta/";
 IC.lugar='<path class="t" d="M12 21c-4.500-4.300-7-7.800-7-11a7 7 0 0 1 14 0c0 3.200-2.500 6.700-7 11z"/><path d="M12 21c-4.500-4.300-7-7.800-7-11a7 7 0 0 1 14 0c0 3.200-2.500 6.700-7 11z"/><circle cx="12" cy="10" r="2.600"/>';
 let LOC=null,PES=null,PUS={},CIDQ="",cargaP="",gpsP=false;try{LOC=JSON.parse(localStorage.getItem("provas-em")||"null")}catch(e){}
 const guardaLoc=x=>{LOC=x;QP="";FP=0;PP=null;try{localStorage.setItem("provas-em",JSON.stringify(x))}catch(e){}},longeKm=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return 6371*Math.hypot(x,y)};
-const locAgora=()=>LOC||(D&&D.regiao==="vitoria-es"?{k:"es",c:""}:{k:"meu"}),nomeLoc=l=>l.k==="es"?l.c?l.c+", ES":l.perto?"Perto de voc\u00ea, ES":"Esp\u00edrito Santo":l.k==="us"?(l.perto?"Perto de ":"")+l.c+", "+l.uf:"Alabama e Golfo";
+const locAgora=()=>LOC||(D&&D.regiao==="golfo-eua"?{k:"meu"}:{k:"es",c:""}),nomeLoc=l=>l.k==="es"?l.c?l.c+", ES":l.perto?"Perto de voc\u00ea, ES":"Esp\u00edrito Santo":l.k==="us"?(l.perto?"Perto de ":"")+l.c+", "+l.uf:"Alabama e Golfo";
 async function pegaES(){if(PES)return PES;const r=await fetch(FORA+"provas_es.json?d="+hoje());if(!r.ok)throw 0;return PES=await r.json()}
 async function pegaCid(){if(window.CIDADES)return;await new Promise((ok,no)=>{const s=document.createElement("script");s.src=FORA+"cidades.js?v=1";s.onload=ok;s.onerror=no;document.head.append(s)})}
 /* Coloca em D.provas a lista da cidade escolhida. As que a pessoa cadastrou aparecem sempre. */
