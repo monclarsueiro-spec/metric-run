@@ -197,20 +197,14 @@ body.esc{background:#000000}
 </section>
 
 <section id="tSaude" hidden>
-  <div id="sNovo" class="sTx">
-  <h1>Usar suas respostas para avaliar o treino?</h1>
+  <div class="sTx">
+  <h1>Usar suas respostas para ajustar o treino?</h1>
   <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
-  <div><h2>Para que serve</h2><p class="sub">Para avaliar cada treino com as suas respostas e os dados do relógio, inclusive batimentos. Por enquanto é um teste: o app calcula o ajuste que faria e guarda, sem mostrar aqui e sem mudar nenhum treino. Antes de começar a mudar, vamos pedir sua autorização de novo.</p></div>
+  <div><h2>Para que serve</h2><p class="sub">Para seu plano levar em conta como você se sente. Aos domingos, o app olha suas corridas e suas respostas antes da próxima semana.</p></div>
+  <div><h2>O que pode mudar</h2><p class="sub">Só os próximos treinos. Dor 4 ou mais, ou que mude seu jeito de correr, pode deixar a semana seguinte mais leve. Esforço normal e sem dor ajuda a manter o plano. Quando algo muda, o app avisa e você pode desfazer. O sono e a conversa não mudam treinos por enquanto.</p></div>
   <div><h2>O que o app não faz</h2><p class="sub">Diagnóstico. Se a dor for forte ou não passar, procure um profissional de saúde.</p></div>
-  <div><h2>Quem vê</h2><p class="sub">Você vê suas respostas. Quem administra o Metric Run pode ver as respostas e os ajustes calculados, para revisar o teste, dar suporte e corrigir erros.</p></div>
-  <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. O app funciona igual sem ela. Você pode desligar no Perfil quando quiser, e as respostas e os ajustes calculados são apagados. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
-  </div>
-  <div id="sVelho" class="sTx">
-  <h1>Guardar como você se sentiu?</h1>
-  <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
-  <div><h2>Para que serve</h2><p class="sub">Para o seu treino levar em conta como você se sente, e não só o relógio. Por enquanto as respostas só ficam guardadas e não mudam nenhum treino.</p></div>
-  <div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode acessar para dar suporte e corrigir erros.</p></div>
-  <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. O app funciona igual sem ela, e dá para desligar e apagar tudo aqui no Perfil. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
+  <div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode ver as respostas e os ajustes, para dar suporte, conferir se os ajustes estão certos e corrigir erros.</p></div>
+  <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. Sem ela, o app funciona igual e olha só as corridas. Você pode desligar no Perfil quando quiser, e as respostas e os ajustes calculados são apagados. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
   </div>
   <p class="erro" id="eSaude" role="alert" hidden></p>
   <div class="fim"><button class="bt p" id="bSaudeSim" type="button">Autorizar</button><button class="bt" data-volta type="button">Voltar</button><button class="bt x" id="bSaudeSai" type="button" hidden>Desligar e apagar respostas</button></div>
@@ -440,7 +434,7 @@ const PERG = [
 // Cadastro novo: saude antes de tudo, e o nivel sai das respostas. Quem ja tinha plano continua com as perguntas de antes.
 const SAUDE = [
   { t: "Antes, sobre sua saúde", s: "São 7 perguntas de sim ou não.", b: "Autorizar e continuar", v: "Agora não", h: () => `<div class="cs3"><div><h2>Para que serve</h2><p class="sub">Para saber se dá para montar seu plano agora e com que cuidado começar. O app não faz diagnóstico.</p></div><div><h2>O que guardamos</h2><p class="sub">Suas respostas sobre sintomas, doenças, gravidez, remédios e lesões. Depois de cada corrida, também esforço, dor e sono, e aí dá para pular.</p></div><div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode acessar para dar suporte e corrigir erros.</p></div><div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. Sem ela, o app não monta plano. Dá para desligar e apagar tudo no Perfil. ${LINK_P}</p></div></div>`,
-    async c() { const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: SV }; certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); }, some: () => !!P.saude_consentiu_em && P.saude_versao === SV },
+    async c() { const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: P.saude_versao === "4" ? "4" : SV }; certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); }, some: () => !!P.saude_consentiu_em && (P.saude_versao === SV || P.saude_versao === "4" && !!tri) },
   { t: "Sua saúde", s: "Na dúvida, marque Sim.", h: () => simNao("sintomas", "No último ano, você sentiu algum destes?", `<ul><li>Dor ou pressão no peito</li><li>Falta de ar fora do normal</li><li>Tontura forte ou desmaio</li><li>Coração disparado ou falhando, sem motivo</li></ul>`) + (H.sintomas === true ? `<p class="alerta" role="alert">Se estiver sentindo isso agora, ligue para a emergência: 192 no Brasil, 911 nos Estados Unidos.</p>` : "") + simNao("doenca", "Algum médico já disse que você tem doença do coração ou da circulação, diabetes ou doença nos rins?") + simNao("gestacao_pos_parto", "Está grávida, ou teve bebê há pouco e ainda não foi liberada para correr?"),
     c() { if (["sintomas", "doenca", "gestacao_pos_parto"].some(k => H[k] == null)) throw aviso("Responda as três perguntas. Na dúvida, marque Sim."); }, some: triVale },
   { t: "Remédios, lesões e rotina", s: "Serve para acertar como o plano começa.", h: () => simNao("remedio_fc", "Toma remédio que muda os batimentos, como betabloqueador, ou usa marca-passo?", `<p class="sub">Se sim, o app não usa zonas de batimento.</p>`, "Não sei") + simNao("lesao_12m", "No último ano, alguma lesão fez você parar de treinar?") + simNao("lesao_ossea", "Já teve fratura por estresse?", `<p class="sub">É uma fissura no osso por esforço repetido, sem pancada.</p>`) + `<fieldset class="pq2"><legend><b>Nos últimos 3 meses, fez exercício pelo menos 3 dias por semana?</b><p class="sub">Vale caminhada rápida, academia, bike ou corrida.</p></legend><div class="ops">${[[true, "Não"], [false, "Sim"]].map(([v, x]) => `<button class="op" type="button" data-h="inativo" data-hv="${v}" aria-pressed="${H.inativo === v}">${x}</button>`).join("")}</div></fieldset>`,
@@ -514,17 +508,17 @@ function perfil() {
   Promise.all([sb.from("treinos").select("id", { count: "exact", head: true }), sb.rpc("planilha_ligada")]).then(([r, q]) => { if (!(q.data && q.data[0]) && !q.error && !r.error && (P.estilo || !r.count)) { $("bMonta").hidden = false; $("bMonta").textContent = r.count ? "Mudar respostas" : tri && tri.resultado === "bloqueado" ? "Continuar" : "Montar"; } if (r.count) { $("pPlano").textContent = r.count + " treinos."; $("aPlano").hidden = false; } });
 }
 /** Perguntas depois da corrida: consentimento separado, que da para retirar. Retirar apaga as respostas. */
-// Quem ja usava o app esta no registro em silencio e precisa aceitar o texto 3. O cadastro novo fica fora dele e continua com o texto de antes.
-const noTeste = () => !novoCad(), faltaTexto = () => !!P.saude_consentiu_em && noTeste() && !(+P.saude_versao >= 3);
+// Texto 4: as respostas contam na revisao de domingo. Quem autorizou um texto de antes, ou so as perguntas do cadastro, precisa autorizar este.
+const faltaTexto = () => !!P.saude_consentiu_em && !(+P.saude_versao >= 4);
 function saude() {
   const l = !!P.saude_consentiu_em, f = faltaTexto();
-  $("sNovo").hidden = !noTeste(); $("sVelho").hidden = noTeste(); $("bSaudeSai").hidden = !f;
-  $("pSaude").textContent = f ? "O texto da autorização mudou. Leia e autorize de novo para o app continuar usando suas respostas." : l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
+  $("bSaudeSai").hidden = !f;
+  $("pSaude").textContent = f ? "Falta sua autorização para suas respostas ajustarem os treinos." : l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
   $("bSaude").textContent = f ? "Ler" : l ? "Desligar" : "Ligar"; $("lSaude").hidden = !("saude_consentiu_em" in P);
 }
 $("bSaude").onclick = () => tela(P.saude_consentiu_em && !faltaTexto() ? "tSaudeNao" : "tSaude"); $("bSaudeSai").onclick = () => tela("tSaudeNao");
 $("bSaudeSim").onclick = () => faz($("bSaudeSim"), "eSaude", async () => {
-  const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: noTeste() ? "3" : "1" };
+  const x = { saude_consentiu_em: new Date().toISOString(), saude_versao: "4" };
   certo(await sb.from("perfis").update(x).eq("id", P.id)); Object.assign(P, x); try { localStorage.removeItem("resp-nao"); } catch (e) {}
   perfil(); avisa("Ligado. As perguntas aparecem depois da próxima corrida.");
 });
