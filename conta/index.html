@@ -199,9 +199,9 @@ body.esc{background:#000000}
 <section id="tSaude" hidden>
   <div class="sTx">
   <h1>Usar suas respostas para ajustar o treino?</h1>
-  <p>Depois de cada corrida, o app pergunta seu esforço, se dava para conversar, se sentiu dor e quanto dormiu.</p>
+  <p>Depois de cada corrida, o app pergunta como foi: fácil, normal, difícil ou com dor. Se doeu, pergunta onde e quanto.</p>
   <div><h2>Para que serve</h2><p class="sub">Para seu plano levar em conta como você se sente. Aos domingos, o app olha suas corridas e suas respostas antes da próxima semana.</p></div>
-  <div><h2>O que pode mudar</h2><p class="sub">Só os próximos treinos. Dor 4 ou mais, ou que mude seu jeito de correr, pode deixar a semana seguinte mais leve. Esforço normal e sem dor ajuda a manter o plano. Quando algo muda, o app avisa e você pode desfazer. O sono e a conversa não mudam treinos por enquanto.</p></div>
+  <div><h2>O que pode mudar</h2><p class="sub">Só os próximos treinos. Dor 4 ou mais, ou que mude seu jeito de correr, pode deixar a semana seguinte mais leve. Fácil ou normal ajuda a manter o plano. Quando algo muda, o app avisa e você pode desfazer.</p></div>
   <div><h2>O que o app não faz</h2><p class="sub">Diagnóstico. Se a dor for forte ou não passar, procure um profissional de saúde.</p></div>
   <div><h2>Quem vê</h2><p class="sub">Você. Quem administra o Metric Run pode ver as respostas e os ajustes, para dar suporte, conferir se os ajustes estão certos e corrigir erros.</p></div>
   <div><h2>Você decide</h2><p class="sub">São dados de saúde, por isso a autorização é separada. Sem ela, o app funciona igual e olha só as corridas. Você pode desligar no Perfil quando quiser, e as respostas e os ajustes calculados são apagados. <a href="privacidade.html#saude" target="_blank" rel="noopener">Política de privacidade</a></p></div>
@@ -513,7 +513,7 @@ const faltaTexto = () => !!P.saude_consentiu_em && !(+P.saude_versao >= 4);
 function saude() {
   const l = !!P.saude_consentiu_em, f = faltaTexto();
   $("bSaudeSai").hidden = !f;
-  $("pSaude").textContent = f ? "Falta sua autorização para suas respostas ajustarem os treinos." : l ? "O app pergunta esforço, dor e sono depois da corrida." : "Perguntas de esforço, dor e sono, desligadas.";
+  $("pSaude").textContent = f ? "Falta sua autorização para suas respostas ajustarem os treinos." : l ? "O app pergunta como foi depois da corrida." : "Pergunta de como foi a corrida, desligada.";
   $("bSaude").textContent = f ? "Ler" : l ? "Desligar" : "Ligar"; $("lSaude").hidden = !("saude_consentiu_em" in P);
 }
 $("bSaude").onclick = () => tela(P.saude_consentiu_em && !faltaTexto() ? "tSaudeNao" : "tSaude"); $("bSaudeSai").onclick = () => tela("tSaudeNao");
